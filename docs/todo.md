@@ -312,24 +312,6 @@ von 14 trägt `dokumente_vorgang.csv` nur die Dokumente in einem Vorgang (7,05 �
 vier Datensätze, `CsvPlan` aus Punkt 89 wie beim Vokabular von 17); offen bleibt die Regel für die
 übrigen Tabellen je Dokument (15: `dokumente_funktion`, `dokumente_antragsteller`).
 
-## 37. Allgemeine Wörter im Wörterbuch Mönchengladbachs
-
-Aufgenommen am 2026-11-27 mit der Startseite (Punkt 93): der häufigste Ort auf der Karte Mönchengladbachs
-ist „Stadt" im Wahlbezirk 30 (127 Dokumente). `combined_searchdict` führt dort `stadt`, im Wahlbezirk 2
-`bau` und `baum`; das sind Wörter der Alltagssprache, die als Straßen- oder Ortsnamen ins Wörterbuch kamen
-und jedes Dokument treffen, das sie enthält. Die Ausschlussliste des Profils Düsseldorf fängt solche
-Wörter, die Mönchengladbachs offenbar nicht alle. Zu tun: die kurzen und allgemeinen Begriffe des
-Wörterbuchs prüfen, die Ausschlussliste in `profiles/moenchengladbach.toml` ergänzen; die Zahlen
-Mönchengladbachs ändern sich, also A/B-Bau.
-
-## 38. Satz zur Wörterbuchgröße in der Methode nur bei starker Korrelation
-
-Aufgenommen am 2026-11-27 aus dem Bau der Startseite (Punkt 93). Die Kurzfassung der Startseite nennt
-die Verzerrung durch die Wörterbuchgröße erst ab r ≥ 0,5 (`BIAS_R`); der Absatz in `details.html`
-(`60-methode.html.j2`) sagt dagegen auch bei r = 0,18 (Mönchengladbach), die Trefferzahl hänge „vor
-allem" an der Größe des Wörterbuchs, sobald sich die Korrelation rechnen lässt. Dieselbe Grenze dort
-anlegen, mit A/B-Bau.
-
 ## 39. Downloadtabelle auf schmalen Schirmen
 
 Aufgenommen am 2026-11-27 mit `spalten.html` (Punkt 94). Auf 390 px ist jede Zeile der Downloadtabelle

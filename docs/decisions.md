@@ -6318,7 +6318,7 @@ Messdokument und Punkt 83 bleiben). Vor jedem Einschalten gilt weiter Punkt 19 (
 Codes.
 
 
-## NN. Alltagswörter im Wörterbuch Mönchengladbachs, „vor allem“ erst ab `BIAS_R` (`docs/todo.md`, Punkte 37 und 38, 2026-11-28)
+## 102. Alltagswörter im Wörterbuch Mönchengladbachs, „vor allem“ erst ab `BIAS_R` (`docs/todo.md`, Punkte 37 und 38, 2026-11-28)
 
 **Entscheidung 37.** Ein neuer Schlüssel `search.common_words` nimmt Wörter der Alltagssprache aus dem
 Wörterbuch, die als amtlicher Straßenname oder als Ort aus Wikidata hineinkamen; anders als

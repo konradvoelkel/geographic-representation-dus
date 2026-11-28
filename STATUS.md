@@ -57,6 +57,8 @@ Stand 2026-11-28, `main` auf `v0.47.0`.
 - **Politikfelder** (`v0.47.0`, Punkt 100): je Dokument eines der 21 Hauptthemen des CAP aus dem Klassifikator 3b
   (Vorhersage außerhalb des Pakets, Ergebnis als Paket), auf `themen.html` je Profil; die Codes stehen unter
   CC BY-NC-SA 4.0, der Rest der Seite bleibt CC0. Geprüft nur in der Hauptperiode, Mönchengladbach explorativ.
+- **Mönchengladbach** (`v0.48.0`, Punkt 102): ohne die Alltagswörter „Stadt“, „Bau“, „Markt“, „Baum“ im Wörterbuch
+  337 statt 490 Dokumente mit Treffer; die Regression hat das Vorzeichen gewechselt (r −0,337, p 0,055).
 - **`vorgaenge.html`** (`v0.38.0`): Antworten auf Anfragen, Kandidaten, Vorgänge; dazu der Dialog-Haken der
   Hauptseite, der Zeilen je Dokument beim Öffnen nachlädt. Die Hauptseite liegt damit bei 966 522 Byte,
   rund 29 KB über dem Stand vor der Phase (Ziel höchstens 30 KB, `docs/todo.md`, Punkt 36).

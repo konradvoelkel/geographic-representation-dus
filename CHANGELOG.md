@@ -2,6 +2,15 @@
 
 Ein Eintrag je Version, die Änderungen aus Sicht eines Nutzers, neueste oben. Versionen sind Git-Tags.
 
+## 0.48.0 (2026-11-29), Wörterbuch Mönchengladbachs
+
+- **Alltagswörter aus dem Wörterbuch Mönchengladbachs** (`docs/decisions.md`, Punkt 102): „Stadt“, „Bau“,
+  „Markt“ und „Baum“ stehen nicht mehr als Straßen und Orte darin (neuer Schlüssel `search.common_words`).
+  **Zahlen ändern sich dort**: Dokumente mit Treffer 490 → 337, Regression über alle 33 Wahlbezirke r 0,129 →
+  −0,337 (p 0,473 → 0,055), 11 statt 0 von 26 Gewichtungen auf dem 5-%-Niveau. Düsseldorf und die Perioden
+  bleiben gleich.
+- Der Absatz zur Größe des Wörterbuchs in „Methode“ sagt „vor allem“ nur noch ab r ≥ 0,5.
+
 ## 0.47.0 (2026-11-28), Politikfelder
 
 - **Unterseite `themen.html`** (Vorhaben 19, Stufe 2 und 3, `docs/decisions.md`, Punkt 100): je Ratsdokument
