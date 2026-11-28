@@ -6317,3 +6317,38 @@ Fassung 2, bleibt der Schritt bis dahin; sonst wird er ausgebaut (Code, Tests, S
 Messdokument und Punkt 83 bleiben). Vor jedem Einschalten gilt weiter Punkt 19 (a): erst ein Review des
 Codes.
 
+
+## NN. Alltagswörter im Wörterbuch Mönchengladbachs, „vor allem“ erst ab `BIAS_R` (`docs/todo.md`, Punkte 37 und 38, 2026-11-28)
+
+**Entscheidung 37.** Ein neuer Schlüssel `search.common_words` nimmt Wörter der Alltagssprache aus dem
+Wörterbuch, die als amtlicher Straßenname oder als Ort aus Wikidata hineinkamen; anders als
+`search.exclude`, das nur die Orte filtert (`clean_pois`), gilt er für beide Quellen
+(`streets_by_district` filtert in der Aggregation, ein Wahlbezirk bleibt mit leerer Liste stehen).
+Standard leer; das Profil Mönchengladbach führt „Stadt" (379 Dokumente, Wahlbezirk 30), „Bau" (60,
+Wahlbezirk 2), „Markt" (22, Wahlbezirk 22) und „Baum" (14, Wahlbezirk 2), je mit Beleg im Profil.
+
+**Grund.** „Stadt" und „Markt" sind nur Straßen und kamen an `exclude` vorbei; eine Ergänzung dort
+hätte nichts bewirkt. `exclude` auch auf Straßen anzuwenden, hätte in Düsseldorf die Straße
+„Vennhausen" entfernt und den Golden Master verlassen, in Mönchengladbach „Hehn", „Sasserath" und „Am
+Wasserturm". Nicht aufgenommen: „Horst" (9, Vor- und Nachnamen, keine Alltagssprache) und „Renne" (4,
+alle meinen die Straße); Wörter ohne Treffer (etwa „Koch", „Ohr") ändern keine Zahl und bleiben
+draußen.
+
+**Entscheidung 38.** Der Absatz „Zur Größe des Wörterbuchs" in `60-methode.html.j2` und der Halbsatz im
+Absatz zu Tabelle 5 sagen „vor allem" erst ab r ≥ `BIAS_R` (`report/start.py`, 0,5), derselben Grenze
+wie die Kurzfassung; darunter nennt der Absatz die Korrelationen, den erklärten Anteil und die Grenze.
+`render_report` reicht die Konstante in die Vorlage.
+
+**A/B-Bau.** `scripts/ab_bau.sh` über alle fünf Profile, `POLARS_MAX_THREADS=4 OMP_NUM_THREADS=2`,
+A = `0895798`, B = `0d19260` (beide Punkte), dazu C = `197ca25` (nur Punkt 38).
+
+- A gegen C (Punkt 38): eine Datei der Seite, `moenchengladbach/details.html`, und darin nur der
+  Absatz (r = 0,18 unter der Grenze, jetzt ohne „vor allem") und die Prüfsummen von vier JSON-Dateien
+  der Downloadtabelle, die ihren Erzeugungszeitpunkt tragen. Düsseldorf und die Perioden: keine Abweichung.
+- C gegen B (Punkt 37): 42 Dateien der Seite, alle unter `moenchengladbach/` außer `vergleich.html`;
+  Düsseldorf und die Perioden unverändert. Begriffe 5 759 → 5 755, Dokumente mit Treffer 490 → 337
+  (75,4 % → 51,8 % der 650 mit Text). Wahlbezirk 30 387 → 39 Treffer (Quote 0,065 → 0,0065), 2 98 → 48,
+  22 77 → 60, alle anderen gleich; Stadtmittel 0,0084 → 0,0063. Regression über alle 33 Wahlbezirke:
+  r 0,129 → −0,337, p 0,473 → 0,055; von 26 Gewichtungen erreichen 11 statt 0 das 5-%-Niveau. r
+  zwischen Treffern und Begriffen 0,18 → 0,74; damit steht der Absatz „Zur Größe des Wörterbuchs" in B
+  wieder in der starken Fassung, und der Text aus Punkt 38 erscheint in keiner Seite.
