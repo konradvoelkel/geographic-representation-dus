@@ -165,6 +165,19 @@ exclude = [                    # Stadt, Stadtbezirke, Fluss und die 44 Stadtteil
     "Wickrathberg",
     "Windberg",
 ]
+# Punkt 37 (2026-11-28): Wörter der Alltagssprache, die als amtlicher Straßenname (Verzeichnis der
+# Ratswahl 2025) oder als Ort aus Wikidata ins Wörterbuch kamen. ``exclude`` oben nimmt nur Orte
+# heraus, darum fallen diese aus beiden Quellen. Die Zahl ist die der Dokumente, die der Begriff
+# vorher traf (inverted_index am Stand 0895798); gelesen wurde eine Stichprobe je Begriff, gemeint
+# ist fast nie der Ort. Nicht hier, obwohl Treffer fremd sind: „Horst" (9, Wahlbezirk 30, Straße;
+# trifft Vornamen und Nachnamen, keine Alltagssprache), „Renne" (4, Wahlbezirk 1, Straße; alle
+# vier meinen die Straße).
+common_words = [
+    "Stadt",                   # 379 Dokumente, Wahlbezirk 30, Straße (PLZ 41238): „der Stadt Mönchengladbach"
+    "Bau",                     # 60, Wahlbezirk 2, Straße und Ortslage: „der Bau einer Sporthalle", „Bau- und Planungskosten"
+    "Markt",                   # 22, Wahlbezirk 22, Straße: „auf dem Markt", „der Markt regelt"
+    "Baum",                    # 14, Wahlbezirk 2, Straße und Ortslage: „Baum & Forst" der mags, „Baum-Pflanzungen"
+]
 
 [analysis]
 exclude_districts = []         # bis zum ersten echten Lauf leer; danach die beiden höchsten Trefferquoten wie in Tabelle 5 (Frage 1.6)

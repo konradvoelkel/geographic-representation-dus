@@ -792,7 +792,9 @@ def build_steps(
         )
 
     def streets() -> str:
-        frame = streets_by_district(read_streets_json(dictionary_source.streets))
+        frame = streets_by_district(
+            read_streets_json(dictionary_source.streets), settings.search.common_words
+        )
         write_parquet(frame, layout.streets_by_district, schema_version=1)
         line = (
             f"{frame.height} Wahlbezirke, "
@@ -807,7 +809,10 @@ def build_steps(
         return line
 
     def pois() -> str:
-        clean = clean_pois(read_pois_json(dictionary_source.pois), settings.search.exclude)
+        clean = clean_pois(
+            read_pois_json(dictionary_source.pois),
+            [*settings.search.exclude, *settings.search.common_words],
+        )
         # Regel 1 (docs/decisions.md, Punkt 44): Einrichtungen mit Stadtnamen sind keine Orte. Die
         # Regel wirkt auf beide Ausgaben, damit die Karte keine Orte zeigt, die nicht zählen.
         dropped = 0

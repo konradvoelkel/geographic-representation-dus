@@ -11,6 +11,7 @@ Zuschnitt der Wahl passen. Mönchengladbachs Flächen sind von 2022, die Wahl is
 from __future__ import annotations
 
 import io
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -35,16 +36,32 @@ def read_streets_json(path: Path) -> pl.DataFrame:
     return pl.read_json(path)
 
 
-@deal.pre(lambda streets: has_columns(streets, "wahlbezirk_id", "straßen"))
+def _streets_ok(streets: pl.DataFrame, exclude: Iterable[str] = ()) -> bool:
+    return has_columns(streets, "wahlbezirk_id", "straßen")
+
+
+@deal.pre(_streets_ok)
 @deal.post(lambda result: result.columns == [DISTRICT, TERMS])
 @deal.post(lambda result: sorted_unique(result, DISTRICT) and lists_sorted_unique(result, TERMS))
-def streets_by_district(streets: pl.DataFrame) -> pl.DataFrame:
+def streets_by_district(streets: pl.DataFrame, exclude: Iterable[str] = ()) -> pl.DataFrame:
+    """Straßennamen je Wahlbezirk; Namen aus ``exclude`` fallen weg (Punkt 37).
+
+    Gefiltert wird in der Aggregation, nicht davor: ein Wahlbezirk, dessen Straßen alle in
+    ``exclude`` stehen, bleibt mit leerer Liste stehen, statt im Join des Wörterbuchs zu fehlen.
+    """
+    excluded = list(exclude)
     return (
         streets.select(pl.col("wahlbezirk_id").cast(pl.Int64).alias(DISTRICT), pl.col("straßen"))
         .explode("straßen")
         .drop_nulls("straßen")
         .group_by(DISTRICT)
-        .agg(pl.col("straßen").unique().sort().alias(TERMS))
+        .agg(
+            pl.col("straßen")
+            .filter(~pl.col("straßen").is_in(excluded))
+            .unique()
+            .sort()
+            .alias(TERMS)
+        )
         .sort(DISTRICT)
     )
 

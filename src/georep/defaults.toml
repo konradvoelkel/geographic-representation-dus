@@ -72,6 +72,11 @@ output_crs = "EPSG:4326"       # Overpass und Wikidata sprechen lon/lat; genau e
 
 [search]
 hide_in_display = ["schulweg"] # wird aus der Begriffsliste der Auswertung entfernt, zählt aber in den Treffern (Verhalten der Arbeit, Kap. 4.3.5)
+# Punkt 37: Wörter der Alltagssprache, die als Straßen- oder Ortsname ins Wörterbuch kämen und
+# jedes Dokument träfen, das sie enthält („Stadt", „Markt"). Anders als ``exclude`` (nur die Orte)
+# fallen sie aus beiden Quellen, Straßen und Orten, verglichen mit dem Namen, wie die Quelle ihn
+# schreibt. Leer, weil es eine Frage der Stadt ist; die Liste steht im Profil, mit Dokumentzahl.
+common_words = []
 
 # Regel 1 „Einrichtung mit Stadtnamen" (docs/decisions.md Punkt 44a, gemessen in
 # docs/methodik-review-2026-10.md): ein Ort aus Wikidata/Wikipedia, dessen Label den Stadtnamen

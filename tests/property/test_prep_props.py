@@ -151,6 +151,34 @@ def test_streets_by_district_sorted_unique(entries: list[tuple[int, list[str]]])
         assert terms == sorted({s for e in entries if e[0] == district for s in e[1]})
 
 
+@given(
+    entries=st.lists(
+        st.tuples(
+            st.integers(1, 5),
+            st.lists(st.text(alphabet="abc ", min_size=1, max_size=4), max_size=6),
+        ),
+        max_size=12,
+    ),
+    exclude=st.lists(st.text(alphabet="abc ", min_size=1, max_size=4), max_size=4),
+)
+def test_streets_by_district_drops_excluded_names_and_keeps_districts(
+    entries: list[tuple[int, list[str]]], exclude: list[str]
+) -> None:
+    """Punkt 37: ein Name aus ``search.common_words`` fällt aus jedem Wahlbezirk, der Wahlbezirk
+    bleibt (sonst fiele er im inneren Join von ``build_dictionary`` ganz aus der Auswertung)."""
+    frame = pl.DataFrame(
+        {"wahlbezirk_id": [e[0] for e in entries], "straßen": [e[1] for e in entries]},
+        schema={"wahlbezirk_id": pl.Int64, "straßen": pl.List(pl.String)},
+    )
+    full = streets_by_district(frame)
+    out = streets_by_district(frame, exclude)
+    assert out["wahlkreis_id"].to_list() == full["wahlkreis_id"].to_list()
+    for before, after in zip(
+        full["suchbegriffe"].to_list(), out["suchbegriffe"].to_list(), strict=True
+    ):
+        assert after == [t for t in before if t not in set(exclude)]
+
+
 # --- Option 02: Verteilung der Briefwahl auf die Stimmbezirke eines Wahlbezirks ----------------
 
 PERIOD_COLUMNS = ResultsColumns(

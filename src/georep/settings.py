@@ -366,7 +366,8 @@ class Precincts(_Strict):
 class Search(_Strict):
     text_split_marker: str  # Option 01: das Profil nennt ihn, er ist je Stadt verschieden
     hide_in_display: list[str] = []
-    exclude: list[str] = []
+    exclude: list[str] = []  # nur Orte (``clean_pois``)
+    common_words: list[str] = []  # Punkt 37: Straßen und Orte; Begründung in defaults.toml
     # Regel 1 „Einrichtung mit Stadtnamen" (docs/decisions.md, Punkt 44); Begründung je Schlüssel
     # in defaults.toml. ``city_facilities = false`` reproduziert die Arbeit exakt.
     city_facilities: bool = True
