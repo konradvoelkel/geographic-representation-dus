@@ -250,11 +250,16 @@ def _json_for_script(data: object) -> str:
     message="nur die erlaubten Links nach außen, keine externen Ressourcen",
 )
 def render_report(model: ReportModel, visuals: Visuals) -> str:
+    # Punkt 38: die Grenze der Kurzfassung gilt auch im Methodenabsatz. Import hier, nicht oben:
+    # report.start importiert dieses Modul.
+    from georep.report.start import BIAS_R
+
     template = environment().get_template("report.html.j2")
     parts = sections()
     return template.render(
         model=model,
         visuals=visuals,
+        bias_r=BIAS_R,
         sections=[s.template for s in parts],
         section_css="".join(s.css for s in parts if s.css),
         section_js="\n".join(s.js for s in parts if s.js),

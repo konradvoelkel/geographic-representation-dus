@@ -16,6 +16,7 @@ from georep.layout import Layout
 from georep.prep.voters import ELIGIBLE_TOTAL
 from georep.report.model import DistrictMetrics, ReportModel, with_metrics
 from georep.report.render import Visuals, render_report
+from georep.report.start import BIAS_R
 from georep.search.index import HITS
 
 
@@ -167,6 +168,38 @@ def test_the_method_section_explains_the_dictionary_size(mini_page: str) -> None
     assert "Zur Größe des Wörterbuchs" in block
     assert "Treffer je Begriff" in block
     assert "Gegenproben" in block  # keine der beiden Kennzahlen ist die richtige
+
+
+def _method(page: str) -> str:
+    return page.split('<section id="methode">', 1)[1].split("</section>", 1)[0]
+
+
+def test_a_weak_correlation_does_not_blame_the_dictionary(
+    mini_model: ReportModel, mini_visuals: Visuals
+) -> None:
+    """Punkt 38: unter ``BIAS_R`` sagt der Absatz nur, wie stark die Korrelation ist.
+
+    Mönchengladbach hat r = 0,18 und las bis zum 2026-11-28, die Trefferzahl hänge „vor allem“ am
+    Wörterbuch; die Kurzfassung der Startseite nennt die Verzerrung erst ab ``BIAS_R``.
+    """
+    assert mini_model.bias is not None
+    weak = replace(mini_model, bias=replace(mini_model.bias, hits_terms=0.18))
+    block = _method(render_report(weak, mini_visuals))
+    assert "Zur Größe des Wörterbuchs" in block
+    assert "<em>r</em> = 0,18" in block
+    assert "<em>r</em> = 0,5" in block  # die Grenze steht da, aus start.BIAS_R
+    assert "hängt vor allem daran" not in block
+    assert "vor allem ein großes Wörterbuch" not in block
+
+
+def test_a_strong_correlation_names_the_dictionary_first(
+    mini_model: ReportModel, mini_visuals: Visuals
+) -> None:
+    assert mini_model.bias is not None
+    strong = replace(mini_model, bias=replace(mini_model.bias, hits_terms=BIAS_R))
+    block = _method(render_report(strong, mini_visuals))
+    assert "hängt vor allem daran" in block
+    assert "Gegenproben" in block
 
 
 def test_without_the_metrics_step_the_method_keeps_quiet(
