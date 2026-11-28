@@ -1,6 +1,7 @@
 # Arbeitsablauf: neu im Rat, ein Gebiet oder ein Thema einarbeiten
 
-Stand 2026-10-14, Kopf und Fakten nachgezogen am 2026-11-26 (`v0.32.0`). Diese Sicht
+Stand 2026-10-14, Kopf und Fakten nachgezogen am 2026-11-26 (`v0.32.0`), die neuen Seiten der Phase „Zeigen“
+am 2026-11-28 (`v0.47.0`). Diese Sicht
 ist ein **Beispiel**, kein Versprechen: sie zeigt Schritt für
 Schritt, wie jemand, der neu im Rat der Stadt Düsseldorf ist, mit der veröffentlichten Seite und den
 Schnittstellen schneller findet, was zu seinem Gebiet oder seinem Thema gehört — und § 4 sagt
@@ -19,6 +20,16 @@ Alle Adressen unten sind relativ zu
 <https://konradvoelkel.github.io/geographic-representation-dus/>.
 
 ## 1. Der Weg über die Seite
+
+**Die Startseite** (seit `v0.40.0`) ist der schnellste Einstieg: drei oder vier Sätze Kurzfassung, jeder
+mit Link auf die Stelle der Auswertung, aus der seine Zahl kommt, und eine Karte der Wahlbezirke mit
+einem Punkt je Ort, der in Dokumenten vorkommt. Der Zeitregler darunter steht beim Öffnen auf den
+letzten zwölf Monaten, der Filter „Gremium“ wählt etwa die Bezirksvertretung 9; ein Klick auf einen
+Punkt öffnet die Dokumente dazu. Die Einstellung steht in der Adresse und ist teilbar, etwa
+`#zeitraum=2024-10..2025-09&gremium=BV9`. Ein Punkt heißt „der Name kommt im Dokument vor“, nicht „das
+Dokument handelt davon“; die Karte sagt das selbst. Die ganze Auswertung, um die es in den Schritten
+unten geht, steht unter `details.html`; alte Links mit Anker auf die Wurzel leitet die Startseite
+dorthin weiter.
 
 ### Schritt 1: die Größenordnungen (eine Minute)
 
@@ -70,6 +81,13 @@ Urheber — und einen Link auf das PDF im Ratsinformationssystem, also auf
 Schritt in das Ratsinformationssystem selbst, wo Beratungsfolge, Sitzung und Beschluss stehen, die
 diese Seite nicht hat.
 
+Unter jedem Dokument stehen seit der Phase „Zeigen“ bis zu drei Zeilen mehr, je mit dem Satz, wie
+sie geprüft sind: der **Vorgang** (welche Drucksachen es nennt oder von welchen es genannt wird, etwa
+die Antwort auf eine Anfrage, Vorhaben 14), die **Beschlusslage** eines Antrags (angenommen, abgelehnt,
+offen, mit Gremium und Tag, Vorhaben 26) und, nur in der Hauptperiode, fünf **ähnliche Dokumente** zum
+Aufklappen (Vorhaben 18). Für Benrath heißt das: von einem Antrag der BV 9 aus ist die Antwort der
+Verwaltung und der spätere Beschluss einen Klick weit.
+
 Der Dialog arbeitet mit `data/dokumente.json` (2,2 MB, beim ersten Klick nachgeladen) und braucht
 darum einen Webserver; aus dem Dateisystem geöffnet sagt die Seite das.
 
@@ -99,6 +117,13 @@ und 1 535 Dokumente bleiben offen, weil ihre Folge mehrere Gremien nennt, und in
 `moenchengladbach/`, wo keine Nummer ein Kürzel trägt, kommen **alle** 1 620 erkannten Gremien aus
 der Folge.
 
+Was aus den Anträgen wurde, steht auf
+[`vorgaenge.html`](https://konradvoelkel.github.io/geographic-representation-dus/vorgaenge.html):
+die Beschlusslage je Gremium (angenommen, abgelehnt, zurückgezogen, offen), der Erfolg der Anträge je
+Fraktion (explorativ, ohne Rangfolge) und welche Anfragen eine Antwort im System oder in der Sitzung
+haben. Wie einstimmig die Gremien entscheiden, steht auf
+[`akteure.html#abstimmungen`](https://konradvoelkel.github.io/geographic-representation-dus/akteure.html#abstimmungen).
+
 Wer wissen will, welche Bezirke stark und welche schwach an ihrer eigenen Bezirksvertretung hängen,
 schaltet die Karte unter
 [`#karte`](https://konradvoelkel.github.io/geographic-representation-dus/details.html#karte) auf **„Anteil eigene
@@ -107,7 +132,18 @@ dann als Zahl in der Kennzahlspalte der Bezirkstabelle.
 
 ### Schritt 6: ein Thema statt eines Gebiets — Beispiel Verkehr
 
-Für ein Thema gibt es zwei Zugänge, und beide sind Schätzungen, keine Volltextsuche.
+Für ein Thema gibt es drei Zugänge, und alle sind Schätzungen, keine Volltextsuche.
+
+**Das Politikfeld** (seit `v0.47.0`).
+[`themen.html`](https://konradvoelkel.github.io/geographic-representation-dus/themen.html) gibt jedem
+Ratsdokument eines der 21 Hauptthemen des Comparative Agendas Project, nach dem auch Bundestag und
+Landtage kodiert sind; Verkehr trägt in der Hauptperiode rund ein Viertel der Dokumente. Die Seite
+zeigt die Felder je Gremiumsart, je Fraktion und je Wahlbezirk und sagt, wie gut der Klassifikator
+trifft (Makro-F1 0,70, geprüft von KI-Kodierern, nicht von Menschen). Die Felder stehen unter
+CC BY-NC-SA 4.0, anders als der Rest der Seite. Wo amtliche Zahlen viel Bedarf zeigen (Unfälle,
+soziale Lage, Kinder), stellt
+[`bedarf.html`](https://konradvoelkel.github.io/geographic-representation-dus/bedarf.html) neben die
+Nennungen.
 
 **Der Ausschuss.** Die zweite Tabelle unter
 [`#gremien`](https://konradvoelkel.github.io/geographic-representation-dus/details.html#gremien), „Dokumente je
@@ -137,6 +173,11 @@ sie sagen, wie Tabelle 5 aussähe, wenn jedes Dokument nur mit seinem Anteil an 
 und keine Themensuche. Die Themennummern gelten nur für diesen Datenstand.
 
 ### Schritt 7: wer schreibt, und wohin die eigene Partei blickt
+
+Welche Funktion ein Dokument hat (Antrag, Anfrage, Beschlussvorlage …), welche Instrumente die
+Fraktionen nutzen und wer mit wem gemeinsame Anträge stellt, steht auf
+[`akteure.html`](https://konradvoelkel.github.io/geographic-representation-dus/akteure.html), für alle
+Fraktionen gleich gebaut.
 
 Der Abschnitt
 [`#parteien`](https://konradvoelkel.github.io/geographic-representation-dus/details.html#parteien) hat sechs
@@ -173,7 +214,7 @@ stellt beide nebeneinander. Benrath ist dort einer der Bezirke mit dem stärkste
 
 ### Schritt 9: eigene Zahlen, ohne Programm
 
-[`#downloads`](https://konradvoelkel.github.io/geographic-representation-dus/details.html#downloads) listet 53
+[`#downloads`](https://konradvoelkel.github.io/geographic-representation-dus/details.html#downloads) listet 96
 Dateien mit Format, Zeilenzahl, Größe, Beschreibung und SHA-256. Für eine Tabellenkalkulation sind
 diese vier der kürzeste Weg:
 
@@ -313,7 +354,8 @@ endet und nicht dort bleibt.
 - **Keine Themensuche.** Der passende Ausschuss und die 20 Themen sind Vorsortierungen mit
   ausgewiesener Unsicherheit: 62,4 % der Dokumente bleiben in der Restklasse, bei den Dokumenten der
   Bezirksvertretungen vier von fünf. Ein Dokument, das kein Thema trifft, ist deswegen nicht
-  themenlos.
+  themenlos. Das Politikfeld auf `themen.html` ordnet jedes Dokument zu, aber als Schätzung eines
+  Klassifikators mit genau einem Feld je Dokument, nicht als Suche.
 - **Neuigkeiten je Wahlbezirk als Feed, keine Benachrichtigung per Mail.** Seit `v0.27.0` gibt es je
   Wahlbezirk der laufenden Periode einen Atom-Feed (`2025/feeds/wahlbezirk-NN.xml`, etwa
   `2025/feeds/wahlbezirk-39.xml`); die Liste mit Links und dem Stand der Daten steht auf
@@ -321,17 +363,18 @@ endet und nicht dort bleibt.
   keinen Feed. Ein Feed trägt den Stand des Schnappschusses, solange kein Timer die Periode
   fortschreibt, und die Seite sagt das. Wer eine Mail will, nimmt die Abo-Funktion des
   Ratsinformationssystems, wenn es eine hat.
-- **Keine Beschlusslage, keine Sitzungstermine, keine Beratungsfolge je Dokument.** Die Seite sagt,
-  welches Gremium ein Dokument eingebracht hat, nicht was beschlossen wurde oder wann die nächste
-  Sitzung ist. Die Beratungsfolge (`consultation`, bei 18 708 von 19 109 Dokumenten der
+- **Keine Sitzungstermine, keine Beratungsfolge je Dokument auf der Seite.** Seit `v0.46.0` sagt der
+  Dialog bei einem Antrag, was zuletzt in der Sache entschieden wurde, aus dem Eintrag der
+  Sitzungsleitung; ob der Eintrag stimmt, zeigt nur die Niederschrift. Wann die nächste Sitzung ist,
+  sagt die Seite nicht. Die Beratungsfolge (`consultation`, bei 18 708 von 19 109 Dokumenten der
   Hauptperiode) wird seit Punkt 58 **gelesen**, aber nur als zweite Quelle des Gremiums und nur als
   Zahl: wie viele Dokumente ihr Gremium von ihr haben, wie oft sie der Nummer zustimmt oder
   widerspricht. Welche Stationen ein einzelnes Dokument durchlaufen hat, steht **nicht** auf der
   Seite und in keiner veröffentlichten Datei — dafür ist das Ratsinformationssystem da. Die
   Beratungen selbst, die Sitzungen mit Tagesordnung und Ergebnis sind seit dem 2026-11-24 lokal
   abgerufen (Fundament F6, `docs/runbook-sitzungen.md`), und die Kette rechnet daraus den
-  Beratungsverlauf und die Beschlusslage je Drucksache (Vorhaben 26); auf der Seite steht davon
-  noch nichts.
+  Beratungsverlauf und die Beschlusslage je Drucksache (Vorhaben 26); beide stehen als Parquet unter
+  den Downloads, die Stationen eines einzelnen Dokuments zeigt die Seite selbst nicht.
 - **Keine Mandatsträger.** Wer in welchem Gremium sitzt, steht nicht auf der Seite; die Personen und
   Mitgliedschaften aus OParl liegen seit dem 2026-11-24 nur lokal und bleiben dort. Der Urheber eines Dokuments ist eine Fraktion oder eine Klasse,
   keine Person — 865 Dokumente einzelner Mandatsträger bleiben ohne Partei.
@@ -347,8 +390,9 @@ endet und nicht dort bleibt.
   [statistik.md](statistik.md), § 3 und § 12.
 - **Kein Suchfeld auf `vergleich.html`** und keine Downloads dort: die Vergleichsseite liest nur die
   `summary.json` der Stadtseiten und rechnet selbst nichts.
-- **`karte.html` braucht Netz.** Die Hauptkarte ist inline-SVG und funktioniert offline; die
-  Leaflet-Karte mit OpenStreetMap-Kacheln daneben ist die einzige Datei mit Fremdressourcen.
+- **`karte.html` braucht Netz.** Die Hauptkarte und die Karte der Startseite sind inline-SVG und
+  funktionieren offline (die Startkarte dann als Fläche je Wahlbezirk); die Leaflet-Karte mit
+  OpenStreetMap-Kacheln daneben ist die einzige Datei mit Fremdressourcen.
 - **Aus dem Dateisystem geöffnet** (`file://`) bleiben der Dokumentdialog und die Begriffslisten je
   Wahlbezirk leer — der Browser erlaubt das Nachladen dort nicht, und die Seite sagt es. Alles andere,
   Suche eingeschlossen, funktioniert offline.

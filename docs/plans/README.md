@@ -2,15 +2,17 @@
 
 ## Vorverarbeitung 2026-11
 
-Stand 2026-11-26, `main` auf `v0.32.0`. Meta-Plan:
-[../plan-vorverarbeitung-2026-11.md](../plan-vorverarbeitung-2026-11.md). **Fortsetzung:
-[../plan-zeigen-2026-11.md](../plan-zeigen-2026-11.md)** (Konrad, 2026-11-26: zuerst Stufe 3 der
+Stand 2026-11-28, `main` auf `v0.47.0`. **Abgeschlossen am 2026-11-28**, Bericht:
+[bericht-zeigen-2026-11.md](bericht-zeigen-2026-11.md). Meta-Plan:
+[../plan-vorverarbeitung-2026-11.md](../plan-vorverarbeitung-2026-11.md), fortgesetzt nach
+[../plan-zeigen-2026-11.md](../plan-zeigen-2026-11.md) (Konrad, 2026-11-26: zuerst Stufe 3 der
 gebauten Vorhaben, dazu 16 und 28 Ebene A parallel und 19 Stufe 2). Je Vorhaben ein Messdokument
 `NN-name.md` mit Messskript `NN-name-messung.py` (Stufe 1, Vorlage § 12.1); die Änderungen der Synergie
 stehen in § 10 des jeweiligen Messdokuments ([00-synergien-2026-11.md](00-synergien-2026-11.md) ist der
 Stand von Haltepunkt A und historisch); [fragen-2026-11.md](fragen-2026-11.md) sammelt die Fragen an
 Konrad. Stufen: 1 Messen, 2 Bauen, 3 Zeigen (Meta-Plan § 8). Alle Branches `feat/NN-name` und
-`fund/FN-name` sind gemerged, Worktrees und Branches am 2026-11-26 entfernt. Diese Tabelle ist der
+`fund/FN-name` sind gemerged, Worktrees und Branches am 2026-11-26 entfernt, die der Phase „Zeigen“ am
+2026-11-28. Diese Tabelle ist der
 Stand; der Supervisor führt sie bei jedem Urteil und Merge nach.
 
 **Fundamente, alle auf `main`**: F2 Register und F3 Spannen (`v0.17.0`, Punkt 69); F6 OParl-Sitzungen,

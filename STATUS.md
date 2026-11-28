@@ -5,7 +5,7 @@ Stand und Bekanntes, je mit Datum. Der Verlauf steht in `CHANGELOG.md`, die Grü
 
 ## Stand
 
-Stand 2026-11-26, `main` auf `v0.32.0`.
+Stand 2026-11-28, `main` auf `v0.47.0`.
 
 - **Abgeschlossen**: der Umbau in sieben Phasen (`docs/development-plan-2026-10.md`), die
   Berichtsseite (`docs/plan-report-2026-10.md`, veröffentlicht unter
@@ -15,15 +15,12 @@ Stand 2026-11-26, `main` auf `v0.32.0`.
 - **Vier Datensätze, ein Extraktor**: Hauptperiode 2020 bis 2025, Periode 2014 bis 2020, laufende
   Periode seit 2025 und Mönchengladbach, alle mit pypdf 7.1.0 gelesen (Punkte 67 und 68, bis auf
   16 Texte, siehe unten); die Hauptperiode aus dem Textpaket `snapshots/duesseldorf-texte/`.
-- **Vorverarbeitung 2026-11** (`docs/plan-vorverarbeitung-2026-11.md`, Stand je Vorhaben in
-  `docs/plans/README.md`): die Fundamente F1 bis F7 liegen auf `main` (`v0.17.0` bis `v0.23.0`,
-  Punkte 69 bis 74). In Stufe 2 gebaut sind 15 (`v0.24.0`, Punkt 75), 14 (`v0.25.0`, 76), 18
-  (`v0.26.0`, 77), 17 (`v0.27.0`, 78), 26 (`v0.28.0`, 79), 22 (`v0.29.0`, 80), 11 (`v0.30.0`, 81),
-  12 (`v0.31.0`, 82) und 20 (`v0.32.0`, 83; gebaut und in allen Profilen aus, kein Stapellauf).
-  Gemessen mit dem Urteil „bauen", aber noch nicht gebaut: 16, 19, 27, 28; verworfen: 13, 23; 24
-  wartet auf eine Umbaurunde; 21, 25 und 29 sind nicht gemessen. Stufe 3 (zeigen) steht für alle
-  aus: die Seite zeigt von den neuen Tabellen nichts. Weiter geht es nach
-  `docs/plan-zeigen-2026-11.md` (Konrad, 2026-11-26: zuerst Stufe 3 der gebauten Vorhaben).
+- **Vorverarbeitung 2026-11 und Phase „Zeigen“ abgeschlossen am 2026-11-28** (Bericht
+  `docs/plans/bericht-zeigen-2026-11.md`, Stand je Vorhaben in `docs/plans/README.md`): Fundamente F1 bis F7
+  (`v0.17.0` bis `v0.23.0`), Stufe 2 der gebauten Vorhaben (`v0.24.0` bis `v0.32.0`) und ihre Stufe 3
+  (`v0.33.0` bis `v0.47.0`, Punkte 86 bis 100). Gezeigt sind 11, 12, 14 bis 19, 22, 26 und 28 (Ebene A);
+  20 ist gebaut und aus, sein Rückbau wartet auf Konrad; verworfen sind 13 und 23; übergeben 21, 24, 25,
+  27, 28 (Ebene B) und 29. Offen: Konrads Blick auf die Startseite (ZS2).
 - **Die Zahlen der Seite** sind seit `v0.16.0` dieselben, bis auf eine Änderung in `v0.30.0`: sechs
   Ausschüsse tragen ihren Namen aus dem Kopf der Vorlagen, die Kürzel ohne gesicherten Namen sinken
   in der Hauptperiode von 11 auf 5, in den Perioden von 9 auf 3.

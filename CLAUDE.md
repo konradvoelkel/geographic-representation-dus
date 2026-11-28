@@ -4,9 +4,10 @@ Aufbau: `docs/architecture.md`. Gründe und verworfene Alternativen: `docs/decis
 `STATUS.md` (STATUS trägt nur den Stand; Verlauf ins CHANGELOG). Der Ausbau in acht Optionen ist
 abgeschlossen (`docs/plan-ausbau-2026-10.md`, Supervisor und Unteragenten, 2026-10-12; Pläne und Abnahmen
 unter `docs/plans/`, Fragen an Konrad in `docs/plans/fragen.md`, für die Vorverarbeitung 2026-11 in
-`docs/plans/fragen-2026-11.md`). Es gilt die Vorverarbeitung 2026-11 (`docs/plan-vorverarbeitung-2026-11.md`),
-fortgesetzt nach `docs/plan-zeigen-2026-11.md` (Konrad, 2026-11-26: zuerst Stufe 3 der gebauten Vorhaben);
-Stand je Vorhaben in `docs/plans/README.md`. Rückstand für das nächste Vorhaben: `docs/todo.md`. Die Berichtsseite ist gebaut und über
+`docs/plans/fragen-2026-11.md`). Die Vorverarbeitung 2026-11 (`docs/plan-vorverarbeitung-2026-11.md`)
+und ihre Phase „Zeigen“ (`docs/plan-zeigen-2026-11.md`) sind am 2026-11-28 abgeschlossen, Bericht in
+`docs/plans/bericht-zeigen-2026-11.md`; Stand je Vorhaben in `docs/plans/README.md`, was wartet, in § 10 des
+Plans der Phase und im Rückstand. Rückstand für das nächste Vorhaben: `docs/todo.md`. Die Berichtsseite ist gebaut und über
 GitHub Pages veröffentlicht (`docs/plan-report-2026-10.md`, abgeschlossen am 2026-10-11). Der Umbau 2026-10 ist
 abgeschlossen; sein
 Plan liegt historisch unter `docs/development-plan-2026-10.md`, der Befund davor in `docs/baseline-2026-10-10.md`.
@@ -16,7 +17,7 @@ Contract des eipy-Skripts.
 ## Einstieg in eine neue Sitzung
 
 1. `git switch main && git pull`. Gearbeitet wird direkt auf `main`, keine Branches (Konrad, 2026-10-11);
-   `main` trägt den letzten Tag (`v0.32.0` am 2026-11-26). Die Ausnahme der acht Ausbau-Branches `feat/NN-name`
+   `main` trägt den letzten Tag (`v0.47.0` am 2026-11-28). Die Ausnahme der acht Ausbau-Branches `feat/NN-name`
    in Worktrees auf xtraspace (Konrad, 2026-10-11) ist mit dem Merge aller acht am 2026-10-12 beendet; Worktrees,
    Venvs und Branches sind entfernt. Die zweite Ausnahme (Konrad, 2026-11-23: Unteragenten auf `feat/NN-name`
    und `fund/FN-name` in Worktrees unter `/media/konrad/xtraspace/georep/worktrees/` für die Vorverarbeitung
@@ -24,8 +25,8 @@ Contract des eipy-Skripts.
    sind entfernt. **Dritte Ausnahme (Konrad, 2026-11-27)**: für die Phase „Zeigen“ nach
    `docs/plan-zeigen-2026-11.md` arbeiten Bau-Agenten wieder auf `feat/NN-name` und `fund/VN-name` in Worktrees
    (`scripts/worktree_anlegen.sh`, Wurzel `/media/konrad/xtraspace/georep/worktrees/`), je mit eigenem Venv;
-   nur der Supervisor merged nach `main`, und mit dem Ende der Phase endet die Ausnahme. Stand je Vorhaben:
-   `docs/plans/README.md`.
+   nur der Supervisor merged nach `main`. **Beendet am 2026-11-28** mit dem Abschluss der Phase; Worktrees,
+   Venvs und Branches sind entfernt. Stand je Vorhaben: `docs/plans/README.md`.
 2. Auf Konrads Rechner vor allem anderen, weil die Primärplatte voll ist:
    `export UV_PROJECT_ENVIRONMENT=/media/konrad/xtraspace/venvs/georep UV_CACHE_DIR=/media/konrad/xtraspace/uv-cache`;
    `settings.local.toml` (gitignored, vorhanden) zeigt `data_root` und `cache_root` auf `/media/konrad/xtraspace/georep/`;
@@ -156,4 +157,8 @@ bleiben in `STATUS.md` und in den datierten Dokumenten unter `docs/`.
   `approx` (2026-11-15, `test_crosswalk_areas.py`).
 - **Die zsh dieser Umgebung zerlegt `$VAR` nicht in Wörter und expandiert `--include=*.py` als Glob**: Listen
   als Array oder in einem bash-Skript, Muster in Anführungszeichen (2026-11-15, zwei verlorene Läufe).
+- **Bau-Agenten bekommen je einen eigenen Unterordner im Scratchpad**: sie teilen das der Sitzung, und am
+  2026-11-27 überschrieb ein Agent die Skripte eines anderen. Eine Warteschleife wartet auf einen
+  Exit-Code, den der Lauf selbst in seine Datei schreibt, nie auf „passed“: bei `pytest -q` steht das Wort
+  nicht da, und drei solche Schleifen liefen bis zu 23 Stunden (2026-11-28).
 - **Eine Zahl in einem Test rundet wie die Seite**: `format_de` setzt U+202F als Tausendertrenner und ein Komma als Dezimaltrenner, eine Erwartung mit `"2.000"` ist also rot (2026-10-13).

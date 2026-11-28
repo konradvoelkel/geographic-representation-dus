@@ -1,5 +1,10 @@
 # Meta-Plan: Vorverarbeitung der Ratsdokumente, in Stufen, mit bis zu zehn Agenten
 
+**Abgeschlossen am 2026-11-28** (`v0.47.0`), mit der Phase „Zeigen“
+([plan-zeigen-2026-11.md](plan-zeigen-2026-11.md)). Stand je Vorhaben und Übergabe an Konrad:
+[plans/bericht-zeigen-2026-11.md](plans/bericht-zeigen-2026-11.md), § 2 und § 7. Der Text unten ist der
+Stand vom 2026-11-26 und historisch.
+
 **Stand 2026-11-26, `main` auf `v0.32.0`.** Die Fundamente F1 bis F7 liegen auf `main` (F7 kam nach
 Haltepunkt A dazu, § 7). Stufe 2 liegt auf `main` für 11, 12, 14, 15, 17, 18, 22, 26 und 20 (gebaut,
 aber in allen Profilen aus, weil die Nachmessung beide Modelle verwarf). Gemessen mit Urteil „bauen",

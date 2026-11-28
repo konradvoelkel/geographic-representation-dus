@@ -12,6 +12,8 @@ Ein Eintrag je Version, die Änderungen aus Sicht eines Nutzers, neueste oben. V
 - **Lizenz**: die Politikfelder und alles, was aus ihnen abgeleitet ist, stehen unter CC BY-NC-SA 4.0 (Frage
   37); der Fuß von `details.html` und der Startseite nennt die Ausnahme. Neue Downloads `politikfelder` (nur
   Parquet) und `politikfelder_anteile`.
+- Mit dieser Version sind die Vorverarbeitung 2026-11 und ihre Phase „Zeigen“ abgeschlossen (2026-11-28,
+  Bericht `docs/plans/bericht-zeigen-2026-11.md`): alle Vorhaben mit dem Urteil „bauen“ stehen auf der Seite.
 
 ## 0.46.0 (2026-11-28), Beschlusslage
 

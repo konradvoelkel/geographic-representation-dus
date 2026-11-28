@@ -57,21 +57,23 @@ shapely und pyproj für Geometrie, Parquet für alles Abgeleitete.
 
 ## Pipeline
 
-Zweiundfünfzig Schritte stehen im Register: dreißig im Kern, die drei der Sitzungen, Beratungen und
-Personen (`meetings`, `consultations` und `persons`, nur mit `council.enabled`, Fundament F6), je
-zwei der Beiträge von Vorhaben 15, 14, 18, 26 und 22 (davon `need_data` nur mit
-`context.need.fetch`), vier von 17 und je einer von 11, 12, 16, 20 und 28 (`summaries` nur mit
-`summaries.enabled`). Jeder hat Eingaben, Ausgaben und eine Schema-Version; welche ein Lauf hat,
-entscheiden die Settings, und `georep steps` zeigt es. Dies ist die eine Stelle für die Zahl je
-Profil, nachgezählt am 2026-11-26 mit `georep steps` auf `v0.32.0`:
+Neunundfünfzig Schritte stehen im Register: einunddreißig im Kern (mit `street_points` der Startseite,
+Punkt 93, nur mit `street_points.fetch`), die drei der Sitzungen, Beratungen und Personen (`meetings`,
+`consultations` und `persons`, nur mit `council.enabled`, Fundament F6), je zwei der Beiträge von
+Vorhaben 15, 14, 18, 26 und 22 (davon `need_data` nur mit `context.need.fetch`), vier von 17, je einer
+von 11, 12, 16, 20, 28 und 19 (`summaries` nur mit `summaries.enabled`) und die fünf Schritte der
+Unterseiten (`page_akteure`, `page_vorgaenge`, `page_zeit`, `page_bedarf`, `page_themen`). Jeder hat
+Eingaben, Ausgaben und eine Schema-Version; welche ein Lauf hat, entscheiden die Settings, und
+`georep steps` zeigt es. Dies ist die eine Stelle für die Zahl je Profil, nachgezählt am 2026-11-28 mit
+`georep steps` auf `v0.47.0` (Vorgaben der Profile, ohne die Schalter oben):
 
 | Profil | Schritte | davon Netz | Modell |
 |---|---|---|---|
-| `duesseldorf` | 41 | 7 | 1 (`embeddings`) |
-| `duesseldorf-vergleich` | 43 (dazu `compare`, `cycle_tests`) | 7 | 1 |
-| `duesseldorf-2014` | 35 (`precincts` statt `shapes`, ohne `streets_osm`, `pois_wiki`, Fremddaten und `need`) | 4 | 1 |
-| `duesseldorf-2025` | 35 (mit `feeds`, ohne `streets_osm`, `pois_wiki`, Fremddaten, `topics` und `need`) | 4 | 1 |
-| `moenchengladbach` | 35 (ohne Fremddaten, `committees`, `council_results` und `outcomes`) | 6 | 1 |
+| `duesseldorf` | 49 | 7 | 1 (`embeddings`) |
+| `duesseldorf-vergleich` | 51 (dazu `compare`, `cycle_tests`) | 7 | 1 |
+| `duesseldorf-2014` | 42 (`precincts` statt `shapes`, ohne `streets_osm`, `pois_wiki`, Fremddaten und `need`) | 4 | 1 |
+| `duesseldorf-2025` | 42 (mit `feeds`, ohne `streets_osm`, `pois_wiki`, Fremddaten, `topics` und `need`) | 4 | 1 |
+| `moenchengladbach` | 41 (ohne Fremddaten, `committees`, `council_results`, `outcomes` und `votes`) | 6 | 1 |
 
 Mit `council.enabled` kommen die drei Ratsschritte dazu (wo das Profil Endpunkte nennt), mit
 `context.need.fetch` `need_data` (wo `need` läuft), mit `summaries.enabled` `summaries`. Netzschritte laufen nur mit `--online` oder über
