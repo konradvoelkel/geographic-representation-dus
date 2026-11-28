@@ -13,7 +13,7 @@ aus `guete.json`; dazu kamen eine neue Startseite mit Karte und Kurzfassung, die
 sich eine Zahl änderte (H28.2 durch zwei belegte Gremienkürzel, die Zählsätze über die Gewichtungen
 durch zwei neue), steht es im Entscheidungseintrag und im Commit. Jede Version lief durch `nox`, die
 langsamen Tests und den CI; Worktrees, Branches, Venvs und A/B-Bäume der Phase sind entfernt. Offen
-sind zwei Dinge für Konrad (§ 7): der Blick auf die Startseite (ZS2) und die Rückbauentscheidung zu 20.
+ist für Konrad der Blick auf die Startseite (ZS2, § 7); den Rückbau von 20 hat er am 2026-11-28 vertagt.
 
 ## 2. Endzustand je Vorhaben (Abschlusskriterium § 8)
 
@@ -90,10 +90,9 @@ A/B-Bau durch den Supervisor (bei 15 und 14 mit eigenen Review-Runden), Kodier-A
 
 1. **ZS2: die Startseite ansehen** (<https://konradvoelkel.github.io/geographic-representation-dus/>);
    danach die Erweiterungen E1 bis E5 nach Antworten (Startseitenplan § 9).
-2. **Rückbau von Vorhaben 20** (Plan § 8, Rückbauregel): der Schritt ist in allen Profilen aus, und
-   nach der Regel bleibt er nur, wenn `docs/todo.md`, Punkt 19 (Codebuch Fassung 2) einen Termin hat.
-   Er hat keinen. Also entweder ein Termin für Fassung 2, dann bleibt 20 bis dahin, oder der Ausbau
-   (Code, Tests, Settings-Block; Messdokument und Punkt 83 bleiben).
+2. **Rückbau von Vorhaben 20** (Plan § 8, Rückbauregel): **entschieden am 2026-11-28**, Konrad: bleibt
+   vorerst, ausgeschaltet; Frist 2027-02-26 für einen Termin des Codebuchs Fassung 2, sonst Ausbau
+   (`docs/decisions.md`, Punkt 101).
 
 ## 8. Übergeben
 

@@ -155,6 +155,8 @@ Klassen rechnerfest, verschöbe aber die Ausschusszuordnung auf der Seite und di
 
 ## 19. Kurzfassungen: vor jedem Einschalten
 
+**Frist 2027-02-26** (Punkt 101): bis dahin braucht (b) einen Termin, sonst wird der Schritt ausgebaut.
+
 Aufgenommen am 2026-11-26 mit dem Merge von Vorhaben 20 (Punkt 83). (a) Der Code von 20 hatte kein
 unabhängiges Review wie die übrigen Bauten der Stufe 2; der Supervisor hat nur geprüft, dass keine
 Kurzfassung ins Repo gelangt und der Schritt in allen Profilen aus ist. Vor dem ersten Einschalten ein

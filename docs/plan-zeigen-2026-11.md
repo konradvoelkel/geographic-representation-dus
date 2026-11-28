@@ -1,7 +1,7 @@
 # Plan: Zeigen, was gebaut ist (Stufe 3 der Vorverarbeitung 2026-11)
 
 **Abgeschlossen am 2026-11-28** (`v0.47.0`), Bericht nach § 8:
-[plans/bericht-zeigen-2026-11.md](plans/bericht-zeigen-2026-11.md). Offen für Konrad: ZS2 und der Rückbau von 20.
+[plans/bericht-zeigen-2026-11.md](plans/bericht-zeigen-2026-11.md). Offen für Konrad: ZS2; 20 bleibt vorerst (Punkt 101, Frist 2027-02-26).
 
 Stand 2026-11-27. Grundlage ist Konrads Entscheidung vom 2026-11-26 für **Variante a, erst zeigen**:
 die gebauten Vorhaben kommen auf die Seite, bevor der Rest gebaut wird. Am selben Tag hat er die

@@ -19,7 +19,7 @@ Stand 2026-11-28, `main` auf `v0.47.0`.
   `docs/plans/bericht-zeigen-2026-11.md`, Stand je Vorhaben in `docs/plans/README.md`): Fundamente F1 bis F7
   (`v0.17.0` bis `v0.23.0`), Stufe 2 der gebauten Vorhaben (`v0.24.0` bis `v0.32.0`) und ihre Stufe 3
   (`v0.33.0` bis `v0.47.0`, Punkte 86 bis 100). Gezeigt sind 11, 12, 14 bis 19, 22, 26 und 28 (Ebene A);
-  20 ist gebaut und aus, sein Rückbau wartet auf Konrad; verworfen sind 13 und 23; übergeben 21, 24, 25,
+  20 ist gebaut und aus und bleibt vorerst (Punkt 101, Frist 2027-02-26); verworfen sind 13 und 23; übergeben 21, 24, 25,
   27, 28 (Ebene B) und 29. Offen: Konrads Blick auf die Startseite (ZS2).
 - **Die Zahlen der Seite** sind seit `v0.16.0` dieselben, bis auf eine Änderung in `v0.30.0`: sechs
   Ausschüsse tragen ihren Namen aus dem Kopf der Vorlagen, die Kürzel ohne gesicherten Namen sinken

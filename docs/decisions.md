@@ -6299,3 +6299,21 @@ andere Stadt; das tut `themen.html`).
 **Offen.** Die kleine Stichprobe je Periode
 aus Frage 9.17 (rund 2 GPU-Minuten) ist nicht gezogen; 2014–2020 und ab 2025 sind angenommen, nicht
 gemessen.
+
+## 101. Vorhaben 20 bleibt vorerst, mit Frist (Rückbauregel, 2026-11-28)
+
+**Entscheidung** (Konrad, 2026-11-28, „Keep it for now“, beim Abschluss der Phase „Zeigen“): Der Schritt
+`summaries` (Punkt 83) wird nicht ausgebaut. Er bleibt in allen Profilen aus, läuft auf Pages nicht und
+erscheint auf keiner Seite. Nach der Rückbauregel (`docs/plan-zeigen-2026-11.md`, § 8) bleibt ein solcher
+Schritt nur mit datiertem Grund und Frist.
+
+**Grund.** Konrad will die lokalen Kurzfassungen nicht aufgeben, bevor über ein Codebuch Fassung 2
+entschieden ist (`docs/todo.md`, Punkt 19 (b)); der Code ist gebaut und kostet ausgeschaltet keine
+Laufzeit.
+
+**Frist.** Spätestens am **2027-02-26** (drei Monate nach dem Bau, die allgemeine Frist der Regel) oder am
+Ende der nächsten Phase, was früher kommt, entscheidet der Supervisor neu: gibt es dann einen Termin für
+Fassung 2, bleibt der Schritt bis dahin; sonst wird er ausgebaut (Code, Tests, Settings-Block;
+Messdokument und Punkt 83 bleiben). Vor jedem Einschalten gilt weiter Punkt 19 (a): erst ein Review des
+Codes.
+
