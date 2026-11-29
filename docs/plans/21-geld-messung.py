@@ -81,6 +81,8 @@ def runde_setzen(runde: int) -> None:
     if runde == 2:
         ARBEIT = MESSDATEN / "21-geld-2"
         VALID = REPO / "validierung" / "21-geld-2"
+
+
 BEDARF22 = REPO / "docs" / "plans" / "22-bedarf-messung.py"
 HAUSHALT_XML = "investitionsmassnahmen-haushalt-2025-entwurf.xml"
 HAUSHALT_SHA = "42d85251625e3d752d9c16a66fc9604c79049a896a265c4289a7c6b9876ae017"
@@ -226,7 +228,9 @@ def kandidaten(d: Daten) -> pl.DataFrame:
             | pl.col("name").fill_null("").str.contains(LISTENTITEL.pattern)
         ).get_column("id")
         return b.filter(
-            pl.col("hat_bv") & (pl.col("section") == "beschlussvorschlag") & ~pl.col("id").is_in(raus.to_list())
+            pl.col("hat_bv")
+            & (pl.col("section") == "beschlussvorschlag")
+            & ~pl.col("id").is_in(raus.to_list())
         ).drop_nulls("betrag")
     return b.filter(
         (pl.col("hat_bv") & (pl.col("section") == "beschlussvorschlag"))
@@ -256,7 +260,8 @@ def je_dokument(k: pl.DataFrame) -> pl.DataFrame:
         pl.col("start").first().alias("start_c"),
         pl.col("end").first().alias("end_c"),
     )
-    if RUNDE >= 2:  # Beträge über 100 Mio. € (Extraktionsfehler, Programme): das ganze Dokument bekommt keinen Betrag
+    # Runde 2: Beträge über 100 Mio. € (Extraktionsfehler, Programme): das ganze Dokument bekommt keinen Betrag
+    if RUNDE >= 2:
         AUSGESCHLOSSEN["gross"] = a.filter(pl.col("betrag_a") > GRENZE_BETRAG).height
         a = a.filter(pl.col("betrag_a") <= GRENZE_BETRAG)
     return a.join(b, on="id").join(c, on="id").sort("id")

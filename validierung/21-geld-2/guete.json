@@ -1,0 +1,301 @@
+{
+  "vorhaben": "21-geld-2",
+  "codebuch_version": "2",
+  "einheit": "pair_with_span",
+  "modelle": {
+    "kodierer_a": "qwen3.6:27b",
+    "kodierer_b": "gemma4:latest",
+    "schlichtung": "claude-sonnet-5-5"
+  },
+  "datum": "2026-11-29",
+  "einheiten": 100,
+  "uneinig": 67,
+  "schlichtung_herkunft": {},
+  "alpha_mindestens": 0.8,
+  "fragen": {
+    "zusammen": {
+      "n": 100,
+      "beide": 100,
+      "einig": 79,
+      "anteil": 0.79,
+      "anteil_wilson95": [
+        0.7002003116591013,
+        0.858343459380847
+      ],
+      "cohen_kappa": 0.32432432432432434,
+      "krippendorff_alpha_nominal": 0.27636363636363637,
+      "krippendorff_alpha_skala": null,
+      "krippendorff_alpha": 0.27636363636363637,
+      "markierungen": null,
+      "alpha_genuegt": false,
+      "labels": {
+        "ja": 73,
+        "nein": 27,
+        "unklar": 0
+      },
+      "treffer": {
+        "positiv": [
+          "ja"
+        ],
+        "stichprobe": {
+          "treffer": 73,
+          "gewertet": 100,
+          "ignoriert": 0,
+          "anteil": 0.73,
+          "wilson95": [
+            0.6356788323205499,
+            0.8073041585042365
+          ]
+        },
+        "grundgesamtheit": {
+          "schaetzer": 0.7319380292532718,
+          "wilson95_kish": [
+            0.6094838399843694,
+            0.826899704524285
+          ],
+          "n_eff": 60.974759033940536,
+          "n": 866,
+          "selbstgewichtend": false
+        },
+        "je_schicht": {
+          "bv-adresse": {
+            "treffer": 12,
+            "gewertet": 15,
+            "schicht_n": 22,
+            "anteil": 0.8,
+            "wilson95": [
+              0.5481455128483065,
+              0.9295245065301844
+            ]
+          },
+          "bv-strasse_stadtteil": {
+            "treffer": 14,
+            "gewertet": 15,
+            "schicht_n": 150,
+            "anteil": 0.9333333333333333,
+            "wilson95": [
+              0.7018347012621998,
+              0.9881331045067315
+            ]
+          },
+          "fach-adresse": {
+            "treffer": 10,
+            "gewertet": 16,
+            "schicht_n": 336,
+            "anteil": 0.625,
+            "wilson95": [
+              0.38641040545502714,
+              0.8151876744113636
+            ]
+          },
+          "fach-strasse_stadtteil": {
+            "treffer": 15,
+            "gewertet": 16,
+            "schicht_n": 222,
+            "anteil": 0.9375,
+            "wilson95": [
+              0.7167126242970107,
+              0.9888806552353576
+            ]
+          },
+          "rat-adresse": {
+            "treffer": 4,
+            "gewertet": 15,
+            "schicht_n": 88,
+            "anteil": 0.26666666666666666,
+            "wilson95": [
+              0.10897453325692374,
+              0.5195043405598057
+            ]
+          },
+          "rat-bplan": {
+            "treffer": 8,
+            "gewertet": 8,
+            "schicht_n": 8,
+            "anteil": 1.0,
+            "wilson95": [
+              0.6755924351161198,
+              1.0
+            ]
+          },
+          "rat-strasse_stadtteil": {
+            "treffer": 10,
+            "gewertet": 15,
+            "schicht_n": 40,
+            "anteil": 0.6666666666666666,
+            "wilson95": [
+              0.41713547738519774,
+              0.8482367556028526
+            ]
+          }
+        }
+      }
+    },
+    "grund": {
+      "n": 28,
+      "beide": 7,
+      "einig": 5,
+      "anteil": 0.7142857142857143,
+      "anteil_wilson95": [
+        0.35893445183261935,
+        0.9177810759959433
+      ],
+      "cohen_kappa": 0.5483870967741935,
+      "krippendorff_alpha_nominal": 0.5666666666666667,
+      "krippendorff_alpha_skala": null,
+      "krippendorff_alpha": 0.5666666666666667,
+      "markierungen": null,
+      "alpha_genuegt": false,
+      "labels": {
+        "teilbetrag": 17,
+        "fremdes_vorhaben": 0,
+        "gesamtstaedtisch": 4,
+        "ort_nur_fundstelle": 0,
+        "sonstiges": 6
+      },
+      "treffer": null
+    },
+    "bezirksmittel": {
+      "n": 100,
+      "beide": 100,
+      "einig": 97,
+      "anteil": 0.97,
+      "anteil_wilson95": [
+        0.9154806357094724,
+        0.9897454759759611
+      ],
+      "cohen_kappa": 0.9377593360995851,
+      "krippendorff_alpha_nominal": 0.9380641145347027,
+      "krippendorff_alpha_skala": null,
+      "krippendorff_alpha": 0.9380641145347027,
+      "markierungen": null,
+      "alpha_genuegt": true,
+      "labels": {
+        "ja": 39,
+        "nein": 61
+      },
+      "treffer": {
+        "positiv": [
+          "ja"
+        ],
+        "stichprobe": {
+          "treffer": 39,
+          "gewertet": 100,
+          "ignoriert": 0,
+          "anteil": 0.39,
+          "wilson95": [
+            0.3001687400639441,
+            0.4879698295415926
+          ]
+        },
+        "grundgesamtheit": {
+          "schaetzer": 0.3428117782909931,
+          "wilson95_kish": [
+            0.23620050314651203,
+            0.4680551828863941
+          ],
+          "n_eff": 60.974759033940536,
+          "n": 866,
+          "selbstgewichtend": false
+        },
+        "je_schicht": {
+          "bv-adresse": {
+            "treffer": 15,
+            "gewertet": 15,
+            "schicht_n": 22,
+            "anteil": 1.0,
+            "wilson95": [
+              0.7961166989641515,
+              1.0
+            ]
+          },
+          "bv-strasse_stadtteil": {
+            "treffer": 15,
+            "gewertet": 15,
+            "schicht_n": 150,
+            "anteil": 1.0,
+            "wilson95": [
+              0.7961166989641515,
+              1.0
+            ]
+          },
+          "fach-adresse": {
+            "treffer": 0,
+            "gewertet": 16,
+            "schicht_n": 336,
+            "anteil": 0.0,
+            "wilson95": [
+              0.0,
+              0.1936076805344365
+            ]
+          },
+          "fach-strasse_stadtteil": {
+            "treffer": 9,
+            "gewertet": 16,
+            "schicht_n": 222,
+            "anteil": 0.5625,
+            "wilson95": [
+              0.331785563988119,
+              0.7690134759450765
+            ]
+          },
+          "rat-adresse": {
+            "treffer": 0,
+            "gewertet": 15,
+            "schicht_n": 88,
+            "anteil": 0.0,
+            "wilson95": [
+              0.0,
+              0.20388330103584862
+            ]
+          },
+          "rat-bplan": {
+            "treffer": 0,
+            "gewertet": 8,
+            "schicht_n": 8,
+            "anteil": 0.0,
+            "wilson95": [
+              0.0,
+              0.32440756488388023
+            ]
+          },
+          "rat-strasse_stadtteil": {
+            "treffer": 0,
+            "gewertet": 15,
+            "schicht_n": 40,
+            "anteil": 0.0,
+            "wilson95": [
+              0.0,
+              0.20388330103584862
+            ]
+          }
+        }
+      }
+    },
+    "beschlusslage": {
+      "n": 100,
+      "beide": 100,
+      "einig": 80,
+      "anteil": 0.8,
+      "anteil_wilson95": [
+        0.7111708344068411,
+        0.8666330666689676
+      ],
+      "cohen_kappa": 0.1876523151909017,
+      "krippendorff_alpha_nominal": 0.12024756852343055,
+      "krippendorff_alpha_skala": null,
+      "krippendorff_alpha": 0.12024756852343055,
+      "markierungen": null,
+      "alpha_genuegt": false,
+      "labels": {
+        "beschlossen": 3,
+        "abgelehnt": 0,
+        "vertagt": 0,
+        "nicht_erkennbar": 97
+      },
+      "treffer": null
+    }
+  },
+  "satz": "geprüft von zwei KI-Kodierern (qwen3.6:27b und gemma4:latest) an 100 Dokumentpaaren, Schlichtung durch claude-sonnet-5-5, nicht von Menschen",
+  "selbstgewichtend": false
+}

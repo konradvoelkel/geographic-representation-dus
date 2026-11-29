@@ -1,6 +1,6 @@
 # Vorhaben 21: Geld auf der Karte — Messplan Stufe 1
 
-**Stand 2026-11-29: Stufe 1 gemessen, Urteil umbauen (§ 12).** Die §§ 1 bis 8 sind der Messplan, vorab festgelegt
+**Stand 2026-11-29: Stufe 1 gemessen (Runde 1, Urteil umbauen, § 12), Umbaurunde gelaufen (§ 15): verworfen.** Die §§ 1 bis 8 sind der Messplan, vorab festgelegt
 (Commits 9437794 und 3cac12e); die §§ 9 bis 13 tragen die Messung. Das Briefing im Meta-Plan (§ 11 „21") ist überholt
 ([00-synergien-2026-11.md](00-synergien-2026-11.md), § 2.2 Konflikt 17); dieser Plan ersetzt es. Alle Eingaben
 liegen auf `main`: 11 (Abschnitte), 12 (Beträge, Fassung 1, ohne Rolle), 14 (Vorgänge), 16 (Stelle, Ort je
@@ -222,7 +222,7 @@ Gebiet (rund 39 % der Zuordnungen, unter 1 % des Geldes, α 0,94), nicht getrenn
   für die Bezirksmittel-Regel, damit ihre Präzision messbar ist. (3) Kodierer sind lokale Modelle (Antwort 3), Schlichtung und
   Gegenprüfung durch Claude Sonnet 5.5, nicht Opus. (4) Mönchengladbach nur in Teil a und b (keine Stelle, 658 Rohtexte) und
   nicht in Teil c. (5) Das Urteil nimmt die hochgerechnete Präzision (Kriterium § 4 sagt „Punktschätzung"); roh 0,830, beides unter 0,9.
-  (6) Die Umbaurunde ist entworfen, nicht gelaufen.
+  (6) Die Umbaurunde ist in § 14 und § 15 gelaufen.
 - **Extraktion**: ein Betrag von 1 154,5 Mrd. € und 17 weitere über 1 Mrd. € in Vorlagen (Zahlenfehler oder Bezug auf andere
   Größen); die Spannen kommen aus 12 (Betrag, Fassung 1), hier sind sie nur als Ausreißer sichtbar und nicht neu geprüft. Eine Obergrenze wäre eine
   Regeländerung nach Sicht der Daten und gehört in die Umbaurunde.
@@ -264,3 +264,63 @@ Uneinigen, beides durch den Bau-Agenten (Claude Sonnet 5.5).
 **Kriterium unverändert (§ 4)**: Präzision ≥ 0,9 (die Rechnung nimmt wie in Runde 1 die hochgerechnete, daneben roh
 und Wilson) und α ≥ 0,8, sonst verworfen. Bei Bestehen nur das Urteil „bauen“ und ein Bauplan-Entwurf (§ 5); gebaut wird
 in einer eigenen Sitzung. Teile a bis e werden mit den Regeln der Runde 2 neu gerechnet; f (Hypothesen) nicht.
+
+## 15. Ergebnis der Umbaurunde und Urteil: verworfen (2026-11-29)
+
+**Kriterium (§ 4): Präzision ≥ 0,9 und α ≥ 0,8. Nicht bestanden, beide Teile. Urteil: verworfen** (eine zweite Umbaurunde gibt es
+nach § 14 nicht; die Entscheidungsregel wurde nach Runde 1 nicht geändert, keine Regel nach Sicht der neuen Stichprobe).
+Es wird kein Bauplan geschrieben und die Karte nicht gebaut.
+
+**Material.** Neue Grundgesamtheit 866 Zuordnungen (872 Vorgänge mit ein bis fünf Wahlbezirken, abzüglich der sechs Beispielfälle),
+sieben Schichten, 100 Fälle, Seed 2122, gezogen und committet vor der Kodierung (Commit „Stichprobe der Umbaurunde 21“). Kodierer A
+`qwen3.6:27b`, B `gemma4:latest` mit Codebuch Fassung 2 und dem Prüfauftrag im Systemprompt (365 s und 140 s, 0 Rückfälle).
+Schlichtung der 41 Einheiten mit Uneinigkeit in einer Frage und Gegenprüfung durch den Bau-Agenten (Claude Sonnet 5.5).
+
+| Maß | Runde 1 | Runde 2 |
+|---|---|---|
+| α der Kodierer, `zusammen` | 0,361 (gleich 85 von 100) | **0,276** (κ 0,324; gleich 79 von 100) |
+| Präzision, roh | 0,830 (0,745 bis 0,891) | **0,730** (Wilson 0,636 bis 0,807) |
+| Präzision, hochgerechnet (Kish n_eff 61) | 0,842 (0,730 bis 0,913) | **0,732** (0,609 bis 0,827) |
+| nach Euro gewichtet | 0,740 | 0,573 |
+| Labels `zusammen` | ja 83, nein 17 | ja 73, nein 27 |
+| B sagt „ja“ | 94 von 100 | 93 von 100 |
+| Gegenprüfung (20, blind): A / B gleich dem Schlichter | 18 / 16 | 16 / 17 |
+| Gründe bei nein | Sonstiges 6, Teilbetrag 5, fremdes Vorhaben 3, gesamtstädtisch 3 | Teilbetrag 17, Sonstiges 6, gesamtstädtisch 4 |
+| Bezirksmittel α / Anteil der Zuordnungen | 0,936 / 0,389 | 0,938 / 0,343 (rund 297 von 866); Regel findet 0,323 |
+
+**Befund.** Die Regeln haben die in § 12 vermuteten Fehlfälle (Listen, Informationsvorlagen, Ausreißer) entfernt, aber die
+Präzision sank, weil das Schlichterurteil nach der Prüffolge fast die Hälfte der Fälle mit „Mehrkosten“, Planungs- oder
+Zuschussbeträgen als **Teilbetrag** wertet (17 von 27 Nein): ein Änderungsbeschluss nennt die Mehrkosten, die Gesamtkosten stehen
+daneben; ein Zuschuss ist ein Anteil der zuschussfähigen Gesamtkosten. Das ist keine Eigenschaft der Zuordnungsregel allein,
+sondern der Frage: „der Betrag des Vorhabens“ ist bei Vorlagen mit Mehrkosten und Zuschüssen nicht eindeutig. Je Schicht:
+Bezirksvertretung 0,87, Fachausschuss 0,78, Rat 0,58 (Rat, Adresse 0,27: Änderungsbeschlüsse mit Mehrkosten). B bleibt trotz
+Prüffolge und Beispielen bei 93 „ja“ (A 72): gemma4 folgt der Prüffolge nicht, die Uneinigkeit (67 Fälle über alle Fragen, 21
+bei `zusammen`) ist die des Modells, nicht des Codebuchs allein; ob stärkere Kodierer ein höheres α erreichten, ist weiterhin
+nicht gemessen (Frage 50, Konrad hat sie nicht verlangt). Selbst bei α-Nachsicht wäre die Präzision mit der oberen Wilson-Grenze
+0,827 unter 0,9.
+
+**Teile a bis e mit den Regeln der Runde 2** (Düsseldorf; f nicht gerechnet, § 14):
+- a: 2 492 Dokumente mit Betrag (13,0 %, Runde 1: 3 575), alle aus dem Beschlussvorschlag; 14 Dokumente wegen eines Betrags
+  über 100 Mio. € ohne Betrag; mit Ort 934, mit genau einem Wahlbezirk 442, zwei bis fünf 444, gesamtstädtisch 48, ohne Ort 1 558.
+  **Summe A ohne Ausreißer 6,30 Mrd. €** (Runde 1: 1 258 Mrd. €, ohne 18 Dokumente über 1 Mrd. € 33,2 Mrd. €), Median 11 761 €,
+  Maximum 100,0 Mio. €. Bezirksmittel (Wortregel) 440 Dokumente, 12,9 Mio. €. Mönchengladbach: 30 Dokumente, kein Ort.
+- b: 2 448 Vorgänge (Faktor Zahl 1,018, Summe 1,084); einem Wahlbezirk zugeordnet 872 Vorgänge mit 2,52 Mrd. € (43,4 % der
+  Summe 5,81 Mrd.), gesamtstädtisch 36 mit 0,29 Mrd. €, ohne Ort 1 540 mit 2,99 Mrd. €; Median je Wahlbezirk 35,3 Mio. €
+  (1,7 bis 403,4 Mio. €); nur beschlossen 2,28 Mrd. € (90,6 %).
+- c: siehe Tabelle.
+- d: Betragssumme der Vorgänge 2022 bis 2024 3,10 Mrd. € gegen 1,48 Mrd. € Investitionsauszahlungen (Verhältnis 2,1, Runde 1
+  rund 50; den Wahlbezirken zugeordnet 1,61 Mrd. €, Verhältnis 1,09): jetzt dieselbe Größenordnung, aber weiterhin Gesamtkosten
+  und Rahmen über mehrere Jahre, keine Ausgabe.
+- e: Spearman der Rangfolge je Einwohner A gegen B 0,986, A gegen C 0,922, B gegen C 0,875, A gegen „nur beschlossen“ 0,983;
+  die zehn obersten Wahlbezirke A und B: 9 von 10 gleich. Median 2 667 € je Einwohner, Maximum 25 206 €.
+
+**Abweichungen** in Runde 2: Gegenprüfung und Schlichtung sahen den Ausschnitt gekürzt (Titel, Ort, 700 Zeichen um den Betrag, 700
+Zeichen vom Anfang, dazu bei der Schlichtung die Zeilen mit „Gesamtkosten/insgesamt“) statt der vollen 5 000 Zeichen, um Token zu
+sparen; Anträge blieben drin (Entwurf § 12 nennt sie nur in der Probe); der Listentitel-Filter ließ „Unterhaltung von städtischen
+Grundstücken …“ durch (Wortlaut der Regel nach Runde 1 festgelegt, nicht geändert); Bezirksmittel ohne eigene Schicht (Frage 51
+unberührt); Teil f nicht gerechnet. Kein menschlicher Goldstandard, Schlichter ist ein Modell.
+
+**Was bleibt**: die Summen je Wahlbezirk mit den Regeln der Runde 2 sind als Größenordnung bekannt (§ 15 d, e), aber eine
+Karte „Beträge je Wahlbezirk“ trägt die Zuordnung (Präzision 0,73) nicht. Offen für Konrad: Frage 51 (Bezirksmittel als eigenes
+Vorhaben; α 0,94, Regel findet nur rund ein Drittel; Zuschüsse der Bezirksvertretung ohne Teilbetragsproblem sind die sauberste
+Teilmenge: Bezirksvertretung 0,87).
