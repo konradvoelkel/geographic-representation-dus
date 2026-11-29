@@ -1,0 +1,155 @@
+# Codebuch Vorhaben 21 „Geld auf der Karte“, Fassung 2 (2026-11-29), Umbaurunde (Plan docs/plans/21-geld.md, § 14).
+# Festgelegt vor der Ziehung der neuen Stichprobe (Seed 2122) und vor jeder Kodierung der Runde 2; danach nicht mehr
+# geändert. Was sich gegenüber Fassung 1 ändert: `zusammen` bekommt eine feste Prüffolge (erst die Gründe für nein,
+# dann ja), Regeln zu Zeile, Ansatz und Teilbetrag ausgeschrieben, dazu sechs Beispiele aus Fällen der Runde 1
+# (vier nein, zwei ja), die nicht in der neuen Stichprobe stehen. Grund: Kodierer B (gemma4) sagte in Runde 1 in
+# 94 von 100 Fällen „ja“. Die übrigen Fragen (`grund`, `bezirksmittel`, `beschlusslage`) sind unverändert; die
+# Bezirksmittel bleiben unberührt (Frage 51), ohne eigene Schicht der Stichprobe.
+#
+# Kodierer wie in Runde 1: zwei verschiedene lokale Modelle über ollama, A qwen3.6:27b, B gemma4:latest, ohne
+# Denkspur, Temperatur 0; Schlichtung der Uneinigen und Gegenprüfung von 20 Fällen durch den Bau-Agenten
+# (Claude Sonnet 5.5), blind.
+#
+# Einheit: ein Fall aus der Grundgesamtheit der Zuordnungen (Dokument, Betrag, Ort) nach den Regeln der Runde 2.
+#
+# Auswertung (nur hier, nicht im Auftrag):
+# praezision = "Anteil zusammen = ja unter allen Fällen, gewichtet mit den Schichtgrößen (georep validate score, treffer.grundgesamtheit); unklar zählt als nein, die Zahl ohne unklar steht daneben"
+# uebereinstimmung = "Krippendorffs alpha nominal zwischen den beiden Kodierern; Stufe 1 verlangt alpha >= 0,8 für zusammen"
+
+project = "21-geld-2"
+version = "2"
+unit = "pair_with_span"  # A = der Anfang des Dokuments, B = das Fenster um den Betrag (⟦ ⟧); beide sind dasselbe Dokument
+instructions = """
+Einheit: Ein Dokument (eine Drucksache des Ratsinformationssystems einer Großstadt, Wahlperiode 2020 bis 2025) mit einem Eurobetrag, den ein Verfahren als „den Betrag des Dokuments“ ausgewählt hat, und einem Ort, den dasselbe Verfahren dem Dokument zuordnet.
+
+Material: In `dokumente` stehen zwei Einträge. Der erste ist der Titel und der Anfang des Dokuments (Kopf, Betreff, meist der Beschlussvorschlag). Der zweite ist derselbe Text als Fenster um den Betrag; der Betrag steht zwischen ⟦ und ⟧ in `markiert`. Unter `kontext` stehen `orte` (die Ortsbegriffe in Titel, Betreff und Kern des Dokuments, durch Semikolon getrennt) und `zahl_wb` (in wie vielen Wahlbezirken das Verfahren das Dokument verortet). Was nicht im Ausschnitt steht, gibt es für dich nicht.
+
+Nicht gezeigt: Die Wahlbezirke selbst und alles, was das Verfahren über das Dokument sonst sagt.
+
+Ablauf: Erst Frage `zusammen`, dann `grund` (nur wenn die Antwort nein oder unklar ist), dann `bezirksmittel`, dann `beschlusslage`.
+"""
+
+[[questions]]
+id = "zusammen"
+question = "Gehören der markierte Betrag und der Ort des Dokuments zusammen?"
+scale = "nominal"
+positive = ["ja"]
+instructions = """
+Gemeint ist: Der markierte Betrag ist **der Betrag, den das Dokument für sein ganzes ortsbezogenes Vorhaben nennt** (Gesamtkosten, Zuschuss, Förderung, Einnahme oder Mittel des Vorhabens an den Orten unter `orte`, sonst im Titel oder Betreff). Betrag und Ort müssen nicht im selben Satz stehen.
+
+Prüffolge. Gehe die Punkte 1 bis 6 der Reihe nach durch. Trifft einer zu, ist die Antwort **nein** mit dem Grund, der dort steht; erst wenn keiner zutrifft, ist sie **ja**. Du bist ein kritischer Kodierer: ein „ja“ braucht, dass der Betrag im Ausschnitt eindeutig der Betrag des Vorhabens ist. Im Zweifel zwischen ja und nein: nein.
+1. Keine Geldangabe des Vorhabens: ein Bußgeld, eine Wertgrenze, Fördergrenze oder Schwelle, ein Satz oder Preis je Einheit (je Quadratmeter, je Stunde, je Platz), eine Zahl ohne Eurobezug (Jahreszahl, Aktenzeichen), eine Rechtsgrundlage, ein früherer Beschluss oder ein Vergleich, ein anderes Vorhaben: nein (`fremdes_vorhaben`; Preis je Einheit und offenkundiger Fehler: `sonstiges`).
+2. **Teilbetrag**: Der Betrag ist nur ein Teil des Vorhabens (Planungskosten, ein Bauabschnitt, eine Rate, ein Jahresbetrag, ein Eigenanteil, ein Anteil aus einem bestimmten Topf, eine Position einer Kostenaufstellung) und irgendwo im gezeigten Text (Anfang oder Fenster) steht ein größerer Gesamtbetrag für dasselbe Vorhaben („Gesamtkosten“, „insgesamt“, „Summe“, „Gesamtbetrag“): nein (`teilbetrag`). Der Gesamtbetrag steht oft in der Sachdarstellung unter dem Beschlussvorschlag: auch dort nachsehen. Nennt der Text keinen anderen Betrag für das Vorhaben, ist ein klar auf das Vorhaben bezogener Teilbetrag kein Teilbetrag.
+3. **Liste, Ansatz, Posten**: Das Dokument verteilt Mittel auf viele Posten, Orte oder Maßnahmen (Maßnahmenliste, Bauunterhalt, Unterhaltung von Grundstücken im Stadtbezirk, Verwendung von Haushaltsmitteln, Kostenstelle, „Ansatz“, „Restmittel“, „Übertrag“) und der markierte Betrag ist ein Ansatz, ein Posten oder die Summe der Liste, nicht der Betrag der Zeile, in der der Ort steht: nein (`sonstiges`).
+4. **Gesamtstädtisch**: Der Betrag gehört zum ganzen Haushalt, zu einem Wirtschaftsplan, zu einer Eigenkapitalentnahme, zu einem Programm oder einer Verordnung für die ganze Stadt oder alle Bezirke, und der Ort ist nur ein Beispiel oder ein Einzelfall darin: nein (`gesamtstaedtisch`).
+5. **Fundstelle**: Der Ort steht nur als Fundstelle, Absender- oder Dienstadresse, Anlagenname, Sitzungsort oder im Verteiler, und der Betrag gehört zu etwas anderem: nein (`ort_nur_fundstelle`).
+6. **Ort und Betrag nicht zu verbinden**: Das Dokument handelt von mehreren Orten (zwei bis fünf Wahlbezirke) und der Betrag meint das Vorhaben nur an einem davon, oder der Betrag hat im Ausschnitt keinen erkennbaren Bezug zum Ort: nein (`sonstiges`); fehlt dir dafür die Information, weil der Ausschnitt abbricht: unklar.
+Nur wenn keiner der Punkte 1 bis 6 zutrifft und der Betrag das Vorhaben am Ort meint (bei zwei bis fünf Orten: an diesen Orten, nicht nur an einem davon), ist die Antwort **ja**.
+
+Beispiele (aus der Runde 1 des Vorhabens; Auszüge, gekürzt):
+- NEIN, `teilbetrag`: Beschlussvorschlag „Der Rat stimmt der überplanmäßigen Mittelbereitstellung in Höhe von ⟦180.000 EUR⟧ zu“ (Neubau einer Grünanlage am Scheitenweg); Sachdarstellung: „Planungskosten: 180.000,00 EUR, Herstellungskosten: 700.000,00 EUR, Gesamtkosten (brutto): 880.000,00 EUR“. Der Betrag ist nur die Planung.
+- NEIN, `teilbetrag`: „Die Bezirksvertretung 5 stellt ⟦45.000 EUR⟧ aus Bauunterhaltungsmitteln zur Verfügung“ (Sportflächen im Friederike-Fliedner-Weg); Sachdarstellung: „Investive Kosten: 145.000,00 EUR, Gesamtkosten: 145.000,00 EUR“. Der Betrag ist der Anteil der Bezirksvertretung, nicht das Vorhaben.
+- NEIN, `fremdes_vorhaben`: „Die Ordnungswidrigkeit kann mit einer Geldbuße von bis zu ⟦30.000 €⟧ geahndet werden“ (Erhaltungssatzung Dreifaltigkeitsstraße). Ein Bußgeldrahmen der Satzung, kein Betrag eines Vorhabens.
+- NEIN, `gesamtstaedtisch`: „Die Summe der geplanten Eigenkapitalentnahmen 2021 bis 2025 weist einen Betrag von circa ⟦41,0 Mio. Euro⟧ aus“ (Wirtschaftsplanung des Stadtentwässerungsbetriebes; Straßen nur als Einzelmaßnahmen im Plan).
+- JA: „Der Jugendhilfeausschuss beschließt, dem Träger einen freiwilligen städtischen Zuschuss für investive Maßnahmen in der Kita Edmund-Bertrams-Straße 7 in Höhe von insgesamt ⟦17.136,32 Euro⟧ zu gewähren“ (Heizungsanlage). Der Betrag ist der Zuschuss für das Vorhaben am Ort, kein größerer Gesamtbetrag im Text.
+- JA: „Der Rat beschließt die Ausführung und Finanzierung des Projektes Überplanung des Schulstandortes Siegburger Straße 137-149 in Höhe von ⟦92.765.000 EUR⟧“. Der Gesamtbetrag des ortsbezogenen Vorhabens; weitere genannte Beträge sind Folgekosten und eine überplanmäßige Mittelbereitstellung, nicht größer als der Gesamtbetrag.
+"""
+
+[[questions.options]]
+value = "ja"
+definition = "Betrag und Ort gehören zusammen: der Betrag ist der Betrag des ortsbezogenen Vorhabens."
+example = "„Die Kosten für die Sanierung der Spielfläche an der Kölner Straße betragen 48.000 €.“ mit orte = Kölner Straße."
+
+[[questions.options]]
+value = "nein"
+definition = "Betrag und Ort gehören nicht zusammen; der Grund steht in der Frage `grund`."
+
+[[questions.options]]
+value = "unklar"
+definition = "Aus dem Ausschnitt nicht zu entscheiden."
+
+[[questions]]
+id = "grund"
+question = "Warum gehören Betrag und Ort nicht zusammen, oder warum ist es unklar?"
+scale = "nominal"
+only_if = { question = "zusammen", values = ["nein", "unklar"] }
+instructions = "Der Hauptgrund. Bei unklar: `sonstiges`."
+
+[[questions.options]]
+value = "teilbetrag"
+definition = "Der Betrag ist nur ein Teil des Vorhabens (Bauabschnitt, Rate, Jahresbetrag, Eigenanteil, Position), der Gesamtbetrag steht im Ausschnitt an anderer Stelle."
+
+[[questions.options]]
+value = "fremdes_vorhaben"
+definition = "Der Betrag gehört zu einem anderen Vorhaben, einem früheren Beschluss, einem Vergleich oder einer Schwelle."
+
+[[questions.options]]
+value = "gesamtstaedtisch"
+definition = "Der Betrag gehört zum ganzen Haushalt, zur Stadt oder zu einem Programm für alle Bezirke; der Ort ist nur ein Beispiel."
+
+[[questions.options]]
+value = "ort_nur_fundstelle"
+definition = "Der Ort steht nur als Fundstelle, Adresse der Verwaltung, Anlagenname, Sitzungsort oder im Verteiler."
+
+[[questions.options]]
+value = "sonstiges"
+definition = "Ein anderer Grund: Preis je Einheit, keine Geldangabe, offenkundiger Fehler, im Ausschnitt nicht zu entscheiden."
+
+[[questions]]
+id = "bezirksmittel"
+question = "Sind es Verfügungsmittel der Bezirksvertretung (Bezirksmittel)?"
+scale = "binary"
+positive = ["ja"]
+instructions = """
+Ja, wenn der markierte Betrag aus dem Budget stammt, das einer Bezirksvertretung selbst zur Verfügung steht (Verfügungsmittel, Bezirksmittel, bezirkliche Haushaltsmittel, Budget der Bezirksvertretung): die Bezirksvertretung bewilligt ihn aus ihrem eigenen Topf für einen Zuschuss, eine Anschaffung oder eine Maßnahme im Stadtbezirk. Nein bei Beträgen, die der Rat oder ein Fachausschuss aus dem Haushalt einer Fachverwaltung beschließt, auch wenn die Bezirksvertretung nur angehört wird oder die Vorlage in ihr berät. Maßgeblich ist der Ausschnitt; steht dort nichts von eigenen Mitteln der Bezirksvertretung, ist es nein.
+"""
+
+[[questions.options]]
+value = "ja"
+definition = "Der Betrag stammt aus den Verfügungsmitteln der Bezirksvertretung."
+example = "„Die Bezirksvertretung 6 bewilligt aus ihren Verfügungsmitteln einen Zuschuss von 1.500 € für das Straßenfest.“"
+
+[[questions.options]]
+value = "nein"
+definition = "Kein Betrag aus Verfügungsmitteln der Bezirksvertretung, oder es ist im Ausschnitt nicht zu erkennen."
+
+[[questions]]
+id = "beschlusslage"
+question = "Was sagt der Ausschnitt über den Beschluss zu diesem Betrag?"
+scale = "nominal"
+instructions = """
+Gemeint ist, was im Ausschnitt selbst steht, nicht, was du über das Verfahren der Stadt weißt. Ein Beschlussvorschlag („Die Bezirksvertretung beschließt …“) ist noch kein Beschluss: ohne einen Vermerk über die Entscheidung (Beschlusslage, „einstimmig beschlossen“, „abgelehnt“, „vertagt“) ist die Antwort `nicht_erkennbar`.
+"""
+
+[[questions.options]]
+value = "beschlossen"
+definition = "Der Ausschnitt nennt eine Entscheidung, die den Betrag annimmt (beschlossen, einstimmig, mehrheitlich zugestimmt)."
+
+[[questions.options]]
+value = "abgelehnt"
+definition = "Der Ausschnitt nennt eine Entscheidung, die ihn ablehnt oder zurückzieht."
+
+[[questions.options]]
+value = "vertagt"
+definition = "Der Ausschnitt nennt eine Vertagung, Verweisung oder Zurückstellung."
+
+[[questions.options]]
+value = "nicht_erkennbar"
+definition = "Der Ausschnitt nennt keine Entscheidung."
+
+[sample]
+size = 100
+seed = 2122
+stratum = "schicht"
+allocation = "equal"
+key = "aufgabe"
+require_text = true
+
+[text]
+source = "raw"
+chars = 5000
+window = 700
+title = true
+show_kind = false
+context = ["orte", "zahl_wb"]
+context_chars = 80

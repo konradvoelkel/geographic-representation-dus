@@ -1,6 +1,10 @@
 """Rechnet die Zahlen von `21-geld.md` nach (Vorhaben 21 „Geld auf der Karte", Stufe 1).
 
-    uv run python -I docs/plans/21-geld-messung.py [--teil bestand|a|b|stichprobe|c|d|e|f|alle]
+    uv run python -I docs/plans/21-geld-messung.py [--runde 1|2] [--teil bestand|a|b|stichprobe|c|d|e|f|alle]
+
+`--runde 2` (Umbaurunde, Plan § 14) rechnet mit den Regeln der Runde 2 (Konstanten `LISTENTITEL`,
+`INFO_ARTEN`, `GRENZE_BETRAG`; nur Beschlussvorschlag, kein Rückfall), liest und schreibt unter
+`validierung/21-geld-2/` und `messdaten/21-geld-2/`; ohne den Schalter bleibt Runde 1 bytegleich.
 
 Liest, was `georep run` für die Profile schreibt (Pfade aus `georep paths`): `processed/kennungen.parquet`
 (Vorhaben 12, Art `betrag`, mit `section`), `dokumente_abschnitte.parquet` und `dokumente_kopf.parquet`
@@ -49,6 +53,34 @@ HAUSHALT = Path(
 )
 ARBEIT = MESSDATEN / "21-geld"
 VALID = REPO / "validierung" / "21-geld"
+RUNDE = 1  # `--runde 2` setzt 2 und biegt ARBEIT und VALID um (`runde_setzen`)
+# Regeln der Umbaurunde (Plan § 14), festgelegt vor der Ziehung der neuen Stichprobe (Seed 2122):
+# Listentitel aus den Titeln der Fehlfälle von Runde 1 (Unterhaltung von Grundstücken im Stadtbezirk, Bauunterhalt
+# nach Liste, Verwendung von Haushaltsmitteln); Informationsvorlagen und Beträge über 100 Mio. € bekommen keinen Betrag.
+LISTENTITEL = re.compile(
+    r"Unterhaltung von Grundstücken|Bauunterhalt|\bListe\b|Verwendung (?:von|der) (?:\w+ )?(?:Haushalts)?[Mm]ittel"
+)
+INFO_ARTEN = frozenset({"Informationsvorlage", "Bezirksvertretung Informationsvorlage"})
+GRENZE_BETRAG = 1e8
+SEED_RUNDE2 = 2122
+# Fälle aus Runde 1, die als Beispiele im Codebuch Fassung 2 stehen und darum nicht in die neue Stichprobe kommen
+BEISPIELE_RUNDE1 = (
+    "00448689.pdf-730",
+    "00438662.pdf-925",
+    "00459637.pdf-7078",
+    "00421195.pdf-2380",
+    "00392005.pdf-650",
+    "00437097.pdf-969",
+)
+AUSGESCHLOSSEN = {"gross": 0}
+
+
+def runde_setzen(runde: int) -> None:
+    global RUNDE, ARBEIT, VALID
+    RUNDE = runde
+    if runde == 2:
+        ARBEIT = MESSDATEN / "21-geld-2"
+        VALID = REPO / "validierung" / "21-geld-2"
 BEDARF22 = REPO / "docs" / "plans" / "22-bedarf-messung.py"
 HAUSHALT_XML = "investitionsmassnahmen-haushalt-2025-entwurf.xml"
 HAUSHALT_SHA = "42d85251625e3d752d9c16a66fc9604c79049a896a265c4289a7c6b9876ae017"
@@ -181,12 +213,21 @@ class Daten:
 
 
 def kandidaten(d: Daten) -> pl.DataFrame:
-    """Regel 1: Beträge aus dem Beschlussvorschlag; fehlt der Abschnitt, aus der Sachdarstellung."""
+    """Regel 1: Beträge aus dem Beschlussvorschlag; fehlt der Abschnitt, aus der Sachdarstellung.
+    Runde 2: nur der Beschlussvorschlag, keine Informationsvorlage, kein Listentitel."""
     bv = d.hat_bv_abschnitt()
     b = d.kennungen.filter(pl.col("kind") == "betrag").with_columns(
         pl.col("norm").cast(pl.Float64).alias("betrag"),
         pl.col("id").is_in(list(bv)).alias("hat_bv"),
     )
+    if RUNDE >= 2:
+        raus = d.docs.filter(
+            pl.col("paper_type").is_in(list(INFO_ARTEN))
+            | pl.col("name").fill_null("").str.contains(LISTENTITEL.pattern)
+        ).get_column("id")
+        return b.filter(
+            pl.col("hat_bv") & (pl.col("section") == "beschlussvorschlag") & ~pl.col("id").is_in(raus.to_list())
+        ).drop_nulls("betrag")
     return b.filter(
         (pl.col("hat_bv") & (pl.col("section") == "beschlussvorschlag"))
         | (~pl.col("hat_bv") & (pl.col("section") == "sachdarstellung"))
@@ -215,6 +256,9 @@ def je_dokument(k: pl.DataFrame) -> pl.DataFrame:
         pl.col("start").first().alias("start_c"),
         pl.col("end").first().alias("end_c"),
     )
+    if RUNDE >= 2:  # Beträge über 100 Mio. € (Extraktionsfehler, Programme): das ganze Dokument bekommt keinen Betrag
+        AUSGESCHLOSSEN["gross"] = a.filter(pl.col("betrag_a") > GRENZE_BETRAG).height
+        a = a.filter(pl.col("betrag_a") <= GRENZE_BETRAG)
     return a.join(b, on="id").join(c, on="id").sort("id")
 
 
@@ -357,6 +401,10 @@ def teil_a(profil: str) -> dict[str, pl.DataFrame]:
     d = Daten(profil)
     k = kandidaten(d)
     dok = je_dokument(k)
+    if RUNDE >= 2:
+        print(
+            f"  Runde 2: wegen eines Betrags über 100 Mio. € ohne Betrag {fmt(AUSGESCHLOSSEN['gross'], 0)} Dokumente"
+        )
     n_docs = d.docs.height
     n_text = d.docs.join(
         pl.read_parquet(d.text_store, columns=["name"]).rename({"name": "file_name"}),
@@ -559,7 +607,8 @@ def teil_stichprobe() -> None:
         )
         .alias("ortsart"),
     ).with_columns(
-        pl.when(pl.col("bezirksmittel"))
+        # Runde 2: keine eigene Schicht der Bezirksmittel (Frage 51 bleibt unberührt)
+        pl.when(pl.col("bezirksmittel") & pl.lit(RUNDE < 2))
         .then(pl.lit("bezirksmittel"))
         .otherwise(pl.col("gremium") + pl.lit("-") + pl.col("ortsart"))
         .alias("schicht"),
@@ -571,7 +620,9 @@ def teil_stichprobe() -> None:
         pl.col("n_wb").cast(pl.String).alias("zahl_wb"),
     )
     ARBEIT.mkdir(parents=True, exist_ok=True)
-    z = z.drop("gremien")
+    if RUNDE >= 2:
+        z = z.filter(~pl.col("aufgabe").is_in(list(BEISPIELE_RUNDE1)))
+    z = z.drop("gremien", strict=False)
     z.write_parquet(ARBEIT / "grundgesamtheit.parquet")
     print(f"  Zuordnungen: {fmt(z.height, 0)}; Schichten:")
     for s, n in z.group_by("schicht").len().sort("schicht").iter_rows():
@@ -959,7 +1010,10 @@ def main() -> None:
         default="alle",
         choices=["bestand", "a", "b", "stichprobe", "c", "d", "e", "f", "alle"],
     )
-    teil = ap.parse_args().teil
+    ap.add_argument("--runde", type=int, default=1, choices=[1, 2])
+    args = ap.parse_args()
+    runde_setzen(args.runde)
+    teil = args.teil
     if teil in ("bestand", "alle"):
         bestand()
     if teil in ("a", "alle"):

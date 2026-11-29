@@ -230,3 +230,37 @@ Gebiet (rund 39 % der Zuordnungen, unter 1 % des Geldes, α 0,94), nicht getrenn
   im Ausschnitt fast nie erkennbar (98 von 100), die Variante „nur beschlossen" kommt darum aus Vorhaben 26 (24 % der Summe).
 - **Frage 50** (`fragen-2026-11.md`): Umbaurunde jetzt, und mit welchen Kodierern.
 - **Frage 51**: Bezirksmittel als eigenes Vorhaben (Wortregel erweitern und prüfen), auch wenn die Karte nicht gebaut wird?
+
+## 14. Umbaurunde (Runde 2), vorab festgelegt am 2026-11-29
+
+Konrad hat die Umbaurunde freigegeben (Auftrag an den Bau-Agenten). Festgelegt **vor der Ziehung der neuen Stichprobe**
+(Commit dieses Abschnitts, danach Ziehung mit Seed 2122, dann Kodierung); nach dem Blick auf die neue Stichprobe ändert sich
+nichts. Es gibt keine zweite Umbaurunde: besteht Runde 2 nicht, wird verworfen.
+
+**Regeländerungen** (alle im Entwurf von § 12 angelegt, Skript `docs/plans/21-geld-messung.py --runde 2`):
+1. Abschnittswahl: nur der Beschlussvorschlag, kein Rückfall auf die Sachdarstellung.
+2. Listentitel schließen das Dokument aus: Titel mit „Unterhaltung von Grundstücken“, „Bauunterhalt“, „Liste“ oder
+   „Verwendung von/der … Haushaltsmittel“ (Konstante `LISTENTITEL`, aus den Titeln der Fehlfälle von Runde 1).
+   Das ist die Form „zählen nicht je Dokument“ des Entwurfs; die Zeilenzuordnung (Betrag der Zeile des Orts) wird
+   nicht gebaut.
+3. Informationsvorlagen (`Informationsvorlage`, `Bezirksvertretung Informationsvorlage`) bekommen keinen Betrag.
+   Anträge und Berichtsvorlagen bleiben drin (der Entwurf nennt sie nur in der Probe an Runde 1).
+4. Dokumente, deren gewählter Betrag über 100 Mio. € liegt (Extraktionsfehler wie 1 154,5 Mrd. €, Programme), bekommen
+   keinen Betrag. Die Grenze ist einheitlich in Teil a bis e.
+5. Regel 2 (größter Betrag), Regel 3 (Vorgang), Regel 4 (Ort, höchstens fünf Wahlbezirke) und die Bezirksmittel-Regel
+   bleiben wie in § 2. Bezirksmittel (Frage 51) werden nicht angefasst: keine eigene Schicht, keine Regeländerung.
+
+**Stichprobe**: 100 Fälle, Seed 2122, gleich viele je Schicht (Gremiengruppe × Ortsart, sieben besetzte Schichten),
+aus der Grundgesamtheit der Zuordnungen der Runde 2 (866), **ohne** die sechs Fälle, die als Beispiele im Codebuch stehen
+(`BEISPIELE_RUNDE1`). Sonst frisch, nicht an Runde 1 gemessen.
+
+**Codebuch Fassung 2** (`validierung/21-geld-2/codebuch.toml`): feste Prüffolge für `zusammen` (erst die sechs Gründe für
+nein, dann ja, im Zweifel nein), Zeile, Ansatz und Teilbetrag ausgeschrieben, sechs Beispiele aus Runde 1 (vier nein, zwei ja)
+für beide Kodierer; der Systemprompt der lokalen Kodierer verlangt die Prüffolge ausdrücklich (`PRUEFUNG` im Kodierskript),
+weil B (gemma4) in Runde 1 in 94 von 100 Fällen „ja“ sagte. Kodierer wie in Runde 1: A `qwen3.6:27b`, B `gemma4:latest`
+(zwei stärkere Modelle wären Frage 50, Konrad hat sie nicht verlangt). Gegenprüfung 20 Fälle blind, Schlichtung der
+Uneinigen, beides durch den Bau-Agenten (Claude Sonnet 5.5).
+
+**Kriterium unverändert (§ 4)**: Präzision ≥ 0,9 (die Rechnung nimmt wie in Runde 1 die hochgerechnete, daneben roh
+und Wilson) und α ≥ 0,8, sonst verworfen. Bei Bestehen nur das Urteil „bauen“ und ein Bauplan-Entwurf (§ 5); gebaut wird
+in einer eigenen Sitzung. Teile a bis e werden mit den Regeln der Runde 2 neu gerechnet; f (Hypothesen) nicht.
