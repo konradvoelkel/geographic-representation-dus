@@ -6439,3 +6439,22 @@ und `cosponsors` importiert `parties`, nicht umgekehrt); die Seite aus `dokument
 statt aus `dokumente_urheber` zählen lassen (zwei Spalten derselben Sache im Download, und der
 Schritt `votes` und die Berichtsseite lesen `parteien`); das BSW nur im Profil
 `duesseldorf-2025` (eine Gruppenliste dort ersetzt wegen `deep_merge` die ganze Liste der Stadt).
+
+## 104. Geld auf der Karte: verworfen nach einer Umbaurunde (Vorhaben 21, 2026-11-29)
+
+**Ergebnis zuerst.** Vorhaben 21 ist nach seiner vorab festgelegten Regel **verworfen**: kein Schritt `money`,
+keine Datei `betraege_wahlbezirke.parquet`, keine Seite `geld.html`. Messdokument `docs/plans/21-geld.md`
+(Runde 1 §§ 9 bis 13, Umbaurunde §§ 14 und 15), Codebuch und Labels unter `validierung/21-geld/` und
+`validierung/21-geld-2/`.
+
+**Zahlen.** Runde 1: Präzision der Zuordnung Betrag zu Ort 0,842 (Wilson 0,730 bis 0,913), α der Kodierer 0,361.
+Umbaurunde an frischer Stichprobe (Seed 2122): 0,732 (0,609 bis 0,827), α 0,276. Kriterium war 0,9 und 0,8. Das
+Hauptfehlerbild, Teilbeträge neben genannten Gesamtkosten (17 von 27 „nein“), bleibt von einer Regel über den
+größten Einzelbetrag unberührt.
+
+**Grenzen der Messung.** Kodierer lokal (qwen3.6:27b, gemma4), Schlichter ein Modell, kein menschlicher
+Goldstandard; Kodierer B sagte trotz Fassung 2 in 93 von 100 Fällen „ja“. Ein Scheitern an α allein ließe sich
+mit stärkeren Kodierern nachprüfen, die Präzision liegt aber auch roh unter 0,9.
+
+**Offen.** Die Bezirksmittel (Frage 51) bleiben als eigenes Vorhaben ungeklärt; die Zahl von Teil a (Anteil an
+den Zuordnungen 0,34 bis 0,39) steht im Messdokument. Der Haushalt unter `fremddaten/haushalt/` bleibt lokal.
