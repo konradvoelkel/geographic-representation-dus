@@ -57,6 +57,7 @@ ROLES = ("kodierer_a", "kodierer_b", "schlichtung")
 TWO_MODELS = {
     "14-vorgaenge-3-f4": ("claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5-5"),
     "22-bedarf-ova": ("claude-opus-5-5", "claude-sonnet-5-5", "claude-opus-5-5"),
+    "21-geld": ("qwen3.6:27b", "gemma4:latest", "claude-sonnet-5-5"),
 }
 
 

@@ -596,6 +596,12 @@ def teil_c() -> None:
         "gremium",
         "ortsart",
         "bezirksmittel",
+        "abschnitt",
+        pl.col("paper_type").map_elements(dokumentart, return_dtype=pl.String).alias("art"),
+        pl.when(pl.col("n_wb") == 1)
+        .then(pl.lit("1 Wahlbezirk"))
+        .otherwise(pl.lit("2 bis 5"))
+        .alias("wb"),
     )
     z = labels.filter(pl.col("frage") == "zusammen").select("id", pl.col("label").alias("zusammen"))
     x = st.join(z, on="id").join(gp, on="id")
@@ -640,7 +646,7 @@ def teil_c() -> None:
         print(
             f"    {s:28s} {sub.height:3d} | {sub['schicht_n'][0]:6d} | {ja:3d} | {fmt(ja / sub.height, 2)}"
         )
-    for dim in ("gremium", "ortsart"):
+    for dim in ("gremium", "ortsart", "wb", "art", "abschnitt"):
         print(f"  je {dim} (roh):")
         for g in sorted(x[dim].unique().to_list()):
             sub = x.filter(pl.col(dim) == g)
@@ -649,6 +655,30 @@ def teil_c() -> None:
             print(
                 f"    {g:20s} {ja:3d} von {sub.height:3d} = {fmt(ja / sub.height, 2)} ({fmt(lo2, 2)} bis {fmt(hi2, 2)})"
             )
+    # Gegenprüfung der lokalen Kodierer an 20 Fällen (blindes Urteil des Schlichters, vor dem Blick auf A und B)
+    gpr = pl.read_csv(VALID / "gegenpruefung.csv", infer_schema=False)
+    ab = labels.filter(pl.col("frage").is_in(["zusammen", "bezirksmittel"])).select(
+        "id", "frage", "kodierer_a", "kodierer_b", "label"
+    )
+    print(f"  Gegenprüfung: {gpr.height} Fälle, blind vom Schlichter kodiert")
+    for frage in ("zusammen", "bezirksmittel"):
+        m = ab.filter(pl.col("frage") == frage).join(
+            gpr.select("id", pl.col(frage).alias("blind")), on="id"
+        )
+        for name, spalte in (("A qwen3.6:27b", "kodierer_a"), ("B gemma4:latest", "kodierer_b")):
+            gleich = int((m[spalte] == m["blind"]).sum())
+            lo4, hi4 = wilson(gleich, m.height)
+            print(
+                f"    {frage}: {name} gleich dem Schlichter in {gleich} von {m.height} = {fmt(gleich / m.height, 2)} "
+                f"(Wilson {fmt(lo4, 2)} bis {fmt(hi4, 2)})"
+                + (
+                    " -> unter 0,8: die Zahlen gelten nur mit diesem Vermerk"
+                    if gleich / m.height < 0.8
+                    else ""
+                )
+            )
+        gleich = int((m["label"] == m["blind"]).sum())
+        print(f"    {frage}: Endlabel gleich dem blinden Urteil in {gleich} von {m.height}")
     # Grund
     gr = labels.filter(
         (pl.col("frage") == "grund") & pl.col("label").is_not_null() & (pl.col("label") != "")
@@ -673,6 +703,14 @@ def teil_c() -> None:
         f"  Bezirksmittel: Regel positiv {tp + fp}, davon von den Kodierern bestätigt {tp} "
         f"(Präzision {fmt(tp / max(1, tp + fp), 2)}, Wilson {fmt(lo3, 2)} bis {fmt(hi3, 2)}); Kodierer ja bei Regel negativ {fn}"
     )
+    ja_bm = (y["bm_label"] == "ja").cast(pl.Float64)
+    gesamt_n = float(y["w"].sum())
+    print(
+        f"  Bezirksmittel hochgerechnet: Anteil der Zuordnungen {fmt(float((ja_bm * y['w']).sum() / y['w'].sum()))} "
+        f"(rund {fmt(float((ja_bm * y['w']).sum()), 0)} von {fmt(gesamt_n, 0)}), nach Euro gewichtet "
+        f"{fmt(float((ja_bm * y['w'] * y['betrag']).sum() / (y['w'] * y['betrag']).sum()))}; die Regel BEZIRKSMITTEL "
+        f"findet davon (gewichtet) {fmt(float((ja_bm * y['w'] * y['bezirksmittel'].cast(pl.Float64)).sum() / (ja_bm * y['w']).sum()))}"
+    )
     print(
         f"  Beschlusslage nach Kodierern: {dict(Counter(labels.filter(pl.col('frage') == 'beschlusslage')['label'].to_list()))}"
     )
@@ -685,7 +723,13 @@ def teil_c() -> None:
 
 # --- Teil d ---------------------------------------------------------------------------------------
 def haushalt_summen() -> dict[str, float]:
-    """Auszahlungen aus Investitionstätigkeit der Stadt je Jahr, Summe über alle Maßnahmen, in €."""
+    """Auszahlungen aus Investitionstätigkeit der Stadt je Jahr, Summe über alle Maßnahmen, in €.
+
+    Die Werte der Datei stehen in Euro (Summe 2023: 403 Mio. €), nicht in Tausend. Die Spalten der Jahre
+    ab 2025 sind im Entwurf leer; benutzt werden die Ergebnisse 2022 und 2023 (`RE_VJ3`, `RE_VVJ`), der
+    Ansatz `ANS_VJ` (Spaltenkopf: 2024; 739 Mio. €, die Pressefolien nennen für 2025 746 Mio. €, die Zuordnung
+    des Jahres ist also nicht sicher) und die Gesamtauszahlung aller Maßnahmen über ihre Laufzeit (`GES_E_A`).
+    """
     f = HAUSHALT / HAUSHALT_XML
     if not f.exists() or f.stat().st_size != HAUSHALT_BYTES or sha256(f) != HAUSHALT_SHA:
         sys.exit(f"{f} fehlt oder weicht ab; README unter {HAUSHALT} lesen")
@@ -693,13 +737,10 @@ def haushalt_summen() -> dict[str, float]:
     text = re.sub(r"^<\?xml[^>]*\?>", "", text)
     wurzel = ET.fromstring(text)
     felder = {
-        "RE_VJ3": 2022,
-        "RE_VVJ": 2023,
-        "ANS_VJ": 2024,
-        "ANS_PLJ": 2025,
-        "PLAN_FJ1": 2026,
-        "PLAN_FJ2": 2027,
-        "PLAN_FJ3": 2028,
+        "RE_VJ3": "2022",
+        "RE_VVJ": "2023",
+        "ANS_VJ": "2024 (Ansatz)",
+        "GES_E_A": "alle Maßnahmen, Laufzeit",
     }
     summen = dict.fromkeys(felder.values(), 0.0)
     n = 0
@@ -709,15 +750,15 @@ def haushalt_summen() -> dict[str, float]:
         n += 1
         for feld, jahr in felder.items():
             summen[jahr] += abs(float(pos.findtext(feld) or 0.0))
-    print(f"  Zeilen „Auszahlungen aus Investitionstätigkeit“ (ROW_NR 13): {n}")
-    return {str(j): s * 1000.0 for j, s in summen.items()}  # Tausend € -> €
+    print(f"  Zeilen „Auszahlungen aus Investitionstätigkeit“ (ROW_NR 13): {n} Maßnahmen")
+    return summen
 
 
 def teil_d() -> None:
     print("\n## Teil d: Größenordnung gegen den Haushalt (Investitionsauszahlungen, Entwurf 2025)")
     h = haushalt_summen()
     print(
-        "  Auszahlungen aus Investitionstätigkeit je Jahr (Summe der Maßnahmen): "
+        "  Auszahlungen aus Investitionstätigkeit (Summe der Maßnahmen): "
         + "; ".join(f"{j}: {eur(s)}" for j, s in h.items())
     )
     d = Daten(PROFIL)
@@ -727,25 +768,35 @@ def teil_d() -> None:
     vg = vg.join(o, on="id", how="left").with_columns(
         pl.col("ortsklasse").fill_null("ohne_ort"), pl.col("datum").dt.year().alias("jahr")
     )
-    docs_art = d.docs.select("id", "paper_type")
-    vg = vg.join(docs_art, on="id")
+    zug = pl.col("ortsklasse") == "wahlbezirk"
+    klein = pl.col("betrag") <= 1e8
     print(
-        "  Vorgänge (A, nach Regel 3), Summe je Jahr: alle | zugeordnet (Ort 1 bis 5 WB) | Verhältnis zugeordnet / Investitionsauszahlungen | Verhältnis alle / …"
+        "  Vorgänge (A, nach Regel 3), Summe der Beträge je Jahr der Vorlage: alle | ohne Beträge über 100 Mio. € | "
+        "einem Wahlbezirk zugeordnet | Verhältnis alle / Auszahlungen | ohne Große / Auszahlungen | zugeordnet / Auszahlungen"
     )
-    for j in ("2022", "2023", "2024", "2025"):
+    for j in ("2022", "2023", "2024"):
+        h_j = h[j] if j in h else h["2024 (Ansatz)"]
         s = vg.filter(pl.col("jahr") == int(j))
-        zug = s.filter(pl.col("ortsklasse") == "wahlbezirk")["betrag"].sum()
-        alle = s["betrag"].sum()
-        print(f"    {j}: {eur(alle)} | {eur(zug)} | {fmt(zug / h[j], 3)} | {fmt(alle / h[j], 3)}")
-    ges = sum(h[j] for j in ("2022", "2023", "2024", "2025"))
-    s = vg.filter(pl.col("jahr").is_between(2022, 2025))
-    zug = s.filter(pl.col("ortsklasse") == "wahlbezirk")["betrag"].sum()
+        alle, ohne_gross, z = (
+            s["betrag"].sum(),
+            s.filter(klein)["betrag"].sum(),
+            s.filter(zug)["betrag"].sum(),
+        )
+        print(
+            f"    {j}: {eur(alle)} | {eur(ohne_gross)} | {eur(z)} | {fmt(alle / h_j, 1)} | "
+            f"{fmt(ohne_gross / h_j, 2)} | {fmt(z / h_j, 2)}"
+        )
+    s = vg.filter(pl.col("jahr").is_between(2022, 2024))
+    ges = h["2022"] + h["2023"] + h["2024 (Ansatz)"]
     print(
-        f"  2022 bis 2025 zusammen: Investitionsauszahlungen {eur(ges)}; Betragssumme der Vorgänge {eur(s['betrag'].sum())} "
-        f"(Verhältnis {fmt(s['betrag'].sum() / ges, 3)}), davon einem Wahlbezirk zugeordnet {eur(zug)} (Verhältnis {fmt(zug / ges, 3)})"
+        f"  2022 bis 2024 zusammen: Investitionsauszahlungen {eur(ges)}; Betragssumme der Vorgänge {eur(s['betrag'].sum())} "
+        f"(Verhältnis {fmt(s['betrag'].sum() / ges, 1)}), ohne Beträge über 100 Mio. € {eur(s.filter(klein)['betrag'].sum())} "
+        f"({fmt(s.filter(klein)['betrag'].sum() / ges, 2)}), davon einem Wahlbezirk zugeordnet "
+        f"{eur(s.filter(zug)['betrag'].sum())} (Verhältnis {fmt(s.filter(zug)['betrag'].sum() / ges, 2)})"
     )
     print(
-        "  Lesehilfe: Beträge in Vorlagen sind Gesamtkosten, Zuschüsse oder Einnahmen, keine Jahresauszahlungen; nur die Größenordnung zählt."
+        "  Lesehilfe: Beträge in Vorlagen sind Gesamtkosten, Zuschüsse, Einnahmen oder Rahmen, keine "
+        "Jahresauszahlungen, und eine Maßnahme läuft über Jahre; nur die Größenordnung zählt."
     )
 
 

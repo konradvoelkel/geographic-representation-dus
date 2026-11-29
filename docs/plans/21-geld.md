@@ -1,6 +1,7 @@
 # Vorhaben 21: Geld auf der Karte — Messplan Stufe 1
 
-**Stand 2026-11-29: Plan, nichts gemessen.** Das Briefing im Meta-Plan (§ 11 „21") ist überholt
+**Stand 2026-11-29: Stufe 1 gemessen, Urteil umbauen (§ 12).** Die §§ 1 bis 8 sind der Messplan, vorab festgelegt
+(Commits 9437794 und 3cac12e); die §§ 9 bis 13 tragen die Messung. Das Briefing im Meta-Plan (§ 11 „21") ist überholt
 ([00-synergien-2026-11.md](00-synergien-2026-11.md), § 2.2 Konflikt 17); dieser Plan ersetzt es. Alle Eingaben
 liegen auf `main`: 11 (Abschnitte), 12 (Beträge, Fassung 1, ohne Rolle), 14 (Vorgänge), 16 (Stelle, Ort je
 Wahlbezirk), 22 (Bedarf je Wahlbezirk). Das Vorhaben ist **explorativ**; es zeigt, wohin Beträge in den Vorlagen
@@ -83,3 +84,149 @@ nur noch rund 230 KB frei, also Karte aus der Startkarte wiederverwenden, nicht 
 Ein Bau-Agent (Sonnet) für Skript, Codebuch und Stichprobe; Kodierung mit zwei lokalen Modellen über ollama
 (GPU frei), Schlichtung und Gegenprüfung durch Claude; Netz nur für den Haushalt. Ergebnis: dieses Dokument mit §§ 3 bis 5
 gefüllt und ein Urteil.
+
+## 9. Datenlage (Stand 2026-11-29)
+
+Das Messskript ist `docs/plans/21-geld-messung.py` (`uv run python -I docs/plans/21-geld-messung.py --teil alle`,
+rund 5 s; jede Zahl unten kommt aus seiner Ausgabe vom 2026-11-29), die lokale Kodierung
+`docs/plans/21-geld-kodierer.py`. Eingaben je Profil unter `processed/`, alle aus Schritten von `main`
+(`v0.49.0`); `kennungen.parquet`, die Abschnitte und die Stelle lagen vorher nicht in `processed/` und wurden am
+2026-11-29 lokal gebaut (`georep run sections places identifiers need council_results outcomes`, dazu
+`georep bootstrap` für das Adresspaket; Mönchengladbach: `sections identifiers references procedures`).
+
+| Eingabe | Düsseldorf (Hauptperiode) | Mönchengladbach |
+|---|---|---|
+| Dokumente im Korpus / mit Rohtext | 19 108 / 19 091 | 2 895 / 658 |
+| Betragsspannen (Art `betrag`, 12) / Dokumente | 27 854 / 5 101 | 2 221 / 238 |
+| Beschlussvorschlag-Abschnitt (11) | 10 559 Dokumente | 398 |
+| Stelle je Wahlbezirk (16, `handelt_von`) | 1 527 Dokumente mit Betrag und Ort | **keine** (Schritt `places` fehlt im Profil) |
+| Beschlusslage (26), Bedarf (22), `hb_score`, Wahlbeteiligung | ja | nein |
+
+Haushalt (Teil d, Antwort 1): Investitionsmaßnahmen des Entwurfs 2025, XML, 1 652 312 Bytes, nach
+`/media/konrad/xtraspace/georep/fremddaten/haushalt/` (README dort: Quelle, Abruf 2026-11-29, SHA-256, „Datenlizenz
+Deutschland Namensnennung 2.0"). Nicht im Repo. Die Planjahre ab 2025 sind in dieser Ressource leer; benutzt sind die
+Ergebnisse 2022 und 2023 und der Ansatz der Spalte `ANS_VJ` (Kopf: 2024; 739 Mio. €, die Pressefolien der Stadt nennen
+für 2025 746 Mio. €, die Jahreszuordnung ist also nicht sicher).
+
+## 10. Messung (Düsseldorf, Hauptperiode, wenn nicht anders genannt)
+
+**a Umfang.** Nach Regel 1 haben **3 575 Dokumente (18,7 %)** einen Betragskandidaten (10 123 Spannen); 2 974 Beträge
+stammen aus dem Beschlussvorschlag, 601 aus der Sachdarstellung. Von 10 559 Dokumenten mit Beschlussvorschlag-Abschnitt haben
+7 585 keinen Betrag darin (kein Rückfall, Regel 1 liest „fehlt der Abschnitt" wörtlich). Mit Ort (`handelt_von`): 1 527
+(42,7 %), mit **genau einem** Wahlbezirk 626 (17,5 %), mit zwei bis fünf 751, gesamtstädtisch (mehr als fünf) 150, ohne Ort
+2 048. Je Art, Dokumente mit Betrag (Anteil): Beschlussvorlage 988 (24,7 %), Bezirksvertretung Beschlussvorlage 988
+(67,0 %), Informationsvorlage 425 (32,0 %), Antrag 853 (16,7 %), A+F Beschluss 126 (86,9 %), Anfrage 22 (0,6 %).
+Die **Summen sind unbrauchbar**: Summe A 1 258 Mrd. €, davon 1 225 Mrd. € in 18 Dokumenten mit mehr als 1 Mrd. € (der größte
+Betrag: 1 154,5 Mrd. €, ein Extraktionsfehler; 80 Dokumente über 100 Mio. €); ohne sie 33,2 Mrd. €, Median 30 000 €. B
+(Summe der verschiedenen Beträge) 1 298 Mrd. €, C (erster Betrag) 56,9 Mrd. €. Je Jahr nach Dokumentdatum: 2020 (ab September)
+190, 2021 803, 2022 707, 2023 754, 2024 692, 2025 429 Dokumente mit Betrag. **Bezirksmittel** (Antwort 2): die
+Wortregel `BEZIRKSMITTEL` findet 479 Dokumente (13,4 % der mit Betrag; 462 davon in Vorlagen der Bezirksvertretungen),
+68,5 Mio. €; die Kodierung (§ 11) schätzt den Anteil an den Zuordnungen auf **0,389 (0,276 bis 0,515), rund 527 von 1 356**,
+nach Euro nur 0,9 %; die Regel findet davon gewichtet 0,197. Die Regel ist zu eng: es fehlen „bezirksbezogene
+Haushaltsmittel", „Bauunterhaltungsmittel" der Bezirksvertretung und die Listen „Unterhaltung von Grundstücken … im
+Stadtbezirk". Mönchengladbach: 31 Dokumente mit Betrag (1,1 % aller, 4,7 % der mit Rohtext), Summe 2,58 Mrd. € (ein Betrag
+2,40 Mrd. €), kein Ort, 0 Bezirksmittel.
+
+**b Vorgänge.** 3 575 Dokumente werden zu **3 520 Vorgängen**: Faktor 1,016 in der Zahl, 1,000 in der Summe. 42 Vorgänge
+haben mehr als ein Dokument mit Betrag, 13 davon mit abweichendem Betrag. Die Doppelzählung ist mit dem Betrag je Dokument
+klein, weil der Betrag selten über Dokumente eines Vorgangs wiederkehrt; die Regel schadet nicht, entscheidet aber nichts.
+Nach Ort (Regel 4, Summe A): **einem Wahlbezirk zugeordnet 1 356 Vorgänge mit 13,87 Mrd. € (1,1 % der Summe)**,
+gesamtstädtisch 138 mit 22,42 Mrd. €, ohne Ort 2 026 mit 1 221 Mrd. € (97,1 %). Je Wahlbezirk Median 68,8 Mio. €, Spanne
+2,4 Mio. € bis 2,72 Mrd. €. Nur beschlossene Vorgänge (26: beschlossen oder geändert): 3,32 Mrd. € (24,0 %) der
+zugeordneten Summe. Mönchengladbach: 31 Vorgänge, Faktor 1,000.
+
+**d Größenordnung gegen den Haushalt.** Investitionsauszahlungen der Stadt (Summe der 458 Maßnahmen, in €): 2022 336,0 Mio.,
+2023 403,2 Mio., 2024 (Ansatz) 739,2 Mio. Die Betragssumme der Vorgänge je Vorlagenjahr (Summe A, Regel 3) ist das **50,1-,
+50,9- und 40,8-Fache** (16,8, 20,5 und 30,2 Mrd. €); ohne Beträge über 100 Mio. € noch das 5,7-, 4,9- und 2,0-Fache; den
+Wahlbezirken zugeordnet 2022 bis 2024 zusammen 10,4 Mrd. €, das 7,0-Fache der Auszahlungen (1,48 Mrd. €). Beträge in
+Vorlagen sind Gesamtkosten, Rahmen, Zuschüsse und Einnahmen und laufen über Jahre; die Verhältnisse sagen nur: **die
+Betragssumme je Wahlbezirk ist keine Ausgabe**, sondern in der Größe ein Vielfaches davon.
+
+**e Empfindlichkeit.** Rangfolge der 41 Wahlbezirke nach Betrag je Einwohner (Zensus 2022): A gegen B Spearman **0,990**,
+A gegen C 0,908, B gegen C 0,870, A gegen „nur beschlossen" 0,816; die zehn obersten Wahlbezirke unter A und B sind dieselben
+(10 von 10). Die Rangfolge hängt kaum an der Wahl des Betrags je Dokument; sie hängt an wenigen Großbeträgen (Median A
+4 375 € je Einwohner, Maximum 182 689 €: gesamtstädtische Programme, die einem Wahlbezirk zugeordnet sind).
+
+**f Hypothesen, explorativ** (zweiseitig, 10 000 Permutationen, Seed 21, Holm über beide, festgelegt in § 3, nicht
+entscheidend für das Bauen): **HG1** Betrag je Einwohner ~ `hb_score`: ρ = 0,114 [−0,208; 0,416], p = 0,477, Holm 0,953;
+**HG2** ~ Wahlbeteiligung 2025: ρ = −0,061 [−0,370; 0,251], p = 0,702, Holm 0,953. Beide: kein Zusammenhang nachweisbar.
+Moran's I der Residuen 0,132 (p 0,068) und 0,133 (p 0,071); mit der absoluten Summe ρ 0,168 und −0,120. Zum Vergleich
+`hb_score` ~ Wahlbeteiligung ρ = −0,941. Die Zahlen stehen auf keiner Seite (Präzision nicht bestanden, § 4).
+
+## 11. Validierung (Teil c)
+
+**Material.** Grundgesamtheit: 1 356 Zuordnungen (Dokument, Betrag nach Regel 2 und 3, Ort von einem bis fünf Wahlbezirken),
+`messdaten/21-geld/grundgesamtheit.parquet` (SHA-256 `cd385b17…`). Stichprobe: 100 Fälle, Seed 21, zehn Schichten
+(Gremiengruppe Bezirksvertretung / Rat / Fachausschuss × Ortsart Adresse / Bebauungsplan / Straße oder Stadtteil, dazu die
+Schicht der Bezirksmittel-Regel; gleich viele je Schicht, kleine ganz), gezogen und committet vor der Kodierung (Commit
+5d34df9). Codebuch Fassung 1 (`validierung/21-geld/codebuch.toml`): `zusammen` (ja / nein / unklar), `grund`,
+`bezirksmittel`, `beschlusslage`; Auftrag zeigt den Anfang des Dokuments (5 000 Zeichen) und ein Fenster um den Betrag.
+
+**Kodierer.** A `qwen3.6:27b`, B `gemma4:latest` (zwei verschiedene lokale Modelle, ohne Denkspur, Temperatur 0, über die
+Modellnaht von F5, unter `gpu.lock`; 386 s und 121 s; 0 Rückfälle). Schlichtung der 46 Einheiten mit Uneinigkeit und die
+Gegenprüfung durch den Bau-Agenten (Claude Sonnet 5.5) nach dem Codebuch. **Gegenprüfung**: 20 zufällige Fälle (Seed 2021)
+hat der Schlichter blind kodiert, bevor er A und B sah (`gegenpruefung.csv`): A stimmt in 18 von 20 überein (0,90),
+B in 16 von 20 (0,80, Wilson 0,58 bis 0,92). Die Grenze von 0,8 ist erreicht, nicht unterschritten; B antwortet in 94 von
+100 Fällen „ja" (A 79), die lokalen Kodierer sind schwächer als die Modelle des Handbuchs, **die Zahlen gelten mit
+diesem Vermerk** (kein menschlicher Goldstandard, das Urteil des Schlichters ist selbst ein Modell).
+
+**Ergebnis.**
+
+| Maß | Wert |
+|---|---|
+| α der Kodierer, `zusammen` (nominal) | **0,361** (κ 0,387; gleich 85 von 100) |
+| Präzision der Zuordnung, roh | 0,830 (Wilson 0,745 bis 0,891) |
+| Präzision, auf die Grundgesamtheit hochgerechnet (N_h/n_h, Kish n_eff 60,4) | **0,842** (0,730 bis 0,913) |
+| nach Euro gewichtet | 0,740 |
+| Labels `zusammen` | ja 83, nein 17, unklar 0 |
+| Gründe bei nein | Sonstiges 6 (meist ein Haushaltsansatz oder ein Durchschnittspreis), Teilbetrag 5, fremdes Vorhaben 3, gesamtstädtisch 3 |
+| `bezirksmittel`: α / Anteil der Zuordnungen | 0,936 / 0,389 (0,276 bis 0,515) |
+| `beschlusslage`: α / Labels | −0,047 / nicht erkennbar 98, beschlossen 2 (der Ausschnitt zeigt keinen Beschluss) |
+
+Je Teilgruppe (roh, Wilson in Klammern): ein Wahlbezirk 43 von 48 = 0,90; zwei bis fünf 40 von 52 = 0,77 (0,64 bis 0,86);
+Betrag aus dem Beschlussvorschlag 72 von 84 = 0,86, aus der Sachdarstellung 11 von 16 = 0,69; Beschlussvorlagen 0,89,
+Informationsvorlagen 4 von 7. Je Schicht 0,58 (Bezirksvertretung, Adresse) bis 1,00. **Fehlerbild**: Maßnahmenlisten
+(Unterhaltung von Grundstücken im Stadtbezirk, Verwendung von Haushaltsmitteln: ein Ansatz oder ein Posten statt der Summe
+des Orts), Gesamtbeträge gesamtstädtischer Programme in Informationsvorlagen mit „Ort im Fließtext" und Teilbeträge
+(Planungskosten gegen Gesamtkosten). Die Bezirksmittel-Regel (§ 10 a) bestätigten die Kodierer in 12 von 12 Fällen
+(Präzision 1,0), sie findet aber nur rund ein Fünftel der Fälle (gewichtet 0,197).
+
+## 12. Urteil
+
+**Kriterium (§ 4): Präzision ≥ 0,9 und α ≥ 0,8. Nicht bestanden, beide Teile**: Präzision hochgerechnet 0,842 (0,730 bis
+0,913; roh 0,830), α 0,361. **Urteil: umbauen** (Entscheidungsregel: eine Umbaurunde an Regel 2 oder der Abschnittswahl,
+danach verwerfen). Das α ist von der Prävalenz und von B bestimmt (85 % Übereinstimmung bei κ 0,39); es sagt vor allem,
+dass das Codebuch Fassung 1 für zwei lokale Modelle bei den Grenzfällen (Teilbetrag, Ansatz, Liste) nicht eindeutig
+genug ist; ob zwei stärkere Modelle ein höheres α erreichten, ist nicht gemessen. Die Hypothesen ändern nichts (§ 4).
+
+**Entwurf der Umbaurunde** (nicht gemessen; die Hinweise stammen aus Runde 1 und sind darum nur eine Hypothese, die eine
+frische Stichprobe prüfen muss): (1) Abschnittswahl: nur der Beschlussvorschlag, kein Rückfall auf die Sachdarstellung
+(0,86 gegen 0,69). (2) Regel 2: Maßnahmenlisten (mehrere Beträge mit je einer Zeile Ort, ein „Ansatz" oder „Restmittel") liefern
+den Betrag der **Zeile**, in der der Ortsbegriff steht, oder zählen nicht je Dokument. (3) Beträge über 100 Mio. € und
+Informationsvorlagen ohne Beschlussvorschlag bekommen keinen Betrag je Wahlbezirk. Probe an Runde 1, aus ihr gewonnen und
+darum keine Messung: ohne Fälle mit Listentitel und ohne Informationsvorlagen und Anträge wäre die Präzision 58 von 62 =
+0,935 (hochgerechnet 0,955). Danach: neue Stichprobe, Codebuch Fassung 2 (Regeln zu Zeile, Ansatz und Teilbetrag
+ausgeschrieben, Beispiele), und besser zwei stärkere Kodierer für α (Frage 50). Erreicht auch die Runde 2 die Schwelle nicht:
+verworfen. Der Bau (§ 5) hängt allein an Runde 2.
+
+**Wenn die Zuordnung steht, bleiben drei Befunde für die Anzeige**: (a) die Summe je Wahlbezirk ist nicht „Geld, das fließt"
+(§ 10 d: ein Vielfaches der Investitionsauszahlungen); (b) eine Zahl je Wahlbezirk braucht eine Obergrenze oder den Median
+statt der Summe (Großbeträge entscheiden die Rangfolge); (c) die **Bezirksmittel** sind ein eigenes, wohl abgrenzbares
+Gebiet (rund 39 % der Zuordnungen, unter 1 % des Geldes, α 0,94), nicht getrennt zu zeigen, bevor eine bessere Regel als
+`BEZIRKSMITTEL` sie findet.
+
+## 13. Risiken und offene Fragen
+
+- **Abweichungen vom Plan** (alle hier benannt): (1) die Einheit der Stichprobe ist (Dokument, Betrag), nicht (Dokument,
+  Betrag, Wahlbezirk); der Kodierer sieht Ortsbegriffe, nicht Wahlbezirke (Vorhaben 16 hat jene Zuordnung geprüft). (2) Zehnte Schicht
+  für die Bezirksmittel-Regel, damit ihre Präzision messbar ist. (3) Kodierer sind lokale Modelle (Antwort 3), Schlichtung und
+  Gegenprüfung durch Claude Sonnet 5.5, nicht Opus. (4) Mönchengladbach nur in Teil a und b (keine Stelle, 658 Rohtexte) und
+  nicht in Teil c. (5) Das Urteil nimmt die hochgerechnete Präzision (Kriterium § 4 sagt „Punktschätzung"); roh 0,830, beides unter 0,9.
+  (6) Die Umbaurunde ist entworfen, nicht gelaufen.
+- **Extraktion**: ein Betrag von 1 154,5 Mrd. € und 17 weitere über 1 Mrd. € in Vorlagen (Zahlenfehler oder Bezug auf andere
+  Größen); die Spannen kommen aus 12 (Betrag, Fassung 1), hier sind sie nur als Ausreißer sichtbar und nicht neu geprüft. Eine Obergrenze wäre eine
+  Regeländerung nach Sicht der Daten und gehört in die Umbaurunde.
+- **Ohne Rolle, Beschluss gleich Ausgabe, Mehrfachnennung, Straßenmitten, Mönchengladbach**: wie § 6; die Beschlusslage ist
+  im Ausschnitt fast nie erkennbar (98 von 100), die Variante „nur beschlossen" kommt darum aus Vorhaben 26 (24 % der Summe).
+- **Frage 50** (`fragen-2026-11.md`): Umbaurunde jetzt, und mit welchen Kodierern.
+- **Frage 51**: Bezirksmittel als eigenes Vorhaben (Wortregel erweitern und prüfen), auch wenn die Karte nicht gebaut wird?
