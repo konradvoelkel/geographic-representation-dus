@@ -6352,3 +6352,90 @@ A = `0895798`, B = `0d19260` (beide Punkte), dazu C = `197ca25` (nur Punkt 38).
   r 0,129 → −0,337, p 0,473 → 0,055; von 26 Gewichtungen erreichen 11 statt 0 das 5-%-Niveau. r
   zwischen Treffern und Begriffen 0,18 → 0,74; damit steht der Absatz „Zur Größe des Wörterbuchs" in B
   wieder in der starken Fassung, und der Text aus Punkt 38 erscheint in keiner Seite.
+
+## 103. Urheber: Parteien als Vereinigung aus Art, Titel und Briefkopf, das BSW im Profil (`docs/todo.md`, Punkt 9, 2026-11-29)
+
+Option 04 nahm die Parteien der ersten Quelle mit Treffer (Punkte 59 bis 64). Vorhaben 15 hat
+gemessen, dass dabei Mitantragsteller verloren gehen und ein Titel seinen Gegenstand mitzählt, und
+für `akteure.html` eine eigene Vereinigung gebaut (Punkt 75); die Hauptseite zählte weiter die
+erste Quelle (Frage 25 der Vorverarbeitung). Das ist jetzt eine Zählung.
+
+**Gebaut.** Der Schritt `parties` schreibt nach `dokumente_urheber` als `parteien` die Vereinigung
+aus der Dokumentart hinter dem Antragspräfix, dem Autorenteil des Titels und dem Verfasserblock
+des Briefkopfs, über `analysis.cosponsors.unite_parties`, also mit genau der Funktion `cosponsors`
+aus Vorhaben 15; nennt keiner der drei Teile eine Partei, bleiben die der ersten Quelle. Die
+**Klasse**, `quelle` und `treffer` entscheidet weiter die erste Quelle, unverändert
+(`classify_originators` bleibt, wie sie war; ihr Vertrag und die Golden-Tests über die Referenz
+gelten weiter). `PARTIES_SCHEMA` 2 → 3, damit eine gelaufene Datenwurzel den Schritt neu rechnet.
+Weil `cosponsors` genau dort auf `parteien` zurückfällt, wo keiner der drei Teile trifft, ist ein
+zweiter Aufruf ohne Wirkung, und `dokumente_antragsteller` bleibt Dokument für Dokument, wie es
+war; `antragsteller` und `parteien` sind jetzt in jedem Fraktionsdokument gleich (Test auf der
+Mini-Fixture). `akteure.html` sagt das statt der Differenz, der Abschnitt „Urheber und Parteien“
+und die Downloadspalte nennen die drei Teile.
+
+**Das BSW** steht als Gruppe in `[originators]` von `profiles/duesseldorf.toml`, ohne
+Stimmenspalte wie Volt; die Periodenprofile erben es. Der Rückstand erwartete zwölf Anfragen, die
+als Person ohne Partei geführt werden; im gebauten Datensatz ab 2025 sind es neun Dokumente mit
+„BSW“, acht davon Anträge und Anfragen eines Bezirksvertreters („(Anfrage Herr Rotte-BSW)“).
+Die bleiben **Person**, wie jede Partei eines einzelnen Mandatsträgers („Herrn Salinger; AfD“,
+Punkt 63): die Klasse Person trägt keine Parteien. Fraktion wird nur der „Haushaltsantrag BSW“
+der Ratsfrau Dufhues (`vo/111530`), weil die Dokumentart die Partei nennt.
+
+**Gemessen vor der Änderung** (Bau von `e8dd9ee`, `dokumente_urheber` gegen
+`dokumente_antragsteller`): 2014 bis 2020 144 Fraktionsdokumente (107 mit mehr Parteien, 37 mit
+weniger), Hauptperiode 179 (169, 10), ab 2025 7 (5, 2), zusammen genau die 281 und 49 des
+Rückstands; Mönchengladbach 4 (1 mehr, 1 weniger, 2 andere). Von den 169 der Hauptperiode sind
+110 „SPD“ → „SPD, Volt“ (Dokumentart „Antrag SPD“, Titel „Ratsfraktion SPD/Volt“): dieselbe
+Fraktion, auf den Parteikarten unsichtbar, weil Volt keine Stimmenspalte hat.
+
+**A/B-Bau** aller fünf Profile, A = `e8dd9ee`, B = `d84cee6` (gebaut aus einem
+nicht veröffentlichten Vorläufer mit demselben `src/`; die beiden unterscheiden sich nur in
+Golden-Tests), `POLARS_MAX_THREADS=4 OMP_NUM_THREADS=2`,
+je eigenes Venv. Seite: 52 von 387 Dateien anders, Datenwurzel 300 von 1 391 (davon die Stempel).
+Unverändert sind `index.html` jeder Stadt, `wahlbezirke_urheber` (die Klassen), das Themenmodell
+und `dokumente_antragsteller` außer dem einen Dokument des BSW. Anders:
+
+- `dokumente_urheber`: `parteien` in 179 / 144 / 8 / 4 Dokumenten (Hauptperiode, 2014 bis 2020,
+  ab 2025 mit dem BSW, Mönchengladbach), die Klasse in genau einem (ab 2025, Person → Fraktion).
+- `wahlbezirke_parteien`, Dokumente je Partei (A → B). Hauptperiode: CDU 2 140 → 2 165, Grüne
+  2 308 → 2 307, SPD 2 107 → 2 125, FDP 879 → 886, Linke 792 → 801, AfD 183. 2014 bis 2020: AfD
+  13 → 10, Linke 505 → 555, FDP 1 335 → 1 361, SPD 2 708 → 2 722, CDU und Grüne gleich. Ab 2025:
+  AfD 266 → 265, CDU 335 → 336, FDP 137 → 136, SPD 428 → 429. Mönchengladbach: Linke 34 → 37,
+  FDP 78 → 75, Grüne 82 → 79, SPD 79 → 77. Zellen mit anderen Treffern: 37 / 97 / 3 / 12 von
+  246 / 246 / 246 / 198; die Anteile, die Abweichung und das Verhältnis zum Mittel ändern sich in
+  fast jeder Zelle (die Abweichung in allen, weil das Mittel je Bezirk mitwandert).
+- Pearson r je Partei (Details): Hauptperiode FDP +0,459 → +0,458 (p 0,0025 → 0,0026, bleibt
+  unter Bonferroni), die übrigen um höchstens 0,006; 2014 bis 2020 AfD −0,387 → −0,370 (17 statt
+  18 Bezirke mit Treffer), FDP p 0,0101 → 0,0096 (bleibt über 0,05/6), Linke −0,257 → −0,266;
+  ab 2025 FDP −0,070 → −0,068 (31 statt 32 Bezirke); Mönchengladbach um höchstens 0,003.
+- `akteure.html` aller vier Stadtseiten: statt „Bei 179 (144, 7, 4) von … verschiedene Parteien“
+  „Für alle … dieselben Parteien“; ab 2025 eine Zeile BSW, 1 733 statt 1 732 Fraktionsdokumente.
+- `abstimmungen_hypothesen` (H28.2, Anträge allein der Opposition): Hauptperiode n 458 → 456,
+  angenommen 41 → 39, p 1,4e-18 → 1,7e-19, „bestätigt“ bleibt; je Partei Linke 163 → 166, PARTEI
+  61 → 65, SPD 99 → 100, dazu eine neue Zeile Volt (n = 9, 4 angenommen); ab 2025 n 153 → 154.
+- `antragserfolg` ab 2025: eine Zeile BSW (1 Antrag im Rat), die Erwartungen der übrigen um
+  weniger als 1 %. `zeit_monate` ab 2025: März 2026 im Rat 124 → 125 Fraktionsanträge, 1 → 0
+  Person. `zeit_hypothesen` der Hauptperiode: H17.2 Differenz 0,6047 → 0,6052, Effekt 83,1 →
+  83,2 %, p gleich. `themen.html` und `vorgaenge.html` ab 2025 je eine Zeile BSW.
+
+Die Golden-Tests rücken mit (Fraktionsdokumente 2025 1 499 → 1 500, K3 ab 2025 0 / 312 → 0 / 313,
+über alle Gremien 1 / 778 → 1 / 779, H28.2 ab 2025 n 153 → 154, H17.2 wie oben). Die Differenz
+der Zählungen in `tests/golden/test_functions_numbers.py` (179 / 144 / 7) bleibt dort stehen:
+der Test baut `parteien` mit `classify_originators` selbst, ohne den Schritt, und prüft damit den
+Befund von Vorhaben 15, nicht die Seite.
+
+**Offen, nicht hier gelöst.** (a) Die Vereinigung kennt den Textkopf nicht: wo `parteien` aus
+dem Fenster um den Textmarker kam und Art, Titel oder Briefkopf eine andere Partei nennen, gilt
+die Vereinigung; das ist die Regel aus Vorhaben 15 (Präzision 119 / 119), nicht eine neue. (b)
+`analysis/votes.py` liest `parteien` ohne die Fraktionen mit Zeitraum (`functions.fractions`):
+seit die Vereinigung Volt neben der SPD nennt, zählt ein Antrag der Ratsfraktion SPD/Volt in der
+Rechnung je Partei (R4) für beide, und Volt bekommt eine eigene Zeile. Richtig wäre die Fraktion
+(`fraktionen` aus `dokumente_antragsteller`); das ist ein eigener Punkt für Vorhaben 28. (c) Einzelne Mandatsträger mit Partei (BSW, AfD-Einzelmandat
+im Titel) bleiben Person ohne Partei; eine Partei für die Klasse Person wäre eine Änderung der
+Partition, kein Nachtrag im Profil.
+
+**Verworfen.** Die Vereinigung in `classify_document` (sie braucht die Regeln aus `[functions]`,
+und `cosponsors` importiert `parties`, nicht umgekehrt); die Seite aus `dokumente_antragsteller`
+statt aus `dokumente_urheber` zählen lassen (zwei Spalten derselben Sache im Download, und der
+Schritt `votes` und die Berichtsseite lesen `parteien`); das BSW nur im Profil
+`duesseldorf-2025` (eine Gruppenliste dort ersetzt wegen `deep_merge` die ganze Liste der Stadt).
