@@ -68,17 +68,18 @@ nur noch rund 230 KB frei, also Karte aus der Startkarte wiederverwenden, nicht 
 - **Mönchengladbach**: Beträge ja, Wahlbezirke der Stufe 16 nur dort, wo Straßen verortet sind; erst
   messen, dann entscheiden; Teile a und c laufen für beide Profile, f nur für die Hauptperiode.
 
-## 7. Fragen an Konrad (vor Stufe 1)
+## 7. Antworten von Konrad (2026-11-29)
 
-1. **Haushalt als Maßstab (Teil d)**: der Düsseldorfer Haushaltsplan als PDF reicht für die Größenordnung;
-   darf ein Bau-Agent ihn einmal abrufen (öffentlich, nicht ins Repo)? Annahme ohne Antwort: ja, Abruf und
-   Lizenz im README der Fremddaten, Teil d entfällt bei Verweigerung.
-2. **Bezirksmittel**: sollen Verfügungsmittel der Bezirksvertretungen (rund 23 % der Beschlussvorlagen der
-   Bezirksvertretungen laut 12) eigens gelabelt werden? Annahme ohne Antwort: nein, nur Empfindlichkeit
-   „ohne Bezirksvertretungs-Listen".
+1. **Haushaltsplan (Teil d)**: ja, einmaliger Abruf, nicht ins Repo, Quelle und Lizenz ins README der Fremddaten.
+2. **Bezirksmittel**: ja, Verfügungsmittel der Bezirksvertretungen werden eigens gelabelt (zusätzliche Frage je
+   Fall in der Kodierung und eine eigene Zahl in Teil a); Anzeige falls bestanden getrennt von den übrigen Beträgen.
+3. **Aufwand**: lokale Ollama-Läufe sind billig (GPU frei, unter `gpu.lock`), Claude-Token teuer. Darum: der
+   Bau-Agent schreibt Skript und Codebuch und kodiert **nicht** selbst; Kodierer sind lokale Modelle, soweit die
+   Regel der zwei verschiedenen Modelle (V3, Frage 19) sie trägt; Claude nur für die Schlichtung der
+   Uneinigen und eine Stichprobe von 20 Fällen zur Gegenprüfung der lokalen Kodierer.
 
 ## 8. Aufwand
 
-Ein Bau-Agent (Sonnet) für Skript, Codebuch und Stichprobe, zwei Kodier-Agenten für 100 Fälle, kein
-Modelllauf auf der GPU, kein Netz außer dem Haushalt (Frage 1). Ergebnis: dieses Dokument mit §§ 3 bis 5
+Ein Bau-Agent (Sonnet) für Skript, Codebuch und Stichprobe; Kodierung mit zwei lokalen Modellen über ollama
+(GPU frei), Schlichtung und Gegenprüfung durch Claude; Netz nur für den Haushalt. Ergebnis: dieses Dokument mit §§ 3 bis 5
 gefüllt und ein Urteil.
