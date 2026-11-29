@@ -23,6 +23,7 @@ Extraktion, Kandidatenregel, Schichten, Seeds und Größen, Nachziehregel für T
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -59,6 +60,7 @@ from georep.search.vectors import normalise  # noqa: E402
 from georep.settings import Settings, load_settings  # noqa: E402
 from georep.stores import RawTextStore  # noqa: E402
 from georep.validation.codebook import load_codebook  # noqa: E402
+from georep.validation.measures import krippendorff_alpha, stratified_share, wilson_interval  # noqa: E402
 from georep.validation.paths import ValidationPaths  # noqa: E402
 from georep.validation.sample import allocate, rank, write_sample  # noqa: E402
 from georep.validation.tasks import questions, write_assignment  # noqa: E402
@@ -70,7 +72,9 @@ PROGRAMME = Path(
 )
 LOKAL = MESSDATEN / "25-versprechen"  # Absätze, Zusagen, Kandidaten: nie ins Repo
 KODIERUNG = MESSDATEN / "kodierung"
-VALID = ROOT / "validierung"
+VALID = Path(
+    os.environ.get("GEOREP_VALIDIERUNG", ROOT / "validierung")
+)  # nur für Trockenläufe anders
 PROJEKTE = {
     "b": "25-versprechen-zusagen",
     "c": "25-versprechen",
@@ -523,6 +527,56 @@ def aufgaben_schreiben(
     print(f"{projekt}: {frame.height} Einheiten, Aufträge unter {paths.coding}")
 
 
+def paar_aufgabe(
+    cb: Any,
+    z: dict[str, Any],
+    absatz: str,
+    d: dict[str, str],
+    key: str,
+    kontext: dict[str, str] | None = None,
+) -> dict[str, Any]:
+    """Der Auftrag für ein Paar (Zusage, Vorgang): Zusage mit Absatz, Vorgang mit Ausschnitt."""
+    task: dict[str, Any] = {
+        "id": key,
+        "vorhaben": cb.project,
+        "codebuch_version": cb.version,
+        "dokumente": [
+            {"rolle": "zusage", "text": z["satz"], "absatz": absatz},
+            {
+                "rolle": "vorgang",
+                "titel": d["titel"],
+                "art": d["art"],
+                "datum": d["datum"],
+                "ausschnitt": d["ausschnitt"],
+            },
+        ],
+        "fragen": questions(cb),
+        "antwort": None,
+    }
+    if kontext:
+        task["kontext"] = kontext
+    return task
+
+
+def lies_stichprobe(projekt: str) -> pl.DataFrame:
+    return pl.read_csv(VALID / projekt / "stichprobe.csv", infer_schema=False)
+
+
+def lies_labels(projekt: str, frage: str) -> dict[str, dict[str, str]]:
+    """Die Labels einer Frage aus `labels.csv` des Repos: id -> {a, b, s, label}."""
+    out: dict[str, dict[str, str]] = {}
+    with (VALID / projekt / "labels.csv").open(encoding="utf-8", newline="") as fh:
+        for r in csv.DictReader(fh):
+            if r["frage"] == frage:
+                out[r["id"]] = {
+                    "a": r["kodierer_a"],
+                    "b": r["kodierer_b"],
+                    "s": r["schlichtung"],
+                    "label": r["label"],
+                }
+    return out
+
+
 def stichprobe() -> None:
     cfg = settings()
     layout = Layout.from_settings(cfg)
@@ -645,25 +699,7 @@ def stichprobe() -> None:
                 "absatz_sha12": p_sha[r["absatz_id"]],
             }
         )
-        tasks_c.append(
-            {
-                "id": key,
-                "vorhaben": cc.project,
-                "codebuch_version": cc.version,
-                "dokumente": [
-                    {"rolle": "zusage", "text": r["satz"], "absatz": p_text[r["absatz_id"]]},
-                    {
-                        "rolle": "vorgang",
-                        "titel": d["titel"],
-                        "art": d["art"],
-                        "datum": d["datum"],
-                        "ausschnitt": d["ausschnitt"],
-                    },
-                ],
-                "fragen": questions(cc),
-                "antwort": None,
-            }
-        )
+        tasks_c.append(paar_aufgabe(cc, r, p_text[r["absatz_id"]], d, key))
 
     for r in samp_c.sort("paar").iter_rows(named=True):
         einheit(r["zusage_id"], r["dok_id"], r["schicht"], r["schicht_n"])
@@ -695,13 +731,633 @@ def stichprobe() -> None:
     aufgaben_schreiben(PROJEKTE["c"], pl.DataFrame(rows_c), tasks_c, meta_c)
 
 
+# --- Teil d: Nachziehen und Stichprobe ---------------------------------------------------------------
+POSITIV = ("ja", "teilweise")
+SEED_NACHZUG = 2523
+N_NACHZUG = 40
+
+
+def tabellen() -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    return (
+        pl.read_parquet(LOKAL / "zusagen.parquet"),
+        pl.read_parquet(LOKAL / "absaetze.parquet"),
+        pl.read_parquet(LOKAL / "kandidaten.parquet"),
+    )
+
+
+def nachzug(runde: int) -> None:
+    """Teil d, Nachziehregel: 40 Paare der Rangbänder 1 bis 3 außerhalb der Stichprobe, nur A und B."""
+    cfg = settings()
+    layout = Layout.from_settings(cfg)
+    zus, para, kand = tabellen()
+    projekt = f"25-versprechen-nachzug-{runde}"
+    ordner = VALID / projekt
+    ordner.mkdir(exist_ok=True)
+    quelle = (VALID / PROJEKTE["c"] / "codebuch.toml").read_text(encoding="utf-8")
+    (ordner / "codebuch.toml").write_text(
+        quelle.replace('project = "25-versprechen"', f'project = "{projekt}"', 1)
+        .replace("seed = 2502", f"seed = {SEED_NACHZUG + runde}", 1)
+        .replace(
+            "# Codebuch Vorhaben 25",
+            f"# Nachzug {runde} (Teil d), Codebuch von Teil c, sonst gleich:\n# Codebuch Vorhaben 25",
+            1,
+        ),
+        encoding="utf-8",
+    )
+    gezogen: set[tuple[str, str]] = set()
+    for name in sorted(p.name for p in VALID.glob("25-versprechen*")):
+        f = VALID / name / "stichprobe.csv"
+        if (name == PROJEKTE["c"] or name.startswith("25-versprechen-nachzug")) and f.is_file():
+            s = pl.read_csv(f, infer_schema=False)
+            gezogen |= set(zip(s["id_a"].to_list(), s["id_b"].to_list(), strict=True))
+    pop = (
+        kand.filter(pl.col("rang") <= 3)
+        .join(zus.select("zusage_id", "dok"), on="zusage_id")
+        .with_columns(
+            (pl.col("zusage_id") + "|" + pl.col("dok_id")).alias("paar"),
+            pl.col("dok").alias("schicht"),
+        )
+    )
+    pop = pop.filter(
+        pl.struct("zusage_id", "dok_id").map_elements(
+            lambda r: (r["zusage_id"], r["dok_id"]) not in gezogen, return_dtype=pl.Boolean
+        )
+    )
+    samp, sizes = ziehen(SEED_NACHZUG + runde, N_NACHZUG, pop, "paar", "schicht")
+    docs = titel_und_text(layout, sorted(set(samp["dok_id"].to_list())))
+    cb = load_codebook(ordner / "codebuch.toml", projekt)
+    z_row = {r["zusage_id"]: r for r in zus.iter_rows(named=True)}
+    p_text = dict(zip(para["absatz_id"].to_list(), para["text"].to_list(), strict=True))
+    p_sha = dict(zip(para["absatz_id"].to_list(), para["sha12"].to_list(), strict=True))
+    rows, tasks = [], []
+    for r in samp.sort("paar").iter_rows(named=True):
+        z, d = z_row[r["zusage_id"]], docs[r["dok_id"]]
+        key = f"{r['zusage_id']}|{d['file_name']}"
+        rows.append(
+            {
+                "id": key,
+                "schicht": r["schicht"],
+                "schicht_n": r["schicht_n"],
+                "id_a": r["zusage_id"],
+                "id_b": r["dok_id"],
+                "start": None,
+                "end": None,
+                "absatz_sha12": p_sha[z["absatz_id"]],
+            }
+        )
+        tasks.append(paar_aufgabe(cb, z, p_text[z["absatz_id"]], d, key))
+    meta = {
+        "vorhaben": projekt,
+        "codebuch_version": cb.version,
+        "profil": PROFIL,
+        "einheit": cb.unit,
+        "grundgesamtheit": "kandidaten.parquet (Ränge 1 bis 3 ohne die Stichprobe von Teil c; lokal)",
+        "einheiten": pop.height,
+        "groesse": len(rows),
+        "seed": SEED_NACHZUG + runde,
+        "schicht": "dok",
+        "aufteilung": "equal",
+        "selbstgewichtend": False,
+    }
+    aufgaben_schreiben(projekt, pl.DataFrame(rows), tasks, meta)
+
+
+def nachzug_labels(runde: int) -> None:
+    """Die Antworten von A und B eines Nachzugs als `labels.csv` ins Repo (ohne Schlichtung)."""
+    projekt = f"25-versprechen-nachzug-{runde}"
+    wurzel = Path(os.environ["GEOREP_VALIDATION__CODING_ROOT"]) / projekt
+    ant = {
+        c: {
+            json.loads(z)["id"]: json.loads(z)["zuordnung"]
+            for z in (wurzel / c / "antworten.jsonl").read_text(encoding="utf-8").splitlines()
+        }
+        for c in ("A", "B")
+    }
+    with (VALID / projekt / "labels.csv").open("w", encoding="utf-8", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["id", "frage", "kodierer_a", "kodierer_b", "schlichtung", "label"])
+        for i in sorted(ant["A"]):
+            a, b = ant["A"][i], ant["B"][i]
+            w.writerow([i, "zuordnung", a, b, "", a if a == b else "uneinig"])
+
+
+def treffer_pool() -> list[tuple[str, str, str, str]]:
+    """Treffer für Teil d: (Zusage, Dokument, Schlüssel, Herkunft)."""
+    pool: list[tuple[str, str, str, str]] = []
+    samp = lies_stichprobe(PROJEKTE["c"])
+    lab = lies_labels(PROJEKTE["c"], "zuordnung")
+    for r in samp.iter_rows(named=True):
+        if r["schicht"] != "kontrolle" and lab[r["id"]]["label"] in POSITIV:
+            pool.append((r["id_a"], r["id_b"], r["id"], "c"))
+    for ordner in sorted(VALID.glob("25-versprechen-nachzug-*")):
+        if not (ordner / "labels.csv").is_file():
+            continue
+        s = pl.read_csv(ordner / "stichprobe.csv", infer_schema=False)
+        lab = lies_labels(ordner.name, "zuordnung")
+        for r in s.iter_rows(named=True):
+            if lab[r["id"]]["a"] in POSITIV and lab[r["id"]]["b"] in POSITIV:
+                pool.append((r["id_a"], r["id_b"], r["id"], ordner.name))
+    return pool
+
+
+def beschlusslage(layout: Layout, dok_ids: Sequence[str]) -> dict[str, str]:
+    b = pl.read_parquet(layout.processed / "beschlusslage.parquet").filter(
+        pl.col("id").is_in(list(dok_ids))
+    )
+    return {
+        r[
+            "id"
+        ]: f"{r['klasse']} (Ergebnis: {r['result'] or 'keines'}; Gremium {r['entscheidung_gremium'] or '-'}; "
+        f"Datum {r['entscheidung_datum'] or '-'}; Beratungen {r['beratungen']})"
+        for r in b.iter_rows(named=True)
+    }
+
+
+def stichprobe_d() -> None:
+    cfg = settings()
+    layout = Layout.from_settings(cfg)
+    zus, para, _ = tabellen()
+    pool = treffer_pool()
+    print(f"{len(pool)} Treffer (Ziel {N_D})")
+    if len(pool) < N_D:
+        print("zu wenige: erst `nachzug --runde N` und kodieren")
+        return
+    gewaehlt = sorted(pool, key=lambda t: rank(SEED_D, t[2]))[:N_D]
+    docs = titel_und_text(layout, sorted({t[1] for t in gewaehlt}))
+    lage = beschlusslage(layout, sorted(docs))
+    cb = load_codebook(paths_of(PROJEKTE["d"]).codebook, PROJEKTE["d"])
+    z_row = {r["zusage_id"]: r for r in zus.iter_rows(named=True)}
+    p_text = dict(zip(para["absatz_id"].to_list(), para["text"].to_list(), strict=True))
+    p_sha = dict(zip(para["absatz_id"].to_list(), para["sha12"].to_list(), strict=True))
+    rows, tasks = [], []
+    for zid, dok, _, _herkunft in sorted(gewaehlt):
+        z, d = z_row[zid], docs[dok]
+        key = f"{zid}|{d['file_name']}"
+        rows.append(
+            {
+                "id": key,
+                "schicht": "d",
+                "schicht_n": len(pool),
+                "id_a": zid,
+                "id_b": dok,
+                "start": None,
+                "end": None,
+                "absatz_sha12": p_sha[z["absatz_id"]],
+            }
+        )
+        tasks.append(
+            paar_aufgabe(
+                cb, z, p_text[z["absatz_id"]], d, key, {"beschlusslage": lage.get(dok, "unbekannt")}
+            )
+        )
+    meta = {
+        "vorhaben": cb.project,
+        "codebuch_version": cb.version,
+        "profil": PROFIL,
+        "einheit": cb.unit,
+        "grundgesamtheit": "Treffer von Teil c und den Nachzügen (lokal)",
+        "einheiten": len(pool),
+        "groesse": len(rows),
+        "seed": SEED_D,
+        "schicht": "",
+        "aufteilung": "equal",
+        "selbstgewichtend": True,
+    }
+    aufgaben_schreiben(PROJEKTE["d"], pl.DataFrame(rows), tasks, meta)
+
+
+# --- Teil e: Anträge und Absätze -----------------------------------------------------------------------
+def stichprobe_e() -> None:
+    cfg = settings()
+    layout = Layout.from_settings(cfg)
+    zus, para, _ = tabellen()
+    funktion = pl.read_parquet(layout.processed / "dokumente_funktion.parquet")
+    urheber = pl.read_parquet(layout.processed / "dokumente_urheber.parquet")
+    korpus = pl.read_parquet(layout.corpus, columns=["id", "date"])
+    kooperation = {"CDU", "GRUENE"}
+    pop = (
+        funktion.filter(pl.col("instrument").is_in(["antrag", "haushaltsantrag"]))
+        .join(urheber, on="id")
+        .join(korpus, on="id")
+        .filter(
+            (pl.col("urheber_art") == "Fraktion")
+            & (pl.col("date") >= pl.lit(E_AB).str.to_date())
+            & (pl.col("parteien").list.len() > 0)
+            & pl.col("parteien").list.eval(pl.element().is_in(list(kooperation))).list.all()
+        )
+        .sort("id")
+    )
+    vorgang = pl.read_parquet(layout.processed / "dokumente_vorgang.parquet").select(
+        "id", "vorgang"
+    )
+    ids = sorted(pop["id"].to_list(), key=lambda i: rank(SEED_E_ANTRAEGE, i))
+    gewaehlt: list[str] = []
+    gesehen: set[str] = set()
+    v_of = dict(zip(vorgang["id"].to_list(), vorgang["vorgang"].to_list(), strict=True))
+    for i in ids:  # ein Antrag je Vorgang
+        if v_of.get(i, i) in gesehen:
+            continue
+        gesehen.add(v_of.get(i, i))
+        gewaehlt.append(i)
+        if len(gewaehlt) == N_E:
+            break
+    docs = titel_und_text(layout, gewaehlt)
+    pl.DataFrame(
+        {
+            "dok_id": gewaehlt,
+            "vorgang": [v_of.get(i, i) for i in gewaehlt],
+            "file_name": [docs[i]["file_name"] for i in gewaehlt],
+        }
+    ).write_parquet(LOKAL / "e_antraege.parquet")
+    # unabhängige Tiefensuche über alle Absätze von CDU 2020, GRÜNEN 2020 und der Vereinbarung
+    pool_p = para.filter(pl.col("dok").is_in(["cdu20", "gruene20", "koop21"]))
+    client = client_from_settings(cfg.ml)
+    embedder = embedder_from_settings(cfg.ml, client)
+    use = EmbeddingUse(embedder, "25-absaetze-1")
+    emb = cfg.ml.embedding
+    with ModelCache(layout.ml_cache, use.name) as cache:
+        p_vec = normalise(
+            embed_texts(
+                use,
+                cache,
+                [emb.document_prefix + t for t in pool_p["text"].to_list()],
+                batch_size=16,
+                progress=progress_log(),
+            ).vectors
+        )
+        queries = [
+            emb.query_prefix + f"{docs[i]['titel']} {docs[i]['ausschnitt'][:600]}" for i in gewaehlt
+        ]
+        q_vec = normalise(embed_texts(use, cache, queries, batch_size=16).vectors)
+    tokenize = Tokenizer()
+    from georep.search.bm25 import build_index, count_terms
+
+    pid = pool_p["absatz_id"].to_list()
+    index = build_index(pid, count_terms(pool_p["text"].to_list(), tokenize))
+    bm = cfg.embeddings.bm25
+    cb = load_codebook(paths_of(PROJEKTE["e"]).codebook, PROJEKTE["e"])
+    p_text = dict(zip(pid, pool_p["text"].to_list(), strict=True))
+    p_sha = dict(zip(pid, pool_p["sha12"].to_list(), strict=True))
+    rows, tasks = [], []
+    for n, i in enumerate(gewaehlt):
+        sims = p_vec @ q_vec[n]
+        sem = [pid[j] for j in ranking(sims.astype(np.float64), 50)]
+        scores = bm25_scores(index, tokenize(queries[n][len(emb.query_prefix) :]), bm.k1, bm.b)
+        words = [pid[j] for j in ranking(scores, 50, positive_only=True)]
+        top = rrf([words, sem], cfg.embeddings.rrf_k, 50)[:E_TIEFE]
+        d = {**docs[i], "ausschnitt": docs[i]["ausschnitt"][:AUSSCHNITT_E]}
+        for absatz, _ in top:
+            key = f"{absatz}|{d['file_name']}"
+            rows.append(
+                {
+                    "id": key,
+                    "schicht": "e",
+                    "schicht_n": N_E * E_TIEFE,
+                    "id_a": absatz,
+                    "id_b": i,
+                    "start": None,
+                    "end": None,
+                    "absatz_sha12": p_sha[absatz],
+                }
+            )
+            tasks.append(
+                {
+                    "id": key,
+                    "vorhaben": cb.project,
+                    "codebuch_version": cb.version,
+                    "dokumente": [
+                        {"rolle": "absatz", "text": p_text[absatz]},
+                        {
+                            "rolle": "antrag",
+                            "titel": d["titel"],
+                            "art": d["art"],
+                            "datum": d["datum"],
+                            "ausschnitt": d["ausschnitt"],
+                        },
+                    ],
+                    "fragen": questions(cb),
+                    "antwort": None,
+                }
+            )
+    meta = {
+        "vorhaben": cb.project,
+        "codebuch_version": cb.version,
+        "profil": PROFIL,
+        "einheit": cb.unit,
+        "grundgesamtheit": "30 Anträge x 12 Absätze der Tiefensuche (lokal)",
+        "einheiten": len(rows),
+        "groesse": len(rows),
+        "seed": SEED_E_ANTRAEGE,
+        "schicht": "",
+        "aufteilung": "equal",
+        "selbstgewichtend": True,
+        "antraege": len(gewaehlt),
+    }
+    aufgaben_schreiben(PROJEKTE["e"], pl.DataFrame(rows), tasks, meta)
+
+
+# --- Auswertung -----------------------------------------------------------------------------------------
+def fmt(x: float | None, n: int = 3) -> str:
+    return "–" if x is None else f"{x:.{n}f}".replace(".", ",")
+
+
+def pct(x: float) -> str:
+    return f"{100 * x:.1f}".replace(".", ",") + " %"
+
+
+def alpha_of(pairs: Sequence[tuple[str, str]], categories: Sequence[str]) -> float | None:
+    return krippendorff_alpha([[a, b] for a, b in pairs], "nominal", categories)
+
+
+def gewichtet(
+    samp: pl.DataFrame, wert: dict[str, float]
+) -> tuple[float, tuple[float, float], float, int]:
+    """Hochgerechneter Anteil: (Schätzer, Wilson, n_eff, N) aus Schichten; `wert` je Schlüssel 0..1."""
+    hits: dict[str, tuple[float, int]] = {}
+    sizes: dict[str, int] = {}
+    for r in samp.iter_rows(named=True):
+        x, m = hits.get(r["schicht"], (0.0, 0))
+        hits[r["schicht"]] = (x + wert[r["id"]], m + 1)
+        sizes[r["schicht"]] = int(r["schicht_n"])
+    res = stratified_share(hits, sizes)  # type: ignore[arg-type]  # Treffer dürfen halbe Werte sein
+    return res.estimate, res.interval, res.effective_n, res.population
+
+
+def wort_zahl(text: str) -> int:
+    return len(re.findall(r"[^\W\d_]{2,}", text))
+
+
+def teil_a() -> dict[str, Any]:
+    zus, para, _ = tabellen()
+    roh = pl.read_parquet(LOKAL / "extraktion_roh.parquet")
+    para = para.join(roh.select("absatz_id", "antwort"), on="absatz_id")
+    para = para.with_columns(
+        pl.col("text").map_elements(wort_zahl, return_dtype=pl.Int64).alias("woerter")
+    )
+    n_z = zus.group_by("absatz_id").len().rename({"len": "zusagen"})
+    para = para.join(n_z, on="absatz_id", how="left").with_columns(pl.col("zusagen").fill_null(0))
+    para = para.with_columns(
+        pl.col("antwort")
+        .map_elements(lambda a: lesen(a) is None, return_dtype=pl.Boolean)
+        .alias("unlesbar")
+    )
+    je = (
+        para.group_by("dok", "partei")
+        .agg(
+            pl.len().alias("absaetze"),
+            (pl.col("zusagen") > 0).sum().alias("mit_zusage"),
+            pl.col("zusagen").sum().alias("zusagen"),
+            pl.col("woerter").sum().alias("woerter"),
+            pl.col("unlesbar").sum().alias("unlesbar"),
+        )
+        .with_columns(
+            (pl.col("mit_zusage") / pl.col("absaetze")).alias("anteil"),
+            (1000 * pl.col("zusagen") / pl.col("woerter")).alias("dichte"),
+        )
+        .sort("dok")
+    )
+    med = float(je["dichte"].median())  # type: ignore[arg-type]
+    je = je.with_columns(
+        ((pl.col("dichte") > 2 * med) | (pl.col("dichte") < med / 2)).alias("ausreisser")
+    )
+    print("\n## Teil a: Umfang (je Dokument)")
+    print(
+        "dok | Partei | Absätze | mit Zusage | Anteil | Zusagen | Wörter | je 1000 Wörter | unlesbar | Ausreißer"
+    )
+    for r in je.iter_rows(named=True):
+        print(
+            f"{r['dok']} | {r['partei']} | {r['absaetze']} | {r['mit_zusage']} | {pct(r['anteil'])} | {r['zusagen']} | "
+            f"{r['woerter']} | {fmt(r['dichte'], 1)} | {r['unlesbar']} | {'ja' if r['ausreisser'] else ''}"
+        )
+    tot = je.select(
+        pl.col("absaetze").sum(),
+        pl.col("mit_zusage").sum(),
+        pl.col("zusagen").sum(),
+        pl.col("unlesbar").sum(),
+    )
+    print(
+        f"Summe: {tot.row(0)} (Absätze, mit Zusage, Zusagen, unlesbar); Median der Dichte {fmt(med, 1)}"
+    )
+    pf = zus.group_by("politikfeld").len().sort("len", descending=True)
+    print(
+        "Politikfelder der Zusagen (Code: Zahl):", ", ".join(f"{a}: {b}" for a, b in pf.iter_rows())
+    )
+    return {"je_dok": je.to_dicts(), "median_dichte": med}
+
+
+def teil_b() -> dict[str, Any]:
+    p = PROJEKTE["b"]
+    samp = lies_stichprobe(p)
+    lab = lies_labels(p, "zusage")
+    grund = lies_labels(p, "grund")
+    wert = {i: 1.0 if lab[i]["label"] == "ja" else 0.0 for i in samp["id"].to_list()}
+    est, ci, neff, n_pop = gewichtet(samp, wert)
+    k = int(sum(wert.values()))
+    lo, hi = wilson_interval(k, len(wert))
+    g = json.loads((VALID / p / "guete.json").read_text(encoding="utf-8"))["fragen"]["zusage"]
+    print("\n## Teil b: Extraktion")
+    print(f"Präzision roh {k}/{len(wert)} = {fmt(k / len(wert))} (Wilson {fmt(lo)} bis {fmt(hi)})")
+    print(
+        f"hochgerechnet {fmt(est)} ({fmt(ci[0])} bis {fmt(ci[1])}; n_eff {fmt(neff, 1)}, N {n_pop})"
+    )
+    print(
+        f"α der Kodierer {fmt(g['krippendorff_alpha'])} (κ {fmt(g['cohen_kappa'])}, gleich {g['einig']} von {g['n']})"
+    )
+    print("Gründe bei nein:", dict(Counter(v["label"] for v in grund.values())))
+    je: dict[str, list[float]] = defaultdict(list)
+    for r in samp.iter_rows(named=True):
+        je[r["schicht"]].append(wert[r["id"]])
+    print("je Dokument (ja/n):", {d: f"{int(sum(v))}/{len(v)}" for d, v in sorted(je.items())})
+    return {
+        "praezision": est,
+        "intervall": ci,
+        "roh": k / len(wert),
+        "alpha": g["krippendorff_alpha"],
+    }
+
+
+def teil_c() -> dict[str, Any]:
+    p = PROJEKTE["c"]
+    samp = lies_stichprobe(p)
+    lab = lies_labels(p, "zuordnung")
+    reg = samp.filter(pl.col("schicht") != "kontrolle")
+    kon = samp.filter(pl.col("schicht") == "kontrolle")
+    mild = {i: 1.0 if lab[i]["label"] in POSITIV else 0.0 for i in reg["id"].to_list()}
+    streng = {
+        i: {"ja": 1.0, "teilweise": 0.5}.get(lab[i]["label"], 0.0) for i in reg["id"].to_list()
+    }
+    est, ci, neff, n_pop = gewichtet(reg, mild)
+    est_s, ci_s, _, _ = gewichtet(reg, streng)
+    k = int(sum(mild.values()))
+    lo, hi = wilson_interval(k, len(mild))
+    cats = ("ja", "teilweise", "nein")
+    g = json.loads((VALID / p / "guete.json").read_text(encoding="utf-8"))["fragen"]["zuordnung"]
+    print("\n## Teil c: Zuordnung")
+    print(f"Endlabels (100 reguläre): {dict(Counter(lab[i]['label'] for i in mild))}")
+    print(
+        f"Präzision mild roh {k}/{len(mild)} = {fmt(k / len(mild))} (Wilson {fmt(lo)} bis {fmt(hi)})"
+    )
+    print(
+        f"hochgerechnet mild {fmt(est)} ({fmt(ci[0])} bis {fmt(ci[1])}; n_eff {fmt(neff, 1)}, N {n_pop}); streng {fmt(est_s)} ({fmt(ci_s[0])} bis {fmt(ci_s[1])})"
+    )
+    for band, _lo_r, _hi_r in BAENDER:
+        sub = reg.filter(pl.col("schicht").str.starts_with(band + "|"))
+        if sub.height:
+            e, c2, _, nn = gewichtet(sub, mild)
+            xs = int(sum(mild[i] for i in sub["id"].to_list()))
+            print(
+                f"  Band {band}: {xs}/{sub.height} roh, hochgerechnet {fmt(e)} ({fmt(c2[0])} bis {fmt(c2[1])}), N {nn}"
+            )
+    a_all = [(lab[i]["a"], lab[i]["b"]) for i in samp["id"].to_list()]
+    a_reg = [(lab[i]["a"], lab[i]["b"]) for i in reg["id"].to_list()]
+    al_all, al_reg = alpha_of(a_all, cats), alpha_of(a_reg, cats)
+    gleich = sum(1 for a, b in a_all if a == b)
+    print(
+        f"α über 120 Einheiten {fmt(al_all)} (merge: {fmt(g['krippendorff_alpha'])}); nur reguläre {fmt(al_reg)}; gleich {gleich} von {len(a_all)}"
+    )
+    for who in ("a", "b"):
+        ja_all = sum(1 for i in samp["id"].to_list() if lab[i][who] == "ja")
+        ja_pos = sum(1 for i in samp["id"].to_list() if lab[i][who] in POSITIV)
+        print(f"  Kodierer {who.upper()}: ja {ja_all}/120, ja oder teilweise {ja_pos}/120")
+    kj = [lab[i]["label"] for i in kon["id"].to_list()]
+    kj_a = sum(1 for i in kon["id"].to_list() if lab[i]["a"] == "ja")
+    kj_b = sum(1 for i in kon["id"].to_list() if lab[i]["b"] == "ja")
+    kpos = sum(1 for x in kj if x in POSITIV)
+    print(
+        f"Kontrollpaare ({len(kj)}): Endlabel {dict(Counter(kj))}; ja {kj.count('ja')}/{len(kj)} = {pct(kj.count('ja') / len(kj))}; ja oder teilweise {kpos}; A ja {kj_a}, B ja {kj_b}"
+    )
+    gp = VALID / p / "gegenpruefung.csv"
+    out: dict[str, Any] = {}
+    if gp.is_file():
+        rows = list(csv.DictReader(gp.open(encoding="utf-8")))
+        n = len(rows)
+        for who in ("a", "b"):
+            print(
+                f"  Gegenprüfung: {who.upper()} gleich dem blinden Urteil in {sum(1 for r in rows if lab[r['id']][who] == r['label'])} von {n}"
+            )
+        print(
+            f"  Gegenprüfung: Endlabel gleich dem blinden Urteil in {sum(1 for r in rows if lab[r['id']]['label'] == r['label'])} von {n}"
+        )
+        out["gegenpruefung_n"] = n
+    out.update(
+        praezision=est,
+        intervall=ci,
+        streng=est_s,
+        alpha=al_all,
+        kontrolle_ja=kj.count("ja") / len(kj),
+    )
+    return out
+
+
+def teil_d() -> dict[str, Any]:
+    p = PROJEKTE["d"]
+    lab = lies_labels(p, "erfuellung")
+    cats = ("erfuellt", "teilweise", "nicht", "nicht_entscheidbar")
+    pairs = [(v["a"], v["b"]) for v in lab.values()]
+    al = alpha_of(pairs, cats)
+    final = Counter(v["label"] for v in lab.values())
+    ne = final["nicht_entscheidbar"] / len(lab)
+    print("\n## Teil d: Erfüllung (nur Kodierbarkeit)")
+    print(
+        f"{len(lab)} Treffer; Endlabels {dict(final)}; α {fmt(al)}; gleich {sum(1 for a, b in pairs if a == b)} von {len(pairs)}; nicht entscheidbar {pct(ne)}"
+    )
+    print(
+        f"  Erfüllung auf der Seite: {'nein (α < ' + fmt(KRIT_ALPHA_ERFUELLUNG, 2) + ')' if al is None or al < KRIT_ALPHA_ERFUELLUNG else 'ja, α genügt'}"
+    )
+    return {"alpha": al, "nicht_entscheidbar": ne, "n": len(lab)}
+
+
+def teil_e() -> dict[str, Any]:
+    p = PROJEKTE["e"]
+    samp = lies_stichprobe(p)
+    lab = lies_labels(p, "stuetzt")
+    zus, _, kand = tabellen()
+    ant = pl.read_parquet(LOKAL / "e_antraege.parquet")
+    top = defaultdict(set)
+    for zid, v in zip(kand["zusage_id"].to_list(), kand["vorgang"].to_list(), strict=True):
+        top[zid].add(v)
+    absatz_zus: dict[str, list[str]] = defaultdict(list)
+    for zid, a in zip(zus["zusage_id"].to_list(), zus["absatz_id"].to_list(), strict=True):
+        absatz_zus[a].append(zid)
+    ja_pairs = [
+        (r["id_a"], r["id_b"]) for r in samp.iter_rows(named=True) if lab[r["id"]]["label"] == "ja"
+    ]
+    je_antrag: dict[str, list[str]] = defaultdict(list)
+    for a, d in ja_pairs:
+        je_antrag[d].append(a)
+    gefunden = 0
+    ohne_zusage = 0
+    nur_extraktion = 0
+    nur_kandidat = 0
+    v_of = dict(zip(ant["dok_id"].to_list(), ant["vorgang"].to_list(), strict=True))
+    for d, absaetze_ in je_antrag.items():
+        zids = [z for a in absaetze_ for z in absatz_zus.get(a, [])]
+        if any(v_of[d] in top[z] for z in zids):
+            gefunden += 1
+        elif not zids:
+            nur_extraktion += 1  # kein Absatz mit ja trägt eine extrahierte Zusage
+        else:
+            nur_kandidat += 1  # Zusage extrahiert, Vorgang nicht unter den zehn Kandidaten
+    ohne_zusage = sum(1 for a, _ in ja_pairs if not absatz_zus.get(a))
+    n_pos = len(je_antrag)
+    lo, hi = wilson_interval(gefunden, n_pos) if n_pos else (0.0, 0.0)
+    cats = ("ja", "nein")
+    al = alpha_of([(v["a"], v["b"]) for v in lab.values()], cats)
+    print("\n## Teil e: Recall")
+    print(
+        f"{len(ant)} Anträge, {len(samp)} Paare; Endlabel ja {len(ja_pairs)} Paare bei {n_pos} Anträgen mit passender Zusage; α {fmt(al)}"
+    )
+    print(
+        f"Recall {gefunden}/{n_pos} = {fmt(gefunden / n_pos if n_pos else None)} (Wilson {fmt(lo)} bis {fmt(hi)})"
+    )
+    print(
+        f"Verfehlt: {nur_extraktion} ohne extrahierte Zusage in den Absätzen mit ja, {nur_kandidat} Zusage extrahiert, Vorgang nicht unter den zehn; Absatz-Paare mit ja ohne extrahierte Zusage: {ohne_zusage} von {len(ja_pairs)}"
+    )
+    return {"recall": gefunden / n_pos if n_pos else None, "n": n_pos, "alpha": al}
+
+
+def auswertung() -> None:
+    a = teil_a()
+    b = teil_b()
+    c = teil_c()
+    d = teil_d() if (VALID / PROJEKTE["d"] / "labels.csv").is_file() else {}
+    e = teil_e() if (VALID / PROJEKTE["e"] / "labels.csv").is_file() else {}
+    gates = {
+        "Präzision der Zuordnung (mild) ≥ 0,8": c["praezision"] >= KRIT_PRAEZISION,
+        "α Teil c ≥ 0,7": c["alpha"] is not None and c["alpha"] >= KRIT_ALPHA,
+        "Präzision der Extraktion ≥ 0,8": b["praezision"] >= KRIT_EXTRAKTION,
+        "Kontrollpaare ja ≤ 15 %": c["kontrolle_ja"] <= KRIT_KONTROLLE,
+    }
+    print("\n## Urteil (Plan § 4 und § 9)")
+    for k, v in gates.items():
+        print(f"  {'erfüllt' if v else 'NICHT erfüllt'}: {k}")
+    print("Urteil:", "bauen" if all(gates.values()) else "umbauen (eine Runde, dann verwerfen)")
+    (LOKAL / "ergebnis.json").write_text(
+        json.dumps(
+            {"a": a, "b": b, "c": c, "d": d, "e": e}, ensure_ascii=False, indent=1, default=str
+        ),
+        encoding="utf-8",
+    )
+
+
 def main(argv: Sequence[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument(
         "teil",
-        choices=["absaetze", "extrahieren", "kandidaten", "stichprobe"],
+        choices=[
+            "absaetze",
+            "extrahieren",
+            "kandidaten",
+            "stichprobe",
+            "nachzug",
+            "nachzug-labels",
+            "stichprobe-d",
+            "stichprobe-e",
+            "auswertung",
+        ],
     )
     ap.add_argument("--modell", default=MODELL_EXTRAKTION)
+    ap.add_argument("--runde", type=int, default=1)
     args = ap.parse_args(argv)
     LOKAL.mkdir(parents=True, exist_ok=True)
     if args.teil == "absaetze":
@@ -718,6 +1374,16 @@ def main(argv: Sequence[str]) -> int:
         kandidaten()
     elif args.teil == "stichprobe":
         stichprobe()
+    elif args.teil == "nachzug":
+        nachzug(args.runde)
+    elif args.teil == "nachzug-labels":
+        nachzug_labels(args.runde)
+    elif args.teil == "stichprobe-d":
+        stichprobe_d()
+    elif args.teil == "stichprobe-e":
+        stichprobe_e()
+    else:
+        auswertung()
     return 0
 
 

@@ -1,0 +1,115 @@
+{
+  "vorhaben": "25-versprechen",
+  "codebuch_version": "1",
+  "profil": "duesseldorf",
+  "einheit": "pair_with_span",
+  "grundgesamtheit": "kandidaten.parquet (Top 10 je Zusage; lokal)",
+  "grundgesamtheit_sha256": "3e779902ef98a88a355d5b26d64e816c3a71efa66970033b6bff273bac99cfa6",
+  "zusagen_sha256": "181163ffcb5a4f38cae3390d4532790a28473671032d475a99239bd6f8dabe77",
+  "einheiten": 35580,
+  "groesse": 100,
+  "kontrollpaare": 20,
+  "seed": 2502,
+  "seed_kontrolle": 2512,
+  "schicht": "band|dok",
+  "aufteilung": "equal",
+  "selbstgewichtend": false,
+  "schichten": {
+    "r1|cdu20": {
+      "grundgesamtheit": 503,
+      "stichprobe": 4
+    },
+    "r2-3|cdu20": {
+      "grundgesamtheit": 1006,
+      "stichprobe": 4
+    },
+    "r4-10|cdu20": {
+      "grundgesamtheit": 3521,
+      "stichprobe": 5
+    },
+    "r1|spd20": {
+      "grundgesamtheit": 536,
+      "stichprobe": 4
+    },
+    "r2-3|spd20": {
+      "grundgesamtheit": 1072,
+      "stichprobe": 4
+    },
+    "r4-10|spd20": {
+      "grundgesamtheit": 3752,
+      "stichprobe": 5
+    },
+    "r1|gruene20": {
+      "grundgesamtheit": 716,
+      "stichprobe": 4
+    },
+    "r2-3|gruene20": {
+      "grundgesamtheit": 1432,
+      "stichprobe": 4
+    },
+    "r4-10|gruene20": {
+      "grundgesamtheit": 5012,
+      "stichprobe": 5
+    },
+    "r1|fdp20": {
+      "grundgesamtheit": 490,
+      "stichprobe": 4
+    },
+    "r2-3|fdp20": {
+      "grundgesamtheit": 980,
+      "stichprobe": 4
+    },
+    "r4-10|fdp20": {
+      "grundgesamtheit": 3430,
+      "stichprobe": 4
+    },
+    "r1|linke20": {
+      "grundgesamtheit": 169,
+      "stichprobe": 4
+    },
+    "r2-3|linke20": {
+      "grundgesamtheit": 338,
+      "stichprobe": 4
+    },
+    "r4-10|linke20": {
+      "grundgesamtheit": 1183,
+      "stichprobe": 4
+    },
+    "r1|volt20": {
+      "grundgesamtheit": 238,
+      "stichprobe": 4
+    },
+    "r2-3|volt20": {
+      "grundgesamtheit": 476,
+      "stichprobe": 4
+    },
+    "r4-10|volt20": {
+      "grundgesamtheit": 1666,
+      "stichprobe": 4
+    },
+    "r1|tsh20": {
+      "grundgesamtheit": 17,
+      "stichprobe": 4
+    },
+    "r2-3|tsh20": {
+      "grundgesamtheit": 34,
+      "stichprobe": 4
+    },
+    "r4-10|tsh20": {
+      "grundgesamtheit": 119,
+      "stichprobe": 4
+    },
+    "r1|koop21": {
+      "grundgesamtheit": 889,
+      "stichprobe": 4
+    },
+    "r2-3|koop21": {
+      "grundgesamtheit": 1778,
+      "stichprobe": 4
+    },
+    "r4-10|koop21": {
+      "grundgesamtheit": 6223,
+      "stichprobe": 5
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "vorhaben": "25-versprechen-zusagen",
+  "codebuch_version": "1",
+  "profil": "duesseldorf",
+  "einheit": "pair_with_span",
+  "grundgesamtheit": "zusagen.parquet (k = 1; lokal)",
+  "grundgesamtheit_sha256": "181163ffcb5a4f38cae3390d4532790a28473671032d475a99239bd6f8dabe77",
+  "absaetze_sha256": "7bdba318ad57e56c72b0ee3a04fa4e8653a2cbec121758e66020afe21ce39a30",
+  "einheiten": 1671,
+  "groesse": 100,
+  "seed": 2501,
+  "schicht": "dok",
+  "aufteilung": "equal",
+  "selbstgewichtend": false,
+  "schichten": {
+    "cdu20": {
+      "grundgesamtheit": 224,
+      "stichprobe": 13
+    },
+    "spd20": {
+      "grundgesamtheit": 232,
+      "stichprobe": 13
+    },
+    "gruene20": {
+      "grundgesamtheit": 353,
+      "stichprobe": 13
+    },
+    "fdp20": {
+      "grundgesamtheit": 204,
+      "stichprobe": 12
+    },
+    "linke20": {
+      "grundgesamtheit": 73,
+      "stichprobe": 12
+    },
+    "volt20": {
+      "grundgesamtheit": 126,
+      "stichprobe": 12
+    },
+    "tsh20": {
+      "grundgesamtheit": 12,
+      "stichprobe": 12
+    },
+    "koop21": {
+      "grundgesamtheit": 447,
+      "stichprobe": 13
+    }
+  }
+}
