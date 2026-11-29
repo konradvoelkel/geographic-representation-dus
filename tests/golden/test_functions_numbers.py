@@ -152,7 +152,8 @@ def test_the_joint_documents_are_those_of_the_measurement(
 # (Profil, [majorities]), nicht je Datensatz wie in der Messung; das verschiebt die Dokumente
 # zwischen Wahl und 31. Oktober 2020 zur Ampel.
 # Messung (Variante B): 49 / 653, 43 / 1 336, 0 / 312.
-K3 = {"duesseldorf-2014": (49, 653), "duesseldorf": (41, 1_333), "duesseldorf-2025": (0, 312)}
+# Ab 2025 0 / 313 seit Punkt 103: der Haushaltsantrag des BSW ist ein Fraktionsdokument.
+K3 = {"duesseldorf-2014": (49, 653), "duesseldorf": (41, 1_333), "duesseldorf-2025": (0, 313)}
 
 
 @pytest.mark.parametrize("profile", list(K3))
@@ -324,7 +325,7 @@ PAGE_NUMBERS = {
     "duesseldorf-2025": PageNumbers(
         statements=3,
         difference=(7, 5, 2),
-        k3_all=(1, 778),
+        k3_all=(1, 779),  # 778 bis Punkt 103 (BSW)
         across=(1, 0),
         ratios={"CDU": 0.67, "GRUENE": 0.94, "AfD": 1.17, "T_FW+PARTEI": 1.05},
     ),

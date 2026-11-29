@@ -10,6 +10,7 @@
     }),
     'parteien': dict({
       'AfD': 0,
+      'BSW': 0,
       'CDU': 14,
       'Die_Linke': 9,
       'FDP': 10,

@@ -90,7 +90,9 @@ def test_every_party_has_documents_and_cooperations_are_visible(
         attribution, (*settings.originators.parties, *settings.originators.groups)
     )
     # Gemessen: GRUENE 2307, CDU 2139, SPD 2106, FDP 879, Die_Linke 792, AfD 183, T_FW 452,
-    # PARTEI 281, VOLT 14. Jede Partei und Gruppe stellt Dokumente, die AfD am wenigsten.
+    # PARTEI 281, VOLT 14. Jede Partei und Gruppe stellt Dokumente, die AfD am wenigsten; nur das
+    # BSW nicht, es sitzt erst seit der Wahl 2025 im Rat (Punkt 103).
+    assert per_party.pop("BSW") == 0
     assert all(count > 0 for count in per_party.values())
     assert per_party["GRUENE"] >= per_party["CDU"] >= per_party["AfD"]
     assert 100 <= per_party["AfD"] <= 300

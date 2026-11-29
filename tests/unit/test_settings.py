@@ -501,7 +501,7 @@ def test_fingerprint_ignores_context_paths_and_display_values_but_sees_models(
 def test_originators_defaults_describe_duesseldorf(tmp_path: Path) -> None:
     o = load_settings(cwd=tmp_path).originators
     assert [p.key for p in o.parties] == ["CDU", "GRUENE", "SPD", "FDP", "Die_Linke", "AfD"]
-    assert [g.key for g in o.groups] == ["T_FW", "PARTEI", "VOLT"]
+    assert [g.key for g in o.groups] == ["T_FW", "PARTEI", "VOLT", "BSW"]  # BSW: todo Punkt 9
     assert o.all_keys == (
         "CDU",
         "GRUENE",
@@ -512,6 +512,7 @@ def test_originators_defaults_describe_duesseldorf(tmp_path: Path) -> None:
         "T_FW",
         "PARTEI",
         "VOLT",
+        "BSW",
     )
     # Punkt 60: neun Verwaltungs- und drei Eingabearten, je eine davon nur in der Periode
     # 2014 bis 2020 („Verwaltungsvorlage", „Bezirksvertretung Eingabe nach 24Go")

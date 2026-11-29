@@ -270,5 +270,6 @@ def test_r2_seit_dezember_2025_und_ohne_pruefung_vor_2020(periods: dict[str, Per
         ("H28.3", R2),
     ]
     r2 = tests.filter(pl.col("hypothese") == "H28.2").row(0, named=True)
-    assert (r2["angenommen"], r2["n"], r2["entscheidung"]) == (0, 153, None)
+    # n = 153 bis Punkt 103: der Haushaltsantrag des BSW zählt seitdem als Antrag der Opposition
+    assert (r2["angenommen"], r2["n"], r2["entscheidung"]) == (0, 154, None)
     assert periods["duesseldorf-2014"].tests.is_empty()

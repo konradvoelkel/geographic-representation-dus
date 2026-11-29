@@ -165,8 +165,9 @@ def test_the_fraction_documents_per_election_year(periods: dict[str, Period]) ->
         .sort("wahljahr")
     )
     assert per_year.get_column("wahljahr").to_list() == list(range(2014, 2026))
+    # 2025: 1499 bis Punkt 103, der Haushaltsantrag BSW war Person
     assert per_year.get_column("fraktion").to_list() == [
-        1582, 1486, 1351, 1358, 1401, 1380, 1653, 1634, 1644, 1442, 1434, 1499,
+        1582, 1486, 1351, 1358, 1401, 1380, 1653, 1634, 1644, 1442, 1434, 1500,
     ]  # fmt: skip
     assert per_year.get_column("alle").to_list() == [
         3643, 3608, 3370, 3441, 3683, 3751, 4079, 3843, 3911, 3487, 3657, 3623,
@@ -410,7 +411,7 @@ def _shares(model: Any, key: str) -> list[float]:
             [2.79, 3.35, 3.97, 3.49, 2.22],
             [18.09, 13.57, 9.86, 5.93, 4.06],
         ),
-        ("duesseldorf-2025", [1499], [3], [3.47], [4.16]),
+        ("duesseldorf-2025", [1500], [3], [3.47], [4.16]),  # 1499 bis Punkt 103 (BSW)
     ],
 )
 def test_the_page_shows_the_years_and_the_vocabulary_of_paragraph_three(

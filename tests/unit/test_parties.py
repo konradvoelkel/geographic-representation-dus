@@ -447,6 +447,20 @@ def test_a_single_representative_in_brackets_is_a_person(patterns: Patterns) -> 
         assert _classify(patterns, paper_type="Antrag", name=title) == ("Person", (), "name")
 
 
+def test_the_bsw_is_a_party_of_the_council_from_2025(patterns: Patterns) -> None:
+    """docs/todo.md, Punkt 9: „Haushaltsantrag BSW" (Ratsfrau Dufhues, 2026-03-17) nennt die
+    Partei in der Dokumentart; ohne das BSW in [originators] fiel es auf die Personenmarker des
+    Titels. Die Anträge eines Bezirksvertreters bleiben Person, wie bei jeder anderen Partei."""
+    name = "Haushaltsantrag der Ratsfrau Dufhues: Einsetzen einer Summe"
+    assert _classify(patterns, paper_type="Haushaltsantrag BSW", name=name) == (
+        "Fraktion",
+        ("BSW",),
+        "paper_type",
+    )
+    title = "Barrierefreiheit in den Schulen des Bezirkes 8 (Anfrage Herr Rotte-BSW)"
+    assert _classify(patterns, paper_type="Anfrage", name=title) == ("Person", (), "name")
+
+
 def test_a_typo_in_the_source_still_names_the_fraction(patterns: Patterns) -> None:
     """„Antrag der CDU-Frakion" (BV7/018/2025) ist ein Tippfehler des Ratsinformationssystems;
     ``frak\\w{0,2}ion`` fängt ihn, ohne die Klasse zu raten."""

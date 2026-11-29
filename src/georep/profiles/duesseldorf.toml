@@ -697,6 +697,17 @@ label = "Volt"
 short = "Volt"
 patterns = ['\bvolt\b']
 organizations = []             # Volt sitzt in der Ratsfraktion SPD/Volt, hat also keine eigene Organisation
+# Das BSW sitzt seit der Wahl 2025 im Rat und in der Bezirksvertretung 8 (docs/todo.md, Punkt 9):
+# „Haushaltsantrag BSW" nennt es in der Dokumentart, die Anträge eines Bezirksvertreters
+# („(Anfrage Herr Rotte-BSW)") bleiben Person wie bei jeder Partei. Vor 2025 nennt kein
+# Fraktionsdokument „bsw" (2014 bis 2020 keines, die Hauptperiode eine Informationsvorlage der
+# Verwaltung; gemessen 2026-11-29).
+[[originators.groups]]
+key = "BSW"
+label = "Bündnis Sahra Wagenknecht"
+short = "BSW"
+patterns = ['\bbsw\b']
+organizations = []             # keine URL im Profil; mit raw/organizations.json greift der Name
 
 # --- Option 02: Zeitreihe (docs/plans/02-zeitreihe.md, § 2)
 
