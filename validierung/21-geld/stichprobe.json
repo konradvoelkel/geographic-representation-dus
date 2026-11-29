@@ -1,0 +1,58 @@
+{
+  "vorhaben": "21-geld",
+  "codebuch_version": "1",
+  "profil": "duesseldorf",
+  "einheit": "pair_with_span",
+  "grundgesamtheit": "grundgesamtheit.parquet",
+  "grundgesamtheit_sha256": "cd385b174f073629d435e16c4b9e323cc47dc49e3fda6bf106952b80daeebd2c",
+  "einheiten": 1356,
+  "ohne_text": 0,
+  "groesse": 100,
+  "seed": 21,
+  "schicht": "schicht",
+  "aufteilung": "equal",
+  "selbstgewichtend": false,
+  "schichten": {
+    "bezirksmittel": {
+      "grundgesamtheit": 104,
+      "stichprobe": 12
+    },
+    "bv-adresse": {
+      "grundgesamtheit": 112,
+      "stichprobe": 12
+    },
+    "bv-bplan": {
+      "grundgesamtheit": 1,
+      "stichprobe": 1
+    },
+    "bv-strasse_stadtteil": {
+      "grundgesamtheit": 202,
+      "stichprobe": 12
+    },
+    "fach-adresse": {
+      "grundgesamtheit": 468,
+      "stichprobe": 13
+    },
+    "fach-bplan": {
+      "grundgesamtheit": 3,
+      "stichprobe": 3
+    },
+    "fach-strasse_stadtteil": {
+      "grundgesamtheit": 307,
+      "stichprobe": 13
+    },
+    "rat-adresse": {
+      "grundgesamtheit": 94,
+      "stichprobe": 12
+    },
+    "rat-bplan": {
+      "grundgesamtheit": 10,
+      "stichprobe": 10
+    },
+    "rat-strasse_stadtteil": {
+      "grundgesamtheit": 55,
+      "stichprobe": 12
+    }
+  },
+  "gezogen": "2026-11-29"
+}
