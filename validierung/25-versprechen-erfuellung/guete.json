@@ -1,0 +1,34 @@
+{
+  "vorhaben": "25-versprechen-erfuellung",
+  "codebuch_version": "1",
+  "einheit": "pair_with_span",
+  "modelle": {
+    "kodierer_a": "qwen3.6:27b",
+    "kodierer_b": "gemma4:latest",
+    "schlichtung": "claude-sonnet-5-5"
+  },
+  "datum": "2026-11-29",
+  "einheiten": 30,
+  "uneinig": 6,
+  "schlichtung_herkunft": {},
+  "alpha_mindestens": 0.8,
+  "fragen": {
+    "erfuellung": {
+      "n": 30,
+      "beide": 30,
+      "einig": 24,
+      "anteil": 0.8,
+      "anteil_wilson95": [
+        0.6269430358685175,
+        0.9049489282271013
+      ],
+      "cohen_kappa": 0.5833333333333334,
+      "krippendorff_alpha_nominal": 0.5883720930232559,
+      "krippendorff_alpha_skala": null,
+      "krippendorff_alpha": 0.5883720930232559,
+      "markierungen": null,
+      "alpha_genuegt": false
+    }
+  },
+  "satz": "geprüft von zwei KI-Kodierern (qwen3.6:27b und gemma4:latest) an 30 Dokumentpaaren, Schlichtung durch claude-sonnet-5-5, nicht von Menschen"
+}

@@ -1,6 +1,6 @@
 # Vorhaben 25: Wahlprogramme und Versprechen — Messplan Stufe 1
 
-**Stand 2026-11-29: Stufe 1 begonnen, Regeln in § 9 vorab festgelegt (vor Extraktion und Kodierung).** Ersetzt das überholte Briefing (Meta-Plan § 11 „25“). Quellen und
+**Stand 2026-11-29: Stufe 1 gemessen (Hauptperiode 2020 bis 2025), Urteil umbauen (§ 12), Umbaurunde entworfen und nicht ausgeführt (§ 13).** Die §§ 1 bis 8 sind der Messplan, § 9 die vor Extraktion und Kodierung festgelegten Regeln (Commit 50ce82a); die §§ 10 bis 14 tragen die Messung. Ersetzt das überholte Briefing (Meta-Plan § 11 „25“). Quellen und
 Bestand: [25-quellen.md](25-quellen.md) (24 Programme, 3 Vereinbarungen, Texte nur lokal unter
 `fremddaten/programme/`, urheberrechtlich geschützt). Eingaben auf `main`: 14 (Vorgänge), 18 (Einbettungen,
 Nachbarn), 26 (Beschlusslage), 15 (gemeinsame Anträge, Urheber). Lehren aus 21 sind eingearbeitet (§ 6).
@@ -145,3 +145,113 @@ Denkspur, über die Modellnaht, unter `gpu.lock`. B und A müssen vor der Wahl d
 der Zusage fehlt im Vorgang?“) und dürfen nicht „unklar“ sagen (Pflichtwahl). Schlichtung der Uneinigen und
 Gegenprüfung durch den Bau-Agenten (Claude Sonnet 5.5), kein menschlicher Goldstandard.
 
+## 10. Datenlage und Teil a: Umfang (Hauptperiode, 2026-11-29)
+
+Skript `docs/plans/25-versprechen-messung.py` (`uv run python -I docs/plans/25-versprechen-messung.py auswertung`; jede Zahl
+unten kommt aus seiner Ausgabe), Kodierer `docs/plans/25-versprechen-kodierer.py`. Texte, Absätze, Zusagesätze und Aufträge liegen
+nur lokal unter `messdaten/25-versprechen/` und `messdaten/kodierung/25-versprechen*/` (urheberrechtlich geschützt); im Repo stehen
+Kennungen, Hashes (SHA-256 von `absaetze.parquet` und `zusagen.parquet` in `stichprobe.json`, zwölf Stellen je Absatz in
+`stichprobe.csv`) und Labels.
+
+**Extraktion.** `qwen3.6:27b`, Prompt `25-zusagen-1`, 1 994 Absätze (acht Dokumente), 5 340 s. **3 558 Zusagen** aus 1 671 Absätzen (83,8 %),
+94 unlesbare Antworten (4,7 %, nicht wiederholt). Der Extraktor ist großzügig: fast jeder Absatz trägt mindestens eine Zusage, die
+Dichte liegt außer bei TIERSCHUTZ hier! bei 19 bis 27 je 1 000 Wörter.
+
+| Dokument | Absätze | mit Zusage | Zusagen | je 1 000 Wörter | unlesbar |
+|---|---|---|---|---|---|
+| CDU 2020 | 256 | 224 (87,5 %) | 503 | 26,9 | 9 |
+| SPD 2020 | 289 | 232 (80,3 %) | 536 | 20,0 | 19 |
+| GRÜNE 2020 | 445 | 353 (79,3 %) | 716 | 20,1 | 35 |
+| FDP 2020 | 229 | 204 (89,1 %) | 490 | 22,7 | 5 |
+| LINKE 2020 | 92 | 73 (79,3 %) | 169 | 19,5 | 5 |
+| Volt 2020 | 158 | 126 (79,7 %) | 238 | 18,8 | 9 |
+| TIERSCHUTZ hier! 2020 | 31 | 12 (38,7 %) | 17 | 8,6 (**Ausreißer**, unter der Hälfte des Medians 20,1) | 2 |
+| Vereinbarung CDU/GRÜNE 2021 | 494 | 447 (90,5 %) | 889 | 26,3 | 10 |
+
+Kandidaten: 35 580 Paare (3 558 Zusagen × 10 Vorgänge). Parteien ohne Programm (Freie Wähler, Klimaliste, Die PARTEI 2020, AfD 2020)
+fehlen und sind benannt (§ 6); der Befund bei TIERSCHUTZ hier! kommt aus einem kurzen Fließtext in Forderungsform („Wir fordern: ...“),
+den der Extraktor oft nicht als Vorhaben der Stadt liest.
+
+## 11. Teile b bis e
+
+Kodierer A `qwen3.6:27b`, B `gemma4:latest`, Schlichtung und Gegenprüfung `claude-sonnet-5-5`; Labels, README und `guete.json` je Teil unter
+`validierung/25-versprechen-zusagen/` (b), `25-versprechen/` (c), `25-versprechen-erfuellung/` (d), `25-versprechen-recall/` (e). Kein
+menschlicher Goldstandard; die Zahlen gelten mit dem Vermerk aus `docs/validierung.md`, § 1.
+
+**b Extraktion** (100 Zusagen, acht Schichten, Seed 2501). Präzision (Endlabel `zusage = ja`) **88 von 100 = 0,880** (Wilson 0,802 bis 0,930),
+hochgerechnet **0,869** (0,773 bis 0,928; n_eff 73,1, N 1 671). α der Kodierer **0,045** (κ 0,128, gleich 79 von 100): A sagt in 98, B in 77
+von 100 Fällen ja, die Prävalenz ist so hoch, dass α fast nichts misst; A ist zudem dasselbe Modell wie der Extraktor. Gründe bei nein (12):
+unbestimmt 5, andere Ebene 3, Haltung 2, Rückblick 1, nicht im Absatz 1. Je Dokument ja von n: CDU 12/13, SPD 13/13, GRÜNE 9/13, FDP 12/12,
+LINKE 10/12, Volt 11/12, TIERSCHUTZ 10/12, Vereinbarung 11/13. In 44 Fragen (23 Einheiten) waren A und B uneinig; die Schlichtung entschied sie.
+
+**c Zuordnung** (100 reguläre Paare in 24 Schichten, Seed 2502, dazu 20 Kontrollpaare, Seed 2512; 120 Einheiten):
+
+| Maß | Wert |
+|---|---|
+| Endlabels der 100 regulären | ja 14, teilweise 27, nein 59 |
+| **Präzision, mild** (ja und teilweise), roh | 41 von 100 = 0,410 (Wilson 0,319 bis 0,508) |
+| **Präzision, mild, hochgerechnet** (N_h/n_h, Kish n_eff 51,1, N 35 580) | **0,380 (0,260 bis 0,517)** |
+| Präzision, streng (teilweise halb), hochgerechnet | 0,227 (0,134 bis 0,359) |
+| Rangband 1 / 2 bis 3 / 4 bis 10 (mild, hochgerechnet) | 0,620 (0,420 bis 0,786) / 0,345 (0,187 bis 0,547) / 0,356 (0,207 bis 0,540) |
+| **α der Kodierer** (nominal, 120 Einheiten) | **0,372** (κ 0,388, gleich 76 von 120; nur reguläre 0,320; Treffer ja/nein zusammengefasst 0,509) |
+| Kodierer A / B: ja, ja oder teilweise | A 16 und 39 von 120; B 33 und 64 von 120 |
+| **Kontrollpaare** (Zusage, zufälliger Vorgang desselben Politikfelds) | Endlabel ja **0 von 20** (A 0, B 1) |
+| Gegenprüfung, 20 Fälle blind, voller Ausschnitt (Seed 2505) | A gleich dem blinden Urteil in 16, B in 11, das Endlabel in 17 von 20 |
+| Schlichtung: Entscheidung gleich A / gleich B / drittes | 35 / 6 / 3 von 44 |
+
+Je Dokument (milde Treffer von je 12 oder 13 Paaren): LINKE 8, SPD 8, FDP 7, GRÜNE 5, Vereinbarung 5, CDU 4, TIERSCHUTZ 2, Volt 2; je Art des Vorgangs:
+Antrag 25 von 59, Beschlussvorlage 16 von 38, Beschlussvorlage der Bezirksvertretung 0 von 3. **Fehlerbild** (Schlichtung und Gegenprüfung):
+(1) Berichts-, Informations- und Prüfanträge („die Verwaltung wird gebeten, zu berichten ...“) zum Thema einer Zusage: gleiches Thema, keine
+Handlung; (2) ein Vorgang an einem Ort oder für eine Einrichtung zu einer stadtweiten Zusage (teilweise, nicht ja); (3) Vorgänge mit demselben
+Politikfeld, aber anderem Gegenstand (Radverkehr gegen Fahrradständer, Kita-Fachkräfte gegen Kita-Planung). B vergibt ja oder teilweise in 64 von 120 Fällen,
+A in 39; die Pflichtwahl mit Gegenfrage hat B nicht auf das Niveau von A gebracht (in Vorhaben 21 sagte B in 93 von 100 ja, hier in 33 von 120), aber
+die Kontrollpaare sind rein: das Verfahren scheitert nicht an den Kontrollpaaren.
+
+**d Erfüllung** (30 Treffer: 41 Treffer unter den 100 regulären Paaren, 30 gezogen mit Seed 2503, kein Nachziehen nötig). Endlabels: teilweise 20, nicht entscheidbar 5,
+nicht 4, erfüllt 1. **α 0,588** (κ 0,583, gleich 24 von 30), nicht entscheidbar 16,7 %. α liegt unter 0,67: **keine Erfüllung auf der Seite**
+(§ 4). Die meisten Treffer sind Anträge, Prüfaufträge und Teilschritte, die „teilweise“ geben; die Beschlusslage nennt in 22 von 30 Fällen einen Beschluss (beschlossen oder geändert beschlossen).
+
+**e Recall** (30 Anträge der Kooperationspartner ab 2021-01-19, 360 Paare mit je 12 Absätzen aus CDU 2020, GRÜNEN 2020 und Vereinbarung 2021, Seed 2514).
+α der Kodierer 0,334 (κ 0,357, gleich 320 von 360; B sagt ja bei 53 Paaren, A bei 13). Endlabel ja bei 15 Paaren; **9 von 30 Anträgen** haben eine passende Zusage.
+**Recall 6 von 9 = 0,667 (Wilson 0,354 bis 0,879)**: bei den drei verfehlten steht die Zusage unter den extrahierten, der Vorgang aber nicht unter ihren zehn
+Kandidaten; kein Absatz mit ja blieb ohne extrahierte Zusage. Nur die Größenordnung, neun Anträge sind wenig; dass nur ein Drittel der Anträge der Kooperationspartner
+eine passende Zusage hat, ist selbst ein Befund (Anträge sind meist kleinteilig und lokal, die Programme grob).
+
+## 12. Urteil
+
+**Kriterium (§ 4 mit § 9): Präzision der Zuordnung ≥ 0,8, α in Teil c ≥ 0,7, Präzision der Extraktion ≥ 0,8, Kontrollpaare höchstens 15 % ja.**
+Präzision der Zuordnung **nicht bestanden** (0,380, obere Grenze 0,517; im besten Rangband 0,620), α **nicht bestanden** (0,372); Extraktion bestanden (0,869; α der
+Kodierer dort ohne Aussage wegen der Prävalenz), Kontrollpaare bestanden (0 von 20). **Urteil: umbauen** (eine Runde nach der Entscheidungsregel, danach verwerfen).
+Teil d: α 0,588, also keine Erfüllung. Die Umbaurunde ist nicht ausgeführt (Frage 52 in `fragen-2026-11.md`); es wird nichts gebaut, kein Bauplan geschrieben.
+
+Was die Zahlen sagen: Das Verfahren findet zu jeder Zusage zehn Vorgänge desselben Politikfelds, aber nur etwa jeder dritte ist eine Umsetzung oder ein Anstoß (schon in Rang 1 nur 0,62). Das ist kein Mangel der Extraktion, sondern der Kandidatenregel: ein Antrag auf einen Bericht zum Thema oder eine Maßnahme an einem
+Ort ist semantisch nah an der Zusage, aber keine Umsetzung. Die Kodierung ist dazu mit zwei lokalen Modellen nicht scharf genug (α 0,37; A streng, B großzügig, die
+Schlichtung folgte in 35 von 44 Fällen A). Dass die Kontrollpaare alle nein sind, zeigt, dass beide Kodierer ein Paar ohne Bezug erkennen; die Unschärfe liegt bei
+„ja“ gegen „teilweise“ gegen „nein“ bei verwandten Vorgängen.
+
+## 13. Entwurf der Umbaurunde (nicht ausgeführt, Konrad entscheidet)
+
+Die Hinweise stammen aus Runde 1 und sind darum nur eine Hypothese, die eine frische Stichprobe prüfen muss. Eine Regeländerung nach Sicht der Daten ist nur als diese
+dokumentierte Runde erlaubt (§ 4); die Extraktion (Teil b) bleibt unverändert.
+1. **Kandidatenregel** (Regel der Kandidaten, § 4): (a) Rang 1 bis 3 statt 1 bis 10 (die Bänder 4 bis 10 sind mit 0,356 so schlecht wie Rang 2 bis 3, der Nutzen je zusätzlichem
+   Kandidaten ist klein); (b) Berichts-, Informations- und Einladungsanträge ausschließen (Instrument `berichtsantrag` und Anträge, deren Antragstext nur um Bericht, Vorstellung,
+   Information oder Einladung bittet; als Wortregel vor der Ziehung festzulegen); (c) als zweite Stufe ein lokales Modell, das die Paare von (a) und (b) nach dem Codebuch
+   von Teil c mit der Gegenfrage beurteilt und nur „ja“ weitergibt (Kosten: 3 558 Zusagen × 3 Kandidaten rund 10 700 Paare, bei etwa 3 s je Paar rund 9 GPU-Stunden unter `gpu.lock`).
+   Das Kriterium bleibt, die Präzision wird an einer frischen Stichprobe (Seed 2602) hochgerechnet.
+2. **Kodierer**: zwei stärkere Modelle (Opus und Sonnet, Handbuch § 3) statt `qwen3.6:27b` und `gemma4:latest`, falls α ≥ 0,7 gemessen werden soll; mit den lokalen Modellen ist ein
+   α unter 0,5 zu erwarten (hier 0,37, mit Treffer ja/nein zusammengefasst 0,51). Dazu Codebuch Fassung 2: „teilweise“ nur bei einem benannten abgrenzbaren Teil (Ort, Zielgruppe, Schritt),
+   Berichtsanträge ausdrücklich nein, Beispiele aus Runde 1 (erfunden oder in eigenen Worten, nie wörtlich).
+3. Teil b bleibt wie gemessen (0,869); Teil d und e werden nicht wiederholt; wenn Runde 2 besteht, folgen 2014 und 2025 (§ 1).
+Besteht auch Runde 2 nicht, ist das Vorhaben verworfen; die Zählung der Zusagen je Partei (§ 10) bleibt als Befund, sie braucht keine Zuordnung.
+
+## 14. Abweichungen und offene Punkte
+
+- **Schlichtung mit gekürzten Ausschnitten.** Die Schlichtung (44 Einheiten in c, 23 in b, 6 in d, 40 in e) sah den Absatz auf 320 bis 420 Zeichen und den Vorgang auf 650 bis 1 300 Zeichen gekürzt;
+  die blinde Gegenprüfung sah den vollen Ausschnitt (3 500 Zeichen), wie verlangt. Teil e: der Absatz in 380 Zeichen, der Antrag in 420; die Schlichtung bewertete dort nur A-nein-B-ja-Fälle und vergab zwei von 40 mal ja.
+- **Schlichter gleich Gegenprüfer.** Der Bau-Agent entschied die Uneinigen und kodierte die 20 Fälle der Gegenprüfung blind davor; sein Endlabel stimmt mit der blinden Kodierung in 17 von 20 Fällen überein, die
+  Gegenprüfung ist also nur für A (16) und B (11) unabhängig von der Schlichtung.
+- **Teil b: Schlichtung nur der strittigen Frage.** In zwei Einheiten stritten A und B nur über den Grund (beide nein); der Schlichter durfte das Nein nicht ändern, obwohl er eine davon (Open-Data) als Zusage gelesen hätte.
+  A ist dasselbe Modell wie der Extraktor und stimmt ihm in 98 von 100 zu.
+- **Nachziehen von Teil d entfiel** (41 Treffer, 30 gezogen). Die Stichprobe von d und e wurde wie vorab bestimmt erst nach den Labels von c gezogen und vor der Kodierung von d und e committet (Commit 729dd12).
+- **Das Skript** bekam nach dem Regel-Commit den Nachzug, die Teile d und e und die Auswertung dazu und die Hilfsfunktion `paar_aufgabe`; die Regeln (§ 9) sind unverändert.
+- **Offen:** Frage 52 (Umbaurunde jetzt, mit welchen Kodierern) in `docs/plans/fragen-2026-11.md`. Die Mönchengladbach-Programme sind nicht gesammelt (Frage 49), 2014 und 2025 folgen nur nach Bestehen.

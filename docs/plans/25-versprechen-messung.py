@@ -1163,7 +1163,7 @@ def teil_b() -> dict[str, Any]:
     print(
         f"α der Kodierer {fmt(g['krippendorff_alpha'])} (κ {fmt(g['cohen_kappa'])}, gleich {g['einig']} von {g['n']})"
     )
-    print("Gründe bei nein:", dict(Counter(v["label"] for v in grund.values())))
+    print("Gründe bei nein:", dict(Counter(v["label"] for v in grund.values() if v["label"])))
     je: dict[str, list[float]] = defaultdict(list)
     for r in samp.iter_rows(named=True):
         je[r["schicht"]].append(wert[r["id"]])
