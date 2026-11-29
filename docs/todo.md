@@ -23,23 +23,6 @@ der nächste Lauf mit `modified_since` nur noch Geändertes holt, statt die List
 Zu tun: denselben Weg wie in F6 (eine Probe ist der Anfang des Abrufs, der nächste Lauf setzt
 fort) für `papers`, mit rotem Test.
 
-## 9. Urheber: Mitantragsteller gehen verloren, das BSW fehlt
-
-Aufgenommen am 2026-11-23 aus der Messung von Vorhaben 15 (`docs/plans/15-funktion.md`, Frage 9.5).
-In `analysis/parties.py` gewinnt die erste Quelle (Dokumentart, Titel, Textkopf): bei 281 Dokumenten
-gehen Mitantragsteller verloren (etwa „Antrag CDU/Grüne" mit vier Fraktionen im Titel), bei 49
-zählt eine Partei mit, die nur im Gegenstand vorkommt, und das BSW fehlt in `[originators]` des
-Profils, sodass 12 Anfragen als Person ohne Partei geführt werden. Zu tun: Quellen vereinigen statt
-der ersten zu folgen, Parteien im Gegenstand ausschließen, das BSW ergänzen; Wirkung auf die
-Parteikarten der Seite mit A/B-Bau messen, weil sich Zahlen ändern.
-Die Kodierung von Vorhaben 15 (2026-11-23, `docs/plans/15-funktion.md` § 4.2) bestätigt das: `parteien`
-nennt zweimal eine falsche Fraktion (AfD aus dem Gegenstand, SPD aus dem Briefkopf-Fenster); 19 Fraktionen
-fehlen, davon 10 in Dokumenten der Urheberklasse „unbekannt", 7 in interfraktionellen Anträgen, deren
-Fraktionen nur im Text stehen (Frage 9.15 dort).
-Stand 2026-11-26: Vorhaben 15 vereinigt die Antragsteller aus drei Quellen im eigenen Schritt
-`cosponsors` (`dokumente_antragsteller.parquet`, `docs/decisions.md`, Punkt 75); `analysis/parties.py`
-selbst ist unverändert, und das BSW steht weiter nicht in `profiles/duesseldorf.toml`.
-
 ## 10. Textübernahme neu messen, wenn die Vorgänge gebaut sind
 
 Aufgenommen am 2026-11-23 aus Vorhaben 23 (`docs/plans/23-textuebernahme.md`, § 4.1 und § 5), das
@@ -341,4 +324,12 @@ AfD (Schwelle 18,8 %, H28.3 in `docs/plans/28-abstimmungen.md`), Robinson (1950)
 Fehlschluss (`bedarf.html`) und, wenn zitiert, Elsässer, Hense, Schäfer (2021). Nach den Regeln in
 `src/georep/report/literatur.toml` nachschlagen (DOI, Seiten, Zugriff) und eintragen; das Messdokument von 22
 markiert seine Angaben als „aus dem Gedächtnis".
+
+## 42. Antragserfolg je Partei: Fraktion statt Partei
+
+Aufgenommen am 2026-11-29 aus Punkt 103. `analysis/votes.py` (R4, Antragserfolg je Partei in 28) liest
+`parteien` ohne die Fraktionstabelle; ein Antrag der Ratsfraktion SPD/Volt zählt darum für SPD und Volt
+(neue Zeile Volt, n = 9). Richtig wäre die Fraktion aus `fraktionen`. Dazu: `tests/golden/test_functions_numbers.py`
+hält die alte Differenz zwischen `parteien` und `antragsteller`; einzelne Mandatsträger mit Partei bleiben
+Klasse Person (eine Änderung der Klasseneinteilung).
 

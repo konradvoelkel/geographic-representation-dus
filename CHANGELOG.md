@@ -2,6 +2,14 @@
 
 Ein Eintrag je Version, die Änderungen aus Sicht eines Nutzers, neueste oben. Versionen sind Git-Tags.
 
+## 0.49.0 (2026-11-29), Urheber
+
+- **Mitantragsteller gehen nicht mehr verloren** (`docs/decisions.md`, Punkt 103): die Parteien eines
+  Dokuments vereinigen jetzt die drei Quellen von Vorhaben 15 (Dokumentart, Titel, Textkopf), Parteien im
+  Gegenstand zählen nicht mit; das BSW steht im Profil. **Zahlen ändern sich** in den Parteikarten und der
+  Tabelle je Partei (Hauptperiode etwa CDU 2140 → 2165, SPD 2107 → 2125; Pearson r um höchstens 0,02), in
+  H28.2 (41 von 458 → 39 von 456, weiter bestätigt) und in einzelnen Zellen von `zeit.html`.
+
 ## 0.48.0 (2026-11-29), Wörterbuch Mönchengladbachs
 
 - **Alltagswörter aus dem Wörterbuch Mönchengladbachs** (`docs/decisions.md`, Punkt 102): „Stadt“, „Bau“,
