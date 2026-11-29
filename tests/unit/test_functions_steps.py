@@ -82,6 +82,17 @@ def test_the_mini_run_writes_one_row_per_corpus_id(mini_run: Layout) -> None:
     assert named.height > 0 and set(named.get_column("urheber_art").to_list()) == {"Fraktion"}
 
 
+def test_the_parties_step_counts_the_cosponsors(mini_run: Layout) -> None:
+    """docs/todo.md, Punkt 9: `parteien` sind die Antragsteller, nicht die erste Quelle."""
+    cosponsors = pl.read_parquet(
+        functions_files(mini_run).cosponsors, columns=["id", "antragsteller"]
+    )
+    originators = pl.read_parquet(mini_run.document_originators, columns=["id", "parteien"])
+    both = originators.join(cosponsors, on="id", how="inner")
+    assert both.height == originators.height
+    assert both.get_column("parteien").to_list() == both.get_column("antragsteller").to_list()
+
+
 # --- Review 2026-11-24, K3: ein Dutzend Dokumente der Mini-Fixture, festgeschrieben -------------
 # Je Dokument von Hand am Titel nachgesehen: Funktion, Instrument, Antragsteller, Fraktionen,
 # Lager. Die Mehrheit ist CDU und Grüne (Hauptperiode, ab 2020-11-01); in Bezirksvertretungen gibt

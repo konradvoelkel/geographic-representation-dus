@@ -11,7 +11,9 @@ Anträge reicht das nicht: es übersieht bei 281 Dokumenten Mitantragsteller (Me
 3. dem **Verfasserblock eines Briefkopfs** (eine alte Vorlagenform, ``functions.letterhead``).
 
 Nennt keiner der drei eine Partei, bleibt ``parteien``. Gegen zwei KI-Kodierer: Präzision
-119/119, Recall 119/138 (§ 4.1). ``analysis/parties.py`` bleibt unverändert (Frage 25 an Konrad).
+119/119, Recall 119/138 (§ 4.1). Seit ``docs/todo.md``, Punkt 9, schreibt der Schritt ``parties``
+diese Vereinigung über ``unite_parties`` auch nach ``parteien`` (``docs/decisions.md``, Punkt 103):
+die Klasse entscheidet weiter die erste Quelle, die Parteien zählen alle drei Teile.
 
 Danach werden Parteien zu **Fraktionen** (``functions.fractions``, mit Zeitraum: die Ratsfraktion
 SPD/Volt ist eine Fraktion, keine Zusammenarbeit), und jedes Dokument bekommt ein **Lager**
@@ -31,7 +33,7 @@ import deal
 import polars as pl
 from polars._typing import PolarsDataType
 
-from georep.analysis.parties import Patterns
+from georep.analysis.parties import ART, ATTRIBUTION_SCHEMA, PARTEIEN, Patterns
 from georep.contracts import has_columns, one_row_per_document
 from georep.errors import SchemaError
 from georep.settings import Fraction, Majorities, Settings
@@ -230,6 +232,56 @@ def cosponsors(
         return before, FROM_ORIGINATORS if before else ""
     source = "+".join(part for part in PARTS if found[part])
     return tuple(sorted(union, key=order.__getitem__)), source
+
+
+def _only_the_parties_change(
+    attribution: pl.DataFrame,
+    corpus: pl.DataFrame,
+    rules: CosponsorRules,
+    result: pl.DataFrame | None = None,
+) -> bool:
+    """Dieselben Zeilen in derselben Folge, Klasse, Quelle und Treffer unverändert."""
+    assert result is not None
+    keep = [c for c in ATTRIBUTION_SCHEMA if c != PARTEIEN]
+    return result.schema == pl.Schema(ATTRIBUTION_SCHEMA) and result.select(keep).equals(
+        attribution.select(keep)
+    )
+
+
+@deal.pre(
+    lambda attribution, corpus, rules: (
+        has_columns(attribution, *ATTRIBUTION_SCHEMA)
+        and has_columns(corpus, "id", "paper_type", "name", "text")
+    )
+)
+@deal.ensure(_only_the_parties_change, message="nur parteien ändert sich")
+def unite_parties(
+    attribution: pl.DataFrame, corpus: pl.DataFrame, rules: CosponsorRules
+) -> pl.DataFrame:
+    """``dokumente_urheber`` mit den Antragstellern als ``parteien`` (``docs/todo.md``, Punkt 9).
+
+    Option 04 entscheidet die **Klasse** an der ersten Quelle mit Treffer und belegt sie mit
+    ``quelle`` und ``treffer``; die **Parteien** eines Fraktionsdokuments sind danach dieselbe
+    Vereinigung wie in ``cosponsors`` (Dokumentart, Autorenteil des Titels, Briefkopf), und nur
+    wo keiner der drei Teile eine Partei nennt, bleiben die der ersten Quelle. So zählen die
+    Hauptseite und ``akteure.html`` dieselben Antragsteller, Mitantragsteller gehen nicht mehr
+    verloren, und eine Partei im Gegenstand hinter dem Trenner zählt nicht mit. Ein zweiter
+    Aufruf ändert nichts: ``cosponsors`` fällt genau dort auf ``parteien`` zurück, wo keiner der
+    drei Teile trifft.
+    """
+    texts = corpus.select(
+        "id", "paper_type", "name", pl.col("text").str.slice(0, rules.head_chars).alias("text")
+    )
+    needed = attribution.join(texts, on="id", how="left", maintain_order="left")
+    parties = [
+        list(cosponsors(paper_type, name, text, origin, parteien or (), rules)[0])
+        for origin, parteien, paper_type, name, text in needed.select(
+            ART, PARTEIEN, "paper_type", "name", "text"
+        ).iter_rows()
+    ]
+    return attribution.with_columns(
+        pl.Series(PARTEIEN, parties, dtype=ATTRIBUTION_SCHEMA[PARTEIEN])
+    )
 
 
 def fractions_on(

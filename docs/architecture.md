@@ -615,7 +615,8 @@ Folge nach Dokumenten, keine Partei in der Vorlage, ein Test prüft das): *Funkt
 (je Urheberklasse eine gestapelte Leiste als SVG, die Zahlen als Tabelle, die Instrumente);
 *Instrumente je Fraktion* (Kontrolle roh und beobachtet gegen erwartet über
 `analysis.practice.observed_expected`, Schicht das Gremium, „explorativ", unter 30 Dokumenten kein
-Verhältnis; dazu der Unterschied zur Zählung der Hauptseite aus `parteien`, Frage 25); *Wer mit
+Verhältnis; dazu der Abgleich mit der Zählung der Hauptseite aus `parteien`, die seit Punkt 103
+dieselbe Vereinigung trägt); *Wer mit
 wem* (je Ebene eine Matrix Fraktion × Fraktion, `majorities.body_kinds` und Bezirksvertretungen, ein
 eigenes Skript schaltet zwischen ihnen um und lässt ohne JavaScript beide stehen; nur auf der Ebene
 der Ratsmehrheit trägt eine Zelle das Lager des Paars am Datum jedes Dokuments); *Konkordanz* (K3

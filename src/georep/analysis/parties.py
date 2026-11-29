@@ -17,6 +17,12 @@ Die erste Quelle mit Parteitreffer gewinnt, die anderen werden nicht mehr befrag
 ist eine Partition (genau eine Klasse je Dokument), ``parteien`` eine sortierte Menge von
 Settings-Schlüsseln, bei Nicht-Fraktionen leer.
 
+Das gilt für ``classify_originators``. Der Schritt ``parties`` schreibt nach ``dokumente_urheber``
+aber nicht diese Parteien der ersten Quelle, sondern ihre Vereinigung aus Dokumentart, Autorenteil
+des Titels und Briefkopf (``analysis.cosponsors.unite_parties``, ``docs/todo.md``, Punkt 9): die
+erste Quelle verlor bei gemeinsamen Anträgen die Mitantragsteller und zählte im Titel den
+Gegenstand mit. Klasse, ``quelle`` und ``treffer`` bleiben die der ersten Quelle.
+
 Vor allem dem steht der **Briefkopf**: ``originators.letterhead_markers`` trifft nur im eigenen
 Kopf eines Dokuments, nie in einem zitierten Antrag, und entscheidet darum vor jeder Dokumentart
 (Punkt 62).

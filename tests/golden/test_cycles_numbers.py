@@ -238,7 +238,7 @@ def test_the_share_sensitivity_is_in_share_points(table: dict[str, dict[str, Any
 @pytest.mark.parametrize(
     ("key", "delta", "effect", "p"),
     [
-        ("H17.2", 0.6047, 83.1, 1 / 27720),
+        ("H17.2", 0.6052, 83.2, 1 / 27720),  # 0,6047 und 83,1 bis Punkt 103 (Urheber vereinigt)
         ("H17.2/S2.1", -0.1383, -12.9, 0.24592),  # zweiseitig, wie vorab festgelegt
         ("H17.2/S2.2", 0.2765, 31.9, 1 / 27720),
     ],

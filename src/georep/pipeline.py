@@ -21,6 +21,7 @@ import polars as pl
 from georep import __version__
 from georep.analysis.bodies import documents_by_body, hits_by_body
 from georep.analysis.bodies import summary as bodies_summary
+from georep.analysis.cosponsors import CosponsorRules, unite_parties
 from georep.analysis.hits import DISTRICT, hits_by_district, join_voters
 from georep.analysis.ols import model_frame, model_terms, models_table
 from georep.analysis.parties import (
@@ -160,7 +161,9 @@ from georep.sources.wiki import fetch_geosearch_pois, fetch_sparql_pois, sparql_
 from georep.stores import RAW_TEXT_SCHEMA_VERSION, PaperStore, RawTextStore, TextStore, UpsertReport
 
 Status = Literal["ausgeführt", "übersprungen", "geplant", "fehlgeschlagen"]
-PARTIES_SCHEMA = 2  # Option 04, Punkt 46: drei Spalten relativ zum Mittel aller Parteien
+# Option 04, Punkt 46: drei Spalten relativ zum Mittel aller Parteien; 3: parteien ist die
+# Vereinigung aus Dokumentart, Titel und Briefkopf (docs/todo.md, Punkt 9; Punkt 103)
+PARTIES_SCHEMA = 3
 METRICS_SCHEMA = 1  # Punkt 46: Schema-Version von wahlbezirke_kennzahlen.parquet
 
 
@@ -1109,7 +1112,13 @@ def build_steps(
             columns=["id", "paper_type", "name", "text", "originator_organization"],
         )
         found = read_organizations(layout.organizations)
-        attribution = classify_originators(corpus_frame, settings.originators, found)
+        # docs/todo.md, Punkt 9: die Klasse aus der ersten Quelle, die Parteien als Vereinigung
+        # aus Dokumentart, Autorenteil des Titels und Briefkopf (wie der Schritt cosponsors)
+        attribution = unite_parties(
+            classify_originators(corpus_frame, settings.originators, found),
+            corpus_frame,
+            CosponsorRules.from_settings(settings),
+        )
         write_parquet(attribution, layout.document_originators, schema_version=PARTIES_SCHEMA)
         results_frame = pl.read_parquet(layout.results)
         write_parquet(

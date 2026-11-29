@@ -504,11 +504,12 @@ TABLES.extend(
                     "",
                 ),
                 "parteien": (
-                    "Parteikürzel der Fraktion, sortiert; leer außer bei der Klasse Fraktion",
+                    "Parteikürzel der Fraktion, sortiert; vereinigt aus Dokumentart, Autorenteil des "
+                    "Titels und Briefkopf, sonst die der Quelle; leer außer bei der Klasse Fraktion",
                     "Liste",
                 ),
                 "quelle": (
-                    "woher die Zuordnung kommt: oparl, paper_type, name, text oder leer",
+                    "woher die Klasse kommt: oparl, paper_type, name, text oder leer",
                     "",
                 ),
                 "treffer": (

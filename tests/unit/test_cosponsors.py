@@ -25,7 +25,9 @@ from georep.analysis.cosponsors import (
     cosponsors,
     fractions_on,
     letterhead_authors,
+    unite_parties,
 )
+from georep.analysis.parties import ATTRIBUTION_SCHEMA
 from georep.errors import SchemaError
 from georep.settings import Majorities, Settings, load_settings
 
@@ -282,3 +284,54 @@ def test_a_camp_exactly_where_a_majority_holds(
     monkeypatch.setattr(module, "camp", lambda fractions, majority: "allein_mehrheit")
     with pytest.raises(deal.PostContractError, match="ohne_lager"):
         _one_document(rules)
+
+
+# --- docs/todo.md, Punkt 9: `parteien` aus Option 04 wird die Vereinigung -------------------------
+def _attribution() -> tuple[pl.DataFrame, pl.DataFrame]:
+    corpus = pl.DataFrame(
+        {
+            "id": ["d", "c", "b", "a"],
+            "paper_type": ["Beschlussvorlage", "Antrag", "Antrag", "Haushaltsantrag CDU/Grüne"],
+            "name": [
+                "Antrag der CDU zur Schule",
+                "Interfraktioneller Antrag",
+                "Antrag Die Linke: AfD keine Plattform geben",
+                "Haushaltsantrag der Ratsfraktionen von CDU, BÜNDNIS 90/DIE GRÜNEN und SPD",
+            ],
+            "text": ["", "(antrag fdp-fraktion vom 1. mai)", "", ""],
+        }
+    )
+    attribution = pl.DataFrame(
+        {
+            "id": ["a", "b", "c", "d"],
+            "urheber_art": ["Fraktion", "Fraktion", "Fraktion", "Verwaltung"],
+            "parteien": [["CDU", "GRUENE"], ["Die_Linke", "AfD"], ["FDP"], []],
+            "quelle": ["paper_type", "name", "text", "paper_type"],
+            "treffer": ["cdu/grüne", "linke: afd", "antrag fdp-fraktion", "Beschlussvorlage"],
+        },
+        schema=ATTRIBUTION_SCHEMA,
+    )
+    return corpus, attribution
+
+
+def test_the_parties_of_option_04_become_the_union_of_the_three_parts(
+    rules: CosponsorRules,
+) -> None:
+    """RAT/510/2023 bekommt die SPD dazu, der Gegenstand AfD fällt weg; ohne Teil bleibt `parteien`."""
+    corpus, attribution = _attribution()
+    united = unite_parties(attribution, corpus, rules)
+    assert united.schema == pl.Schema(ATTRIBUTION_SCHEMA)
+    assert united.get_column("parteien").to_list() == [
+        ["CDU", "GRUENE", "SPD"],
+        ["Die_Linke"],
+        ["FDP"],
+        [],
+    ]
+    keep = ["id", "urheber_art", "quelle", "treffer"]
+    assert united.select(keep).equals(attribution.select(keep))  # Klasse und Beleg bleiben
+
+
+def test_uniting_twice_changes_nothing(rules: CosponsorRules) -> None:
+    corpus, attribution = _attribution()
+    once = unite_parties(attribution, corpus, rules)
+    assert unite_parties(once, corpus, rules).equals(once)
