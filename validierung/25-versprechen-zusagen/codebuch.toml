@@ -1,0 +1,89 @@
+# Codebuch Vorhaben 25 „Wahlprogramme und Versprechen“, Teil b (Extraktion), Fassung 1 (2026-11-29).
+# Vorab festgelegt mit Regeln, Seeds und Kriterium in docs/plans/25-versprechen.md (§ 9) und in
+# docs/plans/25-versprechen-messung.py, vor jeder Extraktion und Kodierung. Es enthält keinen Text aus
+# Programmen: die Beispiele sind erfunden.
+#
+# Kodierer (Konrad, 2026-11-29, wie Vorhaben 21): zwei verschiedene lokale Modelle über ollama, A
+# qwen3.6:27b, B gemma4:latest, ohne Denkspur, Temperatur 0; Schlichtung der Uneinigen durch den Bau-Agenten
+# (Claude Sonnet 5.5). Kein menschlicher Goldstandard.
+#
+# Einheit: eine vorgeschlagene Zusage (ein Satz in den Worten des Extraktionsmodells) und der Absatz des
+# Programms, aus dem sie stammt. Absatz und Zusage liegen nur lokal (Urheberrecht); im Repo stehen
+# Kennungen und der Hash des Absatzes.
+
+project = "25-versprechen-zusagen"
+version = "1"
+unit = "pair_with_span"  # id_a = Zusagekennung, id_b = Absatzkennung; beide Texte nur lokal
+instructions = """
+Einheit: Ein Absatz aus dem Kommunalwahlprogramm einer Partei (oder aus der Kooperationsvereinbarung) in Düsseldorf und ein Satz, den ein Modell als darin enthaltene **Zusage** vorgeschlagen hat. Beurteile nur, ob der Satz eine Zusage im Sinn des Codebuchs ist und ob der Absatz sie trägt.
+
+Zusage (nach Thomson u. a. 2017, auf Kommunalebene): ein **konkretes Vorhaben**, das die Partei oder die Kooperation tun will, so dass sich später objektiv feststellen lässt, ob die Handlung geschah. Es braucht einen Gegenstand (was) und eine Handlung (bauen, einführen, abschaffen, erhöhen, prüfen lassen, fördern, einrichten, beenden), die die Stadt, der Rat oder die Verwaltung ausführen soll. Menge und Frist sind nicht nötig.
+
+Keine Zusage: eine Haltung oder ein Leitbild („Düsseldorf soll lebenswert bleiben“, „wir stehen für Vielfalt“), ein Rückblick auf Erreichtes („wir haben ...“), eine Beschreibung des Ist-Zustands, eine Forderung an andere Ebenen (Bund, Land) ohne eigene Handlung der Stadt, eine Kritik an Mitbewerbern, eine Frage oder eine bloße Überschrift.
+
+Ablauf: Erst Frage `zusage`, dann `grund` (nur bei nein).
+"""
+
+[[questions]]
+id = "zusage"
+question = "Trägt der Absatz die vorgeschlagene Zusage, und ist sie eine Zusage im Sinn des Codebuchs (konkretes Vorhaben, keine Haltung)?"
+scale = "binary"
+positive = ["ja"]
+instructions = """
+Prüffolge: (1) Steht im Absatz eine Aussage, die dem Satz entspricht (gleiche Handlung, gleicher Gegenstand)? Wenn nicht: nein, `nicht_im_absatz`. (2) Ist die Aussage ein Rückblick oder Ist-Zustand? nein, `rueckblick`. (3) Ist sie eine Haltung, ein Ziel oder Leitbild ohne Handlung der Stadt? nein, `haltung`. (4) Ist sie eine Forderung an eine andere Ebene oder an Dritte ohne eigene Handlung der Stadt? nein, `andere_ebene`. (5) Ist der Gegenstand so unbestimmt, dass sich nicht feststellen ließe, ob die Handlung geschah („mehr Lebensqualität schaffen“)? nein, `unbestimmt`. Sonst ja.
+
+Grenzfälle, vor der Stichprobe entschieden: „Wir setzen uns für X ein“ ist ja, wenn X ein konkreter Gegenstand ist, den Rat oder Verwaltung umsetzen können (ein Radweg, eine Beitragsfreiheit, ein Konzept); nein (`unbestimmt`), wenn X ein Zustand ist. „Wir wollen X prüfen“ ist ja (Prüfauftrag ist ein feststellbares Vorhaben). Ein Satz, der mehrere Vorhaben bündelt, ist ja, wenn der Absatz mindestens eines davon trägt; ist der Satz freier gefasst, als der Absatz hergibt, nein (`nicht_im_absatz`). Ein Programmpunkt, den die Partei ausdrücklich ablehnt oder verhindern will (Gegenteil einer Handlung), ist ja, wenn es eine Handlung ist („das Projekt X stoppen“).
+"""
+
+[[questions.options]]
+value = "ja"
+definition = "Der Absatz trägt die vorgeschlagene Zusage, und sie ist ein konkretes Vorhaben."
+example = "Absatz: „Die Stadt soll am Hafenbecken einen zusätzlichen Fähranleger errichten.“ Satz: „Am Hafenbecken wird ein zusätzlicher Fähranleger gebaut.“"
+
+[[questions.options]]
+value = "nein"
+definition = "Haltung, Rückblick, Forderung an andere, zu unbestimmt, oder der Satz steht nicht im Absatz; der Grund steht in `grund`."
+
+[[questions]]
+id = "grund"
+question = "Warum ist es keine Zusage?"
+scale = "nominal"
+only_if = { question = "zusage", values = ["nein"] }
+instructions = "Der erste Grund der Prüffolge, der zutrifft."
+
+[[questions.options]]
+value = "nicht_im_absatz"
+definition = "Der Satz gibt etwas an, das im Absatz nicht oder anders steht."
+
+[[questions.options]]
+value = "rueckblick"
+definition = "Der Absatz berichtet Erreichtes oder den Ist-Zustand."
+
+[[questions.options]]
+value = "haltung"
+definition = "Leitbild, Ziel, Wert oder Haltung ohne Handlung der Stadt."
+
+[[questions.options]]
+value = "andere_ebene"
+definition = "Forderung an Bund, Land oder Dritte, ohne eigene Handlung der Stadt."
+
+[[questions.options]]
+value = "unbestimmt"
+definition = "Gegenstand oder Handlung so unbestimmt, dass sich nicht feststellen ließe, ob sie geschah."
+
+[sample]
+size = 100
+seed = 2501
+stratum = "schicht"
+allocation = "equal"
+key = "aufgabe"
+require_text = false
+
+[text]
+source = "raw"
+chars = 1500
+window = 400
+title = false
+show_kind = false
+context = []
+context_chars = 80

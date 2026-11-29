@@ -1,0 +1,66 @@
+# Codebuch Vorhaben 25 „Wahlprogramme und Versprechen“, Teil c (Zuordnung Zusage - Vorgang), Fassung 1
+# (2026-11-29). Vorab festgelegt mit Regeln, Seeds und Kriterium in docs/plans/25-versprechen.md (§ 9) und
+# docs/plans/25-versprechen-messung.py, vor jeder Extraktion und Kodierung. Kein Programmtext im Repo; die
+# Beispiele sind erfunden.
+#
+# Kodierer: A qwen3.6:27b, B gemma4:latest (zwei verschiedene lokale Modelle, ohne Denkspur, Temperatur 0;
+# B mit Pflichtwahl und der Gegenfrage „Welches Detail der Zusage fehlt im Vorgang?“, Plan § 6), Schlichtung
+# und blinde Gegenprüfung von 20 Fällen durch den Bau-Agenten (Claude Sonnet 5.5). Unter die 100 Paare sind
+# 20 Kontrollpaare gemischt (Zusage mit zufälligem Vorgang desselben Politikfelds), die Kodierer wissen das
+# nicht; ihre Quote „ja“ ist ein Maß für Kodierer B, der in Vorhaben 21 fast immer „ja“ sagte.
+
+project = "25-versprechen"
+version = "1"
+unit = "pair_with_span"  # id_a = Zusagekennung, id_b = Dokument (Korpus-ID des Vorgangs); Zusagetext nur lokal
+instructions = """
+Einheit: Ein Paar aus einer **Zusage** (ein Satz, den ein Modell aus einem Kommunalwahlprogramm oder der Kooperationsvereinbarung der Wahlperiode 2020 bis 2025 in Düsseldorf gezogen hat; dazu der Absatz, aus dem sie stammt) und einem **Vorgang** des Rats (ein Antrag oder eine Beschlussvorlage; gezeigt sind Titel, Art und der Anfang des Dokuments).
+
+Frage: Will der Vorgang die Zusage ganz oder in einem klar abgrenzbaren Teil **umsetzen oder anstoßen**? Maßgeblich ist, was der Vorgang selbst will (Antrag, Beschlussvorschlag, Prüfauftrag, Mittel für das Vorhaben), nicht, ob er beschlossen wurde und nicht, ob er zur selben Partei gehört. Gleiches Thema oder gleiches Politikfeld genügt nicht.
+
+Material: In `dokumente` stehen die Zusage mit ihrem Absatz und der Vorgang. Was nicht gezeigt ist, gibt es für dich nicht.
+
+Pflichtwahl und Gegenfrage: Antworte immer mit `ja`, `teilweise` oder `nein`, nie mit „unklar“. Beantworte vor der Wahl die Gegenfrage: Welches Detail der Zusage (Gegenstand, Handlung, Ort, Zielgruppe, Umfang) fehlt im Vorgang? Steht nichts Wesentliches aus der Zusage im Vorgang, ist die Antwort nein.
+"""
+
+[[questions]]
+id = "zuordnung"
+question = "Will der Vorgang die Zusage umsetzen oder anstoßen?"
+scale = "nominal"
+positive = ["ja", "teilweise"]
+instructions = """
+Prüffolge: (1) Haben Zusage und Vorgang denselben Gegenstand (dieselbe Sache, derselbe Ort oder dieselbe Zielgruppe)? Wenn nicht: nein. (2) Hat der Vorgang eine Handlung vor, die die Zusage verlangt (bauen, einführen, ändern, fördern, abschaffen, prüfen lassen, Mittel bereitstellen)? Eine bloße Information, ein Bericht, eine Anfrage oder eine Vorlage, die das Thema nur streift, ist nein. (3) Deckt die Handlung des Vorgangs die Zusage im Kern ab? ja. (4) Deckt sie nur einen klar abgrenzbaren Teil ab (ein Standort einer stadtweiten Zusage, ein Schritt von mehreren, eine Zielgruppe von mehreren)? teilweise. (5) Sonst nein.
+
+Grenzfälle, vor der Stichprobe entschieden: Ein Prüfauftrag zu dem Gegenstand der Zusage ist ja, wenn die Zusage selbst ein Prüfen verspricht, sonst teilweise (er stößt sie an). Verlangt der Vorgang das Gegenteil der Zusage (etwa die Streichung dessen, was sie einführen will), ist es nein. Ein Haushaltsantrag, der Mittel für den Gegenstand der Zusage verlangt, ist ja (wenn Gegenstand und Handlung übereinstimmen), sonst teilweise. Stimmt nur das Politikfeld überein oder nur ein Stichwort, ist es nein. Die Partei, die den Vorgang einbringt, spielt keine Rolle.
+"""
+
+[[questions.options]]
+value = "ja"
+definition = "Der Vorgang setzt die Zusage im Kern um oder stößt sie an: Gegenstand und Handlung stimmen überein."
+example = "Zusage: „An der Königsallee wird eine zusätzliche Fahrradstraße eingerichtet.“ Vorgang: Antrag, die Fahrradstraße an der Königsallee einzurichten."
+
+[[questions.options]]
+value = "teilweise"
+definition = "Der Vorgang setzt einen klar abgrenzbaren Teil der Zusage um oder stößt ihn an."
+example = "Zusage: „Alle städtischen Schulen bekommen Photovoltaikanlagen.“ Vorgang: Beschluss über eine Photovoltaikanlage auf einer einzelnen Schule."
+
+[[questions.options]]
+value = "nein"
+definition = "Gleiches Thema oder Politikfeld, aber nicht die Handlung oder nicht der Gegenstand der Zusage; reine Information; das Gegenteil."
+example = "Zusage: „Die Stadt führt ein kostenloses Schülerticket ein.“ Vorgang: Anfrage zu den Preisen des Schülertickets."
+
+[sample]
+size = 100
+seed = 2502
+stratum = "schicht"
+allocation = "equal"
+key = "aufgabe"
+require_text = false
+
+[text]
+source = "raw"
+chars = 3500
+window = 400
+title = true
+show_kind = false
+context = []
+context_chars = 80

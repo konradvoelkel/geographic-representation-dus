@@ -1,0 +1,50 @@
+# Codebuch Vorhaben 25 „Wahlprogramme und Versprechen“, Teil e (Recall), Fassung 1 (2026-11-29). Vorab
+# festgelegt, vor jeder Kodierung. Misst unabhängig vom Zuordnungsverfahren, welche Absätze der Programme
+# 2020 von CDU und GRÜNEN und der Kooperationsvereinbarung 2021 einen Antrag der Kooperationspartner
+# stützen (Tiefensuche über alle Absätze, nicht nur über die vom Modell extrahierten Zusagen). Kein
+# Programmtext im Repo; die Beispiele sind erfunden. Kodierer wie Teil c.
+
+project = "25-versprechen-recall"
+version = "1"
+unit = "pair_with_span"  # id_a = Absatzkennung (Programm oder Vereinbarung), id_b = Dokument des Antrags
+instructions = """
+Einheit: Ein Absatz aus einem Programm oder der Kooperationsvereinbarung (CDU 2020, GRÜNE 2020, Vereinbarung CDU/GRÜNE 2021) und ein Antrag aus der Wahlperiode 2020 bis 2025 in Düsseldorf (Titel, Art, Anfang des Dokuments).
+
+Frage: Enthält der Absatz eine **Zusage** (ein konkretes Vorhaben der Partei oder der Kooperation: Gegenstand und Handlung), die der Antrag ganz oder in einem klar abgrenzbaren Teil umsetzen oder anstoßen will? Gleiches Thema genügt nicht; der Gegenstand und die Handlung des Antrags müssen in der Zusage stehen. Die Partei des Antrags spielt keine Rolle.
+
+Pflichtwahl: nur `ja` oder `nein`. Beantworte vorher die Gegenfrage: Welches Detail der Zusage fehlt im Antrag?
+"""
+
+[[questions]]
+id = "stuetzt"
+question = "Enthält der Absatz eine Zusage, die der Antrag umsetzen oder anstoßen will?"
+scale = "binary"
+positive = ["ja"]
+instructions = "Prüffolge: (1) Enthält der Absatz überhaupt ein konkretes Vorhaben (keine Haltung, kein Rückblick)? Wenn nicht: nein. (2) Haben Vorhaben und Antrag denselben Gegenstand und eine entsprechende Handlung? Wenn nicht: nein. (3) Setzt der Antrag das Vorhaben ganz oder einen klar abgrenzbaren Teil um oder stößt ihn an? Dann ja."
+
+[[questions.options]]
+value = "ja"
+definition = "Der Absatz enthält eine Zusage, die der Antrag umsetzt oder anstößt (ganz oder in einem abgrenzbaren Teil)."
+example = "Absatz: „Wir richten ein Quartiersbüro im Stadtteil Hassels ein.“ Antrag: Einrichtung eines Quartiersbüros in Hassels."
+
+[[questions.options]]
+value = "nein"
+definition = "Keine Zusage im Absatz, anderer Gegenstand oder andere Handlung."
+example = "Absatz wie oben; Antrag: ein Bericht über die Bürgerbeteiligung in Hassels."
+
+[sample]
+size = 30
+seed = 2504
+stratum = "schicht"
+allocation = "equal"
+key = "aufgabe"
+require_text = false
+
+[text]
+source = "raw"
+chars = 2500
+window = 400
+title = true
+show_kind = false
+context = []
+context_chars = 80

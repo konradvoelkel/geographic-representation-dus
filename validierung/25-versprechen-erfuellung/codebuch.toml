@@ -1,0 +1,56 @@
+# Codebuch Vorhaben 25 „Wahlprogramme und Versprechen“, Teil d (Erfüllung nach Thomson u. a. 2017),
+# Fassung 1 (2026-11-29). Vorab festgelegt, vor jeder Kodierung; Zweck: Kodierbarkeit prüfen (α), nicht
+# auswerten. Kein Programmtext im Repo. Kodierer wie Teil c (A qwen3.6:27b, B gemma4:latest, Schlichtung
+# Claude Sonnet 5.5).
+
+project = "25-versprechen-erfuellung"
+version = "1"
+unit = "pair_with_span"  # id_a = Zusagekennung, id_b = Dokument des Vorgangs
+instructions = """
+Einheit: Ein Paar aus einer Zusage (ein Satz aus einem Wahlprogramm oder der Kooperationsvereinbarung, dazu ihr Absatz) und einem Vorgang des Rats, der die Zusage ganz oder teilweise umsetzen oder anstoßen will (Treffer der Zuordnung). Dazu steht im Kontext die Beschlusslage des Vorgangs laut Beratungsfolge (`beschlusslage`, aus den Verfahrensdaten der Stadt, nicht aus dem Ausschnitt).
+
+Frage: Wie weit ist die Zusage nach diesem Vorgang erfüllt (Thomson u. a. 2017: erfüllt, teilweise, nicht, nicht entscheidbar)? Maßgeblich ist die Handlung, die der Rat mit dem Vorgang beschloss oder nicht beschloss; die tatsächliche Umsetzung in der Verwaltung kennst du nicht und beurteilst du nicht.
+"""
+
+[[questions]]
+id = "erfuellung"
+question = "Wie weit ist die Zusage nach diesem Vorgang erfüllt?"
+scale = "nominal"
+instructions = """
+`erfuellt`: die Beschlusslage nennt einen Beschluss (beschlossen oder geändert beschlossen) und der Vorgang löst die Handlung der Zusage ganz ein (Gegenstand, Handlung und, wo die Zusage sie nennt, Ort und Umfang). `teilweise`: ein Beschluss löst nur einen Teil ein, oder der Vorgang ist ein Prüfauftrag oder ein Teilschritt, der die Handlung der Zusage noch nicht selbst ist. `nicht`: die Beschlusslage nennt eine Ablehnung, ein Zurückziehen oder eine Erledigung ohne Beschluss in der Sache, oder der Vorgang tut das Gegenteil. `nicht_entscheidbar`: die Beschlusslage fehlt oder ist unbestimmt (Vorgang noch offen, vertagt, verwiesen), oder Ausschnitt und Beschlusslage reichen nicht, um den Grad zu bestimmen.
+
+Im Zweifel zwischen `erfuellt` und `teilweise`: `teilweise`. Im Zweifel zwischen einer der drei ersten Antworten und `nicht_entscheidbar`: `nicht_entscheidbar`.
+"""
+
+[[questions.options]]
+value = "erfuellt"
+definition = "Beschluss liegt vor, und der Vorgang löst die Zusage ganz ein."
+
+[[questions.options]]
+value = "teilweise"
+definition = "Beschluss löst nur einen Teil ein, oder der Vorgang ist nur ein Teilschritt oder Prüfauftrag."
+
+[[questions.options]]
+value = "nicht"
+definition = "Abgelehnt, zurückgezogen, ohne Beschluss in der Sache erledigt, oder das Gegenteil."
+
+[[questions.options]]
+value = "nicht_entscheidbar"
+definition = "Beschlusslage offen oder unbestimmt, oder die Angaben reichen nicht."
+
+[sample]
+size = 30
+seed = 2503
+stratum = "schicht"
+allocation = "equal"
+key = "aufgabe"
+require_text = false
+
+[text]
+source = "raw"
+chars = 3500
+window = 400
+title = true
+show_kind = false
+context = []
+context_chars = 80
