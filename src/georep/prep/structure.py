@@ -224,7 +224,9 @@ def name_key(name: str) -> str:
     """
     words = re.findall(r"\w+", name.casefold())
     # ``isdecimal``, nicht ``isdigit``: „²" ist eine Ziffer, aber keine Zahl für ``int``
-    return " ".join(str(int(w)) if w.isdecimal() else (w.rstrip("es") or w) for w in words)
+    # Erst kürzen, dann Zahlen ohne führende Null: „00s" wird beim Kürzen „00", sonst ergäbe ein zweiter Lauf „0"
+    stripped = (str(int(w)) if w.isdecimal() else (w.rstrip("es") or w) for w in words)
+    return " ".join(str(int(w)) if w.isdecimal() else w for w in stripped)
 
 
 @dataclass(frozen=True)

@@ -308,6 +308,9 @@ def test_the_analysis_is_the_same_on_a_second_run(
 
 @given(name=st.text())
 @example(name="Fläche in m²")  # georep run 2026-11-24, Profil 2014 bis 2020: int("²") warf
+@example(
+    name="00s"
+)  # hypothesis 2026-11-29: "00s" wird nach dem Kürzen zu "00", ein zweiter Lauf macht "0"
 def test_the_name_key_takes_every_text(name: str) -> None:
     """Der Schlüssel eines Gremiumsnamens ist für jeden Text definiert und ändert sich nicht mehr."""
     key = name_key(name)
