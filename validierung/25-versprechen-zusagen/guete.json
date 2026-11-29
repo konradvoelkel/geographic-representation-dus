@@ -1,0 +1,50 @@
+{
+  "vorhaben": "25-versprechen-zusagen",
+  "codebuch_version": "1",
+  "einheit": "pair_with_span",
+  "modelle": {
+    "kodierer_a": "qwen3.6:27b",
+    "kodierer_b": "gemma4:latest",
+    "schlichtung": "claude-sonnet-5-5"
+  },
+  "datum": "2026-11-29",
+  "einheiten": 100,
+  "uneinig": 44,
+  "schlichtung_herkunft": {},
+  "alpha_mindestens": 0.8,
+  "fragen": {
+    "zusage": {
+      "n": 100,
+      "beide": 100,
+      "einig": 79,
+      "anteil": 0.79,
+      "anteil_wilson95": [
+        0.7002003116591013,
+        0.858343459380847
+      ],
+      "cohen_kappa": 0.12790697674418605,
+      "krippendorff_alpha_nominal": 0.04479999999999995,
+      "krippendorff_alpha_skala": null,
+      "krippendorff_alpha": 0.04479999999999995,
+      "markierungen": null,
+      "alpha_genuegt": false
+    },
+    "grund": {
+      "n": 23,
+      "beide": 2,
+      "einig": 0,
+      "anteil": 0.0,
+      "anteil_wilson95": [
+        0.0,
+        0.6576197724933469
+      ],
+      "cohen_kappa": -1.0,
+      "krippendorff_alpha_nominal": -0.5,
+      "krippendorff_alpha_skala": null,
+      "krippendorff_alpha": -0.5,
+      "markierungen": null,
+      "alpha_genuegt": false
+    }
+  },
+  "satz": "geprüft von zwei KI-Kodierern (qwen3.6:27b und gemma4:latest) an 100 Dokumentpaaren, Schlichtung durch claude-sonnet-5-5, nicht von Menschen"
+}

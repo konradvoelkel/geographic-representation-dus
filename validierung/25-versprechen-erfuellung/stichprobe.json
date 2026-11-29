@@ -1,0 +1,13 @@
+{
+  "vorhaben": "25-versprechen-erfuellung",
+  "codebuch_version": "1",
+  "profil": "duesseldorf",
+  "einheit": "pair_with_span",
+  "grundgesamtheit": "Treffer von Teil c und den Nachzügen (lokal)",
+  "einheiten": 41,
+  "groesse": 30,
+  "seed": 2503,
+  "schicht": "",
+  "aufteilung": "equal",
+  "selbstgewichtend": true
+}

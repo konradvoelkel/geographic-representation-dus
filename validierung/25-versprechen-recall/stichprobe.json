@@ -1,0 +1,14 @@
+{
+  "vorhaben": "25-versprechen-recall",
+  "codebuch_version": "1",
+  "profil": "duesseldorf",
+  "einheit": "pair_with_span",
+  "grundgesamtheit": "30 Anträge x 12 Absätze der Tiefensuche (lokal)",
+  "einheiten": 360,
+  "groesse": 360,
+  "seed": 2514,
+  "schicht": "",
+  "aufteilung": "equal",
+  "selbstgewichtend": true,
+  "antraege": 30
+}
