@@ -1,0 +1,46 @@
+{
+  "vorhaben": "21-geld-2",
+  "codebuch_version": "2",
+  "profil": "duesseldorf",
+  "einheit": "pair_with_span",
+  "grundgesamtheit": "grundgesamtheit.parquet",
+  "grundgesamtheit_sha256": "0998a0502d765f670481a13b2df7447b902ae0b541fabd81a353f63d52c04b9f",
+  "einheiten": 866,
+  "ohne_text": 0,
+  "groesse": 100,
+  "seed": 2122,
+  "schicht": "schicht",
+  "aufteilung": "equal",
+  "selbstgewichtend": false,
+  "schichten": {
+    "bv-adresse": {
+      "grundgesamtheit": 22,
+      "stichprobe": 15
+    },
+    "bv-strasse_stadtteil": {
+      "grundgesamtheit": 150,
+      "stichprobe": 15
+    },
+    "fach-adresse": {
+      "grundgesamtheit": 336,
+      "stichprobe": 16
+    },
+    "fach-strasse_stadtteil": {
+      "grundgesamtheit": 222,
+      "stichprobe": 16
+    },
+    "rat-adresse": {
+      "grundgesamtheit": 88,
+      "stichprobe": 15
+    },
+    "rat-bplan": {
+      "grundgesamtheit": 8,
+      "stichprobe": 8
+    },
+    "rat-strasse_stadtteil": {
+      "grundgesamtheit": 40,
+      "stichprobe": 15
+    }
+  },
+  "gezogen": "2026-11-29"
+}
