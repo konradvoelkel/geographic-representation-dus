@@ -2,6 +2,16 @@
 
 Ein Eintrag je Version, die Änderungen aus Sicht eines Nutzers, neueste oben. Versionen sind Git-Tags.
 
+## 0.50.0 (2026-11-30), Personen und Mandatstyp
+
+- **Neu: Abschnitt „Personen“ auf `akteure.html`** (`docs/decisions.md`, Punkt 106, Vorhaben 27): nur Rollen und
+  Zählungen, nie eine Person; Wahlpaket `snapshots/duesseldorf-wahl/` (Stimmen und Sitze je Partei, ohne Namen und
+  Kennungen), Mandatstyp in der laufenden Periode für 92 von 93, in der Hauptperiode für 62 von 94 Sitzen (die Seite
+  nennt die Lücke), H1 „nicht entscheidbar“. Der Teil „Wer zeichnet“ und die Downloads zu Personen entstehen nur
+  lokal. Keine bestehende Zahl ändert sich (A/B-Bau: alle anderen Seiten byte-gleich).
+- **Entschieden, nicht gebaut**: Vorhaben 21 verworfen (Punkt 104, Präzision 0,73), Vorhaben 25 auf Konrads
+  Entscheidung gebaut, obwohl α 0,635 unter der Schwelle 0,7 liegt (Punkt 105; Bau steht aus).
+
 ## 0.49.0 (2026-11-29), Urheber
 
 - **Mitantragsteller gehen nicht mehr verloren** (`docs/decisions.md`, Punkt 103): die Parteien eines

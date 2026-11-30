@@ -61,6 +61,7 @@ Stand 2026-11-28, `main` auf `v0.47.0`.
   337 statt 490 Dokumente mit Treffer; die Regression hat das Vorzeichen gewechselt (r −0,337, p 0,055).
 - **Urheber** (`v0.49.0`, Punkt 103): Parteien je Dokument aus allen drei Quellen von 15, BSW im Profil; die
   Zahlen je Partei bewegen sich um bis zu 25 Dokumente, die Urteile bleiben.
+- **Personen** (`v0.50.0`, Punkt 106): Abschnitt auf `akteure.html` mit Rollen und Zählungen, Wahlpaket ohne Namen; Mandatstyp 92/93 (laufend), 62/94 (Hauptperiode); „Wer zeichnet“ nur lokal; H1 nicht entscheidbar. Vorhaben 25 ist beschlossen, aber nicht gebaut (Punkt 105); 21 verworfen (Punkt 104).
 - **`vorgaenge.html`** (`v0.38.0`): Antworten auf Anfragen, Kandidaten, Vorgänge; dazu der Dialog-Haken der
   Hauptseite, der Zeilen je Dokument beim Öffnen nachlädt. Die Hauptseite liegt damit bei 966 522 Byte,
   rund 29 KB über dem Stand vor der Phase (Ziel höchstens 30 KB, `docs/todo.md`, Punkt 36).

@@ -6483,7 +6483,7 @@ Hauptperiode, und sie steht in der Gültigkeitsregel wie andere ungeprüfte Teil
 **Nächster Schritt.** Bauplan (Beitrag `pledges`, `versprechen.html`) als § 10 in `25-versprechen.md`, dann Bau;
 vorher die zweite Stufe auf allen Paaren laufen lassen (Näherung der Intervalle entfällt).
 
-## (ohne Nummer) Personen und Mandatstyp: Datengrundlage gebaut, H1 nicht entscheidbar (Vorhaben 27, 2026-11-30)
+## 106. Personen und Mandatstyp: Datengrundlage gebaut, H1 nicht entscheidbar (Vorhaben 27, 2026-11-30)
 
 **Ergebnis zuerst.** Vorhaben 27 ist nach `docs/plans/27-personen.md` (§ 5 und § 10) **gebaut, eingeschränkt**: der Beitrag
 `27-personen` mit den Schritten `mandates`, `signers` und `mandate_types`, dem Wahlpaket `snapshots/duesseldorf-wahl/` und
