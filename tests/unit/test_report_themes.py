@@ -242,6 +242,9 @@ def test_the_downloads_carry_the_license_and_their_columns(
 def test_no_other_published_file_carries_the_codes(mini_run: Layout) -> None:
     """Frage 37: die Codes stehen unter CC BY-NC-SA 4.0, getrennt vom Rest der Seite (CC0)."""
     own = {"politikfelder.parquet", "politikfelder_anteile.parquet", "politikfelder_anteile.csv"}
+    # Vorhaben 25: die Tabelle der Zusagen je Politikfeld trägt die Codes und steht darum unter
+    # derselben Lizenz (``georep.enrich.pledges``: zusagen_feld, Prüfsatz und PageLicense)
+    own |= {"zusagen_feld.parquet", "zusagen_feld.csv"}
     for path in sorted((mini_run.site / "data").rglob("*")):
         if not path.is_file() or path.name in own:
             continue
@@ -253,8 +256,12 @@ def test_no_other_published_file_carries_the_codes(mini_run: Layout) -> None:
 
 # --- Review 2026-11-28: der Fuß von details.html und der Startseite nennt die Ausnahme --------------
 EXCEPTION = (
-    f'<p>Ergebnisse: <a href="{CC0}">CC0 1.0</a>, außer den Politikfeldern (<a href="{LICENSE}">'
-    'CC BY-NC-SA 4.0</a>, siehe <a href="themen.html">Themen</a>); Quelltext:'
+    # Vorhaben 25: die Tabelle der Zusagen je Politikfeld trägt dieselben Codes; ihre Seite steht im
+    # Register vor der von 19
+    f'<p>Ergebnisse: <a href="{CC0}">CC0 1.0</a>, außer der Tabelle der Zusagen je Politikfeld '
+    f'(<a href="{LICENSE}">CC BY-NC-SA 4.0</a>, siehe <a href="versprechen.html">Versprechen</a>)'
+    f', außer den Politikfeldern (<a href="{LICENSE}">CC BY-NC-SA 4.0</a>, siehe '
+    '<a href="themen.html">Themen</a>); Quelltext:'
 )
 
 

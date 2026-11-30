@@ -85,3 +85,10 @@ package = "snapshots/duesseldorf-2025-politikfelder/processed/politikfelder.parq
 [persons]
 election = 2025
 since = 2025-11-01             # Beginn der Ratsperiode; Dokumente davor stammen vom alten Rat
+
+# --- Vorhaben 25: Wahlprogramme und Versprechen (docs/plans/25-versprechen.md, § 17, Punkt 9) ------
+# Nur die Hauptperiode (Programme 2020, Vereinbarung 2021); die Perioden 2014 und 2025 bauen nach § 1
+# nur nach Bestehen der Messung, hier gibt es weder Zusagen noch eine Seite. Der Block erbt sonst aus
+# duesseldorf.toml.
+[pledges]
+enabled = false

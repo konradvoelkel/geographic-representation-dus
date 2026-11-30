@@ -3260,6 +3260,80 @@ class Persons(_Strict):
         return next((e for e in self.elections if self.election and e.year == self.election), None)
 
 
+# --- Vorhaben 25: Wahlprogramme und Versprechen (docs/plans/25-versprechen.md, § 17) --------------
+class PledgeDocument(_Strict):
+    """Ein Programm oder eine Vereinbarung, aus der Zusagen stammen (Kennung wie im Paket)."""
+
+    key: str = Field(pattern=r"^[a-z][a-z0-9-]*$")  # ``dokument`` im Paket, etwa ``cdu-2020``
+    source: str = Field(
+        pattern=r"^[a-z][a-z0-9]*$"
+    )  # die lokale Kennung der Skripte, etwa ``cdu20``; nur ``pack`` liest sie
+    party: str = ""  # Schlüssel in ``pledges.parties``; leer bei einer Vereinbarung
+    kind: Literal["programm", "vereinbarung"] = "programm"
+    year: int = Field(ge=1900)
+    label: str  # der Name auf der Seite, etwa ``Wahlprogramm 2020``
+
+
+class PledgeParty(_Strict):
+    """Eine Partei oder Wählergruppe, die auf der Seite steht, auch wenn kein Programm vorliegt."""
+
+    key: str = Field(pattern=r"^[A-Za-z][A-Za-z0-9_-]*$")
+    label: str
+
+
+class Pledges(_Strict):
+    """Wahlprogramme und Versprechen (Vorhaben 25, Stufe 2 und 3, nur Zählungen).
+
+    Das Paket (``package``, ein Ordner, ``georep pack --pledges``) trägt je Zusage nur Kennungen:
+    keinen Satz, keinen Absatz, kein Stichwort (Konrads Frage 7.1). Zusagen und die zweite Stufe
+    entstehen in Skripten aus den Programmtexten, die nicht ins Repo dürfen. Der Schritt ``pledges``
+    liest das Paket und zählt; er braucht weder Modell noch Netz. Der Block steht nicht im
+    Settings-Fingerprint, der Schritt trägt ihn als ``extra`` im Stamp.
+    """
+
+    enabled: bool = False
+    package: Path | None = (
+        None  # Ordner; ``bootstrap`` kopiert die Dateien nach external/versprechen/
+    )
+    validation: str = (
+        "25-versprechen-2"  # der Ordner der Prüfung unter ``validation.root`` (Umbaurunde)
+    )
+    top_rank: int = Field(default=3, ge=1)  # so viele Vorgänge je Zusage prüft die zweite Stufe
+    min_cell: int = Field(
+        default=5, ge=2
+    )  # unter so vielen Zusagen steht keine Quote, nur die Zahl
+    parties: list[PledgeParty] = []
+    documents: list[PledgeDocument] = []
+
+    @field_validator("package", mode="before")
+    @classmethod
+    def _empty_is_none(cls, value: object) -> object:
+        return None if value in ("", None) else value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Pledges:
+        party_keys = [p.key for p in self.parties]
+        doc_keys = [d.key for d in self.documents]
+        sources = [d.source for d in self.documents]
+        if len(set(sources)) != len(sources):
+            raise ValueError(f"pledges.documents: eine Quelle steht zweimal in {sources}")
+        for what, keys in (("parties", party_keys), ("documents", doc_keys)):
+            if len(set(keys)) != len(keys):
+                raise ValueError(f"pledges.{what}: ein Schlüssel steht zweimal in {keys}")
+        for doc in self.documents:
+            if doc.party and doc.party not in party_keys:
+                raise ValueError(
+                    f"pledges.documents: {doc.key} nennt die Partei {doc.party!r} nicht"
+                )
+            if (doc.kind == "programm") != bool(doc.party):
+                raise ValueError(
+                    f"pledges.documents: {doc.key}: Programm mit Partei, Vereinbarung ohne"
+                )
+        if self.enabled and not (self.package and self.documents and self.parties):
+            raise ValueError("pledges.enabled braucht package, parties und documents")
+        return self
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="GEOREP_",
@@ -3327,6 +3401,7 @@ class Settings(BaseSettings):
     votes: Votes = Votes()  # Vorhaben 28: Abstimmungen je Tagesordnungspunkt (Ebene A)
     policy_areas: PolicyAreas = PolicyAreas()  # Vorhaben 19: Politikfelder nach dem CAP
     persons: Persons = Persons()  # Vorhaben 27: Personen und Mandatstyp
+    pledges: Pledges = Pledges()  # Vorhaben 25: Wahlprogramme und Versprechen
 
     @property
     def base_profile(self) -> str:
@@ -3488,6 +3563,8 @@ class Settings(BaseSettings):
         Vorhaben 28: ``votes.fixed_on`` ist Anzeige wie bei 22; Wortregel, Zeiträume und Commit zählen.
         Vorhaben 27: ``[persons]`` steht ganz draußen; die Schritte ``mandates``, ``signers`` und
         ``mandate_types`` tragen den Block als ``extra`` (``georep.enrich.persons.persons_digest``).
+        Vorhaben 25: ``[pledges]`` steht ganz draußen; der Schritt ``pledges`` trägt den Block als
+        ``extra`` (``georep.enrich.pledges.pledges_digest``).
         Vorhaben 19: ``[policy_areas]`` steht ganz draußen. Der Block betrifft nur den Schritt
         ``policy_areas``: das Paket ist ein Pfad, seine Kopie steht als Eingabe in dessen Stamp,
         und ``chars`` und ``weights_sha256`` trägt er als ``extra`` (Muster Punkt 53).
@@ -3573,6 +3650,9 @@ class Settings(BaseSettings):
                 # Vorhaben 27: nur die drei Schritte von persons lesen den Block; ihr Stamp trägt
                 # ihn als ``extra``, das Wahlpaket ist ein Pfad (seine Kopie ist Eingabe)
                 "persons": True,
+                # Vorhaben 25: nur der Schritt pledges liest den Block; sein Stamp trägt ihn als
+                # ``extra``, das Paket ist ein Pfad (seine Kopie ist Eingabe)
+                "pledges": True,
             },
         )
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]

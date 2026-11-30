@@ -26,6 +26,8 @@ from georep.enrich.embeddings import embedding_files
 from georep.enrich.outcomes import outcome_files
 from georep.enrich.persons import PACKAGE_DIR as ELECTION_DIR
 from georep.enrich.persons import PACKAGE_FILES as ELECTION_FILES
+from georep.enrich.pledges import PACKAGE_DIR as PLEDGE_DIR
+from georep.enrich.pledges import PACKAGE_FILES as PLEDGE_FILES
 from georep.enrich.policy_areas import policy_area_files
 from georep.enrich.procedures import procedure_files
 from georep.io import atomic_path
@@ -332,6 +334,8 @@ def bootstrap_from_settings(
             if settings.persons.enabled and settings.persons.election_of() is not None
             else None
         ),
+        # Vorhaben 25: das Paket der Zusagen, nur wo das Profil sie einschaltet
+        pledges=settings.pledges.package if settings.pledges.enabled else None,
     )
 
 
@@ -353,6 +357,7 @@ def bootstrap(
     addresses: Path | None = None,
     policy_areas: Path | None = None,
     elections: Path | None = None,
+    pledges: Path | None = None,
 ) -> BootstrapReport:
     """Die Eingaben aus ``reference_root`` übernehmen.
 
@@ -397,6 +402,9 @@ def bootstrap(
     mit (die Mini-Fixture), gilt seine, wie bei der Beratungsfolge.
     ``elections`` ist die Naht von Vorhaben 27: das Wahlpaket (``[persons].package``), dessen drei
     Tabellen nach ``external/wahl/`` kommen, wo der Schritt ``mandate_types`` sie liest; bringt der
+    eingefrorene Datensatz eigene mit, gelten seine.
+    ``pledges`` ist die Naht von Vorhaben 25: das Paket der Zusagen (``[pledges].package``), dessen zwei
+    Tabellen nach ``external/versprechen/`` kommen, wo der Schritt ``pledges`` sie liest; bringt der
     eingefrorene Datensatz eigene mit, gelten seine.
     """
     reference = layout.reference_view()
@@ -463,6 +471,11 @@ def bootstrap(
             own = reference.external / ELECTION_DIR / name
             source = own if own.is_file() else elections / "external" / ELECTION_DIR / name
             pairs.append((source, layout.external / ELECTION_DIR / name))
+    if pledges is not None:  # Vorhaben 25
+        for name in PLEDGE_FILES:
+            own = reference.external / PLEDGE_DIR / name
+            source = own if own.is_file() else pledges / "external" / PLEDGE_DIR / name
+            pairs.append((source, layout.external / PLEDGE_DIR / name))
     for source, target in pairs:
         _copy_input(layout, source, target, report, force=force)
     # Option 02: die zwei Eingaben des Crosswalks, wenn der Schnappschuss sie mitbringt

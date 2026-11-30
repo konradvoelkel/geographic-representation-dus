@@ -37,6 +37,7 @@ from georep.pack import (
     pack_need,
     pack_neighbors,
     pack_outcomes,
+    pack_pledges,
     pack_policy_areas,
     pack_raw_texts,
     pack_street_points,
@@ -222,7 +223,15 @@ def build_parser() -> argparse.ArgumentParser:
         dest="source",
         type=Path,
         help="mit --policy-areas: politikfelder.parquet aus 19-politikfelder-training.py "
-        "--vorhersage; mit --elections: der Ordner der Ergebnispräsentation (votemanager)",
+        "--vorhersage; mit --elections: der Ordner der Ergebnispräsentation (votemanager); mit "
+        "--pledges: der Ordner der lokalen Messdaten von Vorhaben 25",
+    )
+    # Vorhaben 25: das Paket der Zusagen, nur Kennungen und Zählungen, kein Text
+    only.add_argument(
+        "--pledges",
+        action="store_true",
+        help="nur das Paket der Zusagen packen (external/versprechen/): Hash der Zusage, Dokument, Partei, "
+        "Politikfeld, Vorgang, Rang; kein Satz, kein Absatz, kein Stichwort (--from: messdaten/25-versprechen)",
     )
     # Vorhaben 27: das Wahlpaket, ohne Namen und ohne Kennung
     only.add_argument(
@@ -500,16 +509,24 @@ def _cmd_pack(args: argparse.Namespace, settings: Settings, layout: Layout) -> i
     Tagesordnungspunkt (Vorhaben 26), mit ``--need`` nur die Stadtauszüge der Bedarfsquellen
     (Vorhaben 22), mit ``--street-points`` nur die Straßenpunkte und Namen der Stadtteile
     (Startseite), mit ``--addresses`` nur das Adresspaket (Vorhaben 16), mit ``--policy-areas
-    --from <datei>`` nur die Politikfelder je Dokument (Vorhaben 19).
+    --from <datei>`` nur die Politikfelder je Dokument (Vorhaben 19), mit ``--pledges --from <ordner>``
+    nur das Paket der Zusagen (Vorhaben 25).
     """
-    if args.policy_areas or args.elections or args.source is not None:
-        if not ((args.policy_areas or args.elections) and args.source is not None):
+    sourced = args.policy_areas or args.elections or args.pledges
+    if sourced or args.source is not None:
+        if not (sourced and args.source is not None):
             print(
-                "Fehler: --policy-areas und --elections brauchen --from, und umgekehrt",
+                "Fehler: --policy-areas, --elections und --pledges brauchen --from, und umgekehrt",
                 file=sys.stderr,
             )
             return 2
-        packer = pack_elections if args.elections else pack_policy_areas
+        packer = (
+            pack_elections
+            if args.elections
+            else pack_pledges
+            if args.pledges
+            else pack_policy_areas
+        )
         report = packer(layout, settings, args.target, source=args.source, force=args.force)
         print(report.line())
         print(report.table(), end="")

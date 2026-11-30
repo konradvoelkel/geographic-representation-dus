@@ -53,6 +53,13 @@ Bedarfsdaten; ohne Rohtext schlägt sie darin nichts nach. `expected/` kennt es 
 unverändert kopiert (Stimmen je Wahlbezirk und Partei, Sitze, Deckung des Mandatstyps; keine Namen, keine
 Kennungen), damit der Schritt `mandate_types` in der Mini-Kette läuft. `expected/` kennt es nicht.
 
+`external/versprechen/` (seit 2026-11-30, Vorhaben 25): ein **erfundenes** Paket der Zusagen im Format von
+`snapshots/duesseldorf-versprechen/external/versprechen/` (`zusagen.parquet`, `dokumente.parquet`): 25 Zusagen in
+fünf der acht Dokumente, Hashwerte aus erfundenen Kennungen, Vorgänge unter `https://example.invalid/`, kein Satz,
+kein Absatz. Zwei Programme (Die Linke, TIERSCHUTZ hier!) tragen null Zusagen, Volt vier Absätze ohne Zusage; so läuft
+der Schritt `pledges` in der Mini-Kette mit allen Fällen der Tabelle (Zelle unter `min_cell`, Programm ohne Zusage).
+`expected/` kennt es nicht.
+
 `expected/`: die sieben Ausgaben des Altcodes der Arbeit (pandas, FlashText) auf genau diesen
 Eingaben, erzeugt am 2026-10-11 auf dem Stand des Tags `v0.2.0`. Sie sind der Golden Master für
 die Polars-Kette und werden nicht neu erzeugt.

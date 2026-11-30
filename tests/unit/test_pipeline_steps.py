@@ -31,6 +31,7 @@ from georep.analysis.persons import PERSONS_SCHEMA_VERSION
 from georep.analysis.votes import VOTES_SCHEMA_VERSION
 from georep.council import COUNCIL_SCHEMA_VERSION
 from georep.enrich.places import PLACES_SCHEMA_VERSION
+from georep.enrich.pledges import PLEDGES_SCHEMA_VERSION
 from georep.enrich.policy_areas import POLICY_AREAS_SCHEMA_VERSION
 from georep.enrich.procedures import PROCEDURES_SCHEMA_VERSION
 from georep.enrich.summaries import SUMMARIES_SCHEMA_VERSION
@@ -126,6 +127,8 @@ VERSIONS = {
     "votes": VOTES_SCHEMA_VERSION,
     # Vorhaben 19: ein Schritt, zwei Dateien aus dem Paket (``georep.enrich.policy_areas``)
     "policy_areas": POLICY_AREAS_SCHEMA_VERSION,
+    # Vorhaben 25: ein Schritt, zwei Dateien aus dem Paket (``georep.enrich.pledges``)
+    "pledges": PLEDGES_SCHEMA_VERSION,
     # Vorhaben 27: drei Schritte, ein Modul (``georep.enrich.persons``)
     "mandates": PERSONS_SCHEMA_VERSION,
     "signers": PERSONS_SCHEMA_VERSION,
@@ -281,7 +284,7 @@ def test_only_the_report_topics_and_vocabulary_steps_carry_an_extra(
     ``vocabulary`` (Vorhaben 17) trägt wie ``topics`` eine Paketdatei, die in keinem Eingabe-Hash
     steht: Name, Version und Prüfsumme des Lexikons. ``policy_areas`` (Vorhaben 19) trägt den
     Block ``[policy_areas]``, der nicht im Settings-Fingerprint steht (Länge der Eingabe,
-    Prüfsumme der Gewichte).
+    Prüfsumme der Gewichte), ``pledges`` (Vorhaben 25) den Block ``[pledges]``.
     """
     layout = _layout(tmp_path)
     found = {s.name: s.extra for s in build_steps(default_settings, layout)}
@@ -294,13 +297,16 @@ def test_only_the_report_topics_and_vocabulary_steps_carry_an_extra(
     assert found["page_vorgaenge"] == found["report"]
     assert found["page_zeit"] == found["report"]
     assert found["page_themen"] == found["report"]
+    assert found["page_versprechen"] == found["report"]
     assert sorted(name for name, extra in found.items() if extra) == [
         "mandate_types",
         "page_akteure",
         "page_bedarf",
         "page_themen",
+        "page_versprechen",
         "page_vorgaenge",
         "page_zeit",
+        "pledges",
         "policy_areas",
         "report",
         "topics",

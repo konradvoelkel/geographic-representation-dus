@@ -807,3 +807,13 @@ window = 400                   # Zeichen von Briefkopf und Unterschrift, in dene
 tolerance_days = 14            # ein Mandat gilt am Datum des Dokuments mit dieser Toleranz davor und danach
 new_member_days = 60           # ein Ratsmitglied, dessen Mitgliedschaft später als so viele Tage nach Beginn der Ratsperiode beginnt, ist Nachrücker (§ 3.2)
 min_cell = 5                   # Zellenregel (§ 7): keine Zahl für eine Zelle mit weniger Personen; sie gilt in der Berechnung, nicht erst in der Vorlage
+
+# --- Vorhaben 25: Wahlprogramme und Versprechen (docs/plans/25-versprechen.md, § 17) ---------------
+[pledges]                      # Zählungen der Zusagen aus Wahlprogrammen und Vereinbarungen und der Vorgänge, in denen sie auftauchen; nie ein Satz, ein Absatz oder ein Stichwort der Programme (Urheberrecht, Konrad Frage 7.1). Aus, bis ein Stadtprofil einschaltet; der Block steht nicht im Settings-Fingerprint, der Schritt trägt ihn im Stamp
+enabled = false
+package = ""                   # Ordner snapshots/<profil>-versprechen (georep pack --pledges --from <messdaten>); bootstrap kopiert zusagen.parquet und dokumente.parquet nach external/versprechen/. Ein Pfad
+validation = "25-versprechen-2"  # Ordner der Prüfung unter validation.root: guete.json und stichprobe.json der Umbaurunde (Messdokument § 15 und § 16); die Seite zeigt die Zahlen daraus, auch wenn alpha_genuegt falsch ist, mit dem Vermerk aus dem Feld ausnahme
+top_rank = 3                   # so viele Vorgänge je Zusage lässt der Abruf zu (Rang 1 bis 3, Messdokument § 15, Regel 1); das Paket enthält keinen Rang darüber, und eine größere Zahl hieße eine andere Messung
+min_cell = 5                   # Zellenregel: eine Quote unter so vielen Zusagen zeigt die Seite nicht, nur die Zahl; die Quote einer kleinen Zelle sagt über eine Partei nichts (die Tabelle ist für alle Parteien gleich gebaut)
+parties = []                   # Parteien und Wählergruppen der Tabelle, in der Folge der Seite; eine ohne Dokument heißt „kein Programm gefunden"
+documents = []                 # Programme und Vereinbarungen, aus denen das Paket Zusagen trägt: key (wie im Paket), party, kind, year, label

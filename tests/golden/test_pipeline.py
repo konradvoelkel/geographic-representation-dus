@@ -159,6 +159,8 @@ def test_pipeline_runs_skips_and_reruns(
         "mandate_types": "übersprungen",
         # Vorhaben 19: die Politikfelder lesen Paket, Korpus und Gremien, alle unverändert
         "policy_areas": "übersprungen",
+        # Vorhaben 25: der Schritt liest nur sein Paket, die Orte ändern es nicht
+        "pledges": "übersprungen",
         "report": "ausgeführt",
         # Vorhaben 15, Stufe 3: die Unterseite liest Korpus, Urheber, Gremien, die beiden Tabellen
         # von 15 und die Prüfung im Repo; die Orte ändern keines davon
@@ -174,6 +176,9 @@ def test_pipeline_runs_skips_and_reruns(
         # Vorhaben 19, Stufe 3: themen.html liest die Auswertung (Treffer je Wahlbezirk), also auch
         # die geänderten Orte
         "page_themen": "ausgeführt",
+        # Vorhaben 25, Stufe 3: versprechen.html liest nur die Tabellen von 25 und die Prüfung im
+        # Repo; die Orte ändern keines davon
+        "page_versprechen": "übersprungen",
     }
     changed = next(o for o in third if o.step == "pois")
     assert changed.reason.startswith("Eingabe geändert")

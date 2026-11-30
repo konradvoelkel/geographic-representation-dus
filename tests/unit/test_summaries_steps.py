@@ -154,6 +154,7 @@ def test_the_contribution_is_registered_after_the_sections(default_settings: Set
         ["28-abstimmungen"],
         ["28-abstimmungen", "19-politikfelder"],
         ["27-personen", "28-abstimmungen", "19-politikfelder"],  # Vorhaben 27 vor 28
+        ["27-personen", "25-versprechen", "28-abstimmungen", "19-politikfelder"],  # 25 vor 28
     )
     off = default_settings.model_copy(update={"summaries": Summaries(enabled=False)})
     layout = Layout(Path("/nonexistent/d"), Path("/nonexistent/c"), Path("/nonexistent/r"))

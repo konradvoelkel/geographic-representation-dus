@@ -98,8 +98,8 @@ def test_die_schalter_der_schritte() -> None:
 
 
 def test_der_beitrag_steht_am_ende_des_registers() -> None:
-    assert [c.name for c in CONTRIBUTIONS][-3] == "27-personen"
-    assert CONTRIBUTIONS[-3].sections[0].page == "akteure"
+    assert [c.name for c in CONTRIBUTIONS][-4] == "27-personen"  # 25, 28 und 19 dahinter
+    assert CONTRIBUTIONS[-4].sections[0].page == "akteure"
 
 
 def test_die_schemaversion_kommt_aus_der_konstante() -> None:

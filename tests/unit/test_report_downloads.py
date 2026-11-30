@@ -338,6 +338,10 @@ def test_der_pruefsatz_steht_unter_den_downloads(raw_run: Layout) -> None:
         '<p class="note"><code>beschlusslage',
         '<p class="note"><code>dokumente_kopf',
         '<p class="note"><code>kennungen',
+        # Vorhaben 25: Lizenz und vorläufige Prüfung der Zusagen (nur die Hauptperiode), im Register
+        # vor den Politikfeldern von 19
+        '<p class="note"><code>zusagen_partei',
+        '<p class="note"><code>zusagen_feld',
         '<p class="note"><code>politikfelder',
     ]
     assert all(len(n.encode("utf-8")) < LINE_BUDGET for n in notes)

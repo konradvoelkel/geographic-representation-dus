@@ -1,0 +1,89 @@
+{#
+  Vorhaben 25, Stufe 3 (docs/plans/25-versprechen.md, § 17, Punkte 4 und 5; docs/decisions.md, Punkt 105),
+  im Muster von themen.html und akteure.html. Das Modell ist ``report.pledges.PledgesModel``; jede Zahl
+  kommt aus zusagen_partei und zusagen_feld, der Prüfsatz aus guete.json, was die Datei nicht trägt aus
+  ``MEASURED``. Nur Zählungen: kein Satz, kein Absatz, kein Stichwort aus einem Programm. Für alle
+  Parteien gleich gebaut; eine Partei ohne Programm heißt „kein Programm gefunden“.
+#}
+{% set m = data.versprechen %}
+{% set c = m.check %}
+{% set k = m.measured %}
+{% set u = data.urls %}
+{% macro quote(value) %}{% if value is none %}–{% else %}{{ value|pct(1) }}{% endif %}{% endmacro %}
+{% macro count(value) %}{% if value is none %}–{% else %}{{ value|num }}{% endif %}{% endmacro %}
+<p class="vorlaeufig"><strong>Vorläufig.</strong> {{ m.exception }}. Die Seite zeigt nur Zählungen und nur die {{ model.period.title }}; sie sagt, ob zu einer Zusage ein Vorgang im Rat <em>auftaucht</em>, und nie, ob die Zusage eingelöst wurde.</p>
+<section id="ueberblick">
+<p>Die Wahlprogramme der Parteien und die Kooperationsvereinbarung nennen Vorhaben („Zusagen“). Ein lokales Sprachmodell hat {{ m.pledges|num }} davon aus den {{ m.with_programme|num }} Programmen und der Vereinbarung gezogen, die vorliegen; zu jeder suchte ein zweites Verfahren unter den {{ m.top_rank|num }} nächsten Vorgängen des Rates (Anträge, Beschlussvorlagen), ob einer die Zusage umsetzen oder anstoßen will, und prüfte {{ m.candidate_pairs|num }} Paare. Bei {{ m.pairs|num }} Paaren sagte es ja; das sind {{ m.hits|num }} Zusagen ({{ m.quote|pct(1) }}), zu denen ein Vorgang <strong>auftaucht</strong>. Die übrigen {{ (m.pledges - m.hits)|num }} haben unter den nächsten Vorgängen keinen, den das Verfahren als Umsetzung erkennt; das heißt nicht, dass nichts geschah, sondern dass die Suche nichts fand.</p>
+<ul class="toc">
+<li><a href="#pruefung">Wie geprüft</a></li>
+<li><a href="#parteien">Je Partei</a></li>
+<li><a href="#felder">Je Politikfeld</a></li>
+<li><a href="#grenzen">Was die Zahlen nicht sagen</a></li>
+</ul>
+</section>
+
+<section id="pruefung">
+<div class="pruefung">
+<h2>Wie geprüft</h2>
+<ul>
+<li><strong>Ausnahme.</strong> Das vorab festgelegte Kriterium (α der Kodierer mindestens {{ c.threshold|num(1) }}, gemessen {{ c.alpha|num(3) }}) ist verfehlt; die Seite steht trotzdem, und die Zahlen stehen mit dem Vermerk oben (<a href="{{ u.decision }}">Entscheidungspunkt {{ data.decision_number }}</a>).</li>
+<li><strong>Zuordnung der Vorgänge</strong>: {{ c.sentence }}. Die Kodierer stimmten in {{ c.agreed|num }} von {{ c.units|num }} Paaren überein (α = {{ c.alpha|num(3) }}, κ = {{ c.kappa|num(3) }}); {{ k.sample_hits|num }} von {{ k.sample|num }} Paaren, die die zweite Stufe durchließ, bestätigten sie als Umsetzung oder Anstoß (hochgerechnet {{ k.precision|num(3) }}, 95-%-Intervall {{ k.precision_interval[0]|num(3) }} bis {{ k.precision_interval[1]|num(3) }}; „teilweise“ nur halb gezählt {{ k.precision_strict|num(3) }}, {{ k.precision_strict_interval[0]|num(3) }} bis {{ k.precision_strict_interval[1]|num(3) }}). {{ k.controls_yes|num }} von {{ k.controls|num }} Kontrollpaaren (eine Zusage mit einem beliebigen Vorgang desselben Politikfelds) hielten die Kodierer für eine Umsetzung.</li>
+<li><strong>Die Präzision ist zirkulär.</strong> Die zweite Stufe und der erste Kodierer sind dasselbe Modell; die Stichprobe zog nur Paare, die die zweite Stufe schon durchgelassen hatte. Die Zahl sagt, dass Stufe und Kodierung zu einem gemeinsamen Urteil kommen, kaum, dass ein unabhängiges Urteil es auch täte. Wie viele echte Umsetzungen die zweite Stufe verwirft (ihr Recall), ist nicht gemessen.</li>
+<li><strong>Extraktion der Zusagen</strong>: an {{ k.extraction_sample|num }} Zusagen gaben die Kodierer {{ k.extraction_hits|num }} als Zusage nach der Definition („konkretes Vorhaben, nicht Haltung oder Rückblick“) an, hochgerechnet {{ k.extraction|num(3) }} (Intervall {{ k.extraction_interval[0]|num(3) }} bis {{ k.extraction_interval[1]|num(3) }}). Die Kodierer sind zwei lokale Sprachmodelle ({{ c.models[0] }} und {{ c.models[1] }}), die Schlichtung machte {{ c.models[2] }}; <strong>es gibt keinen menschlichen Goldstandard</strong>.</li>
+<li><strong>Erfüllung ist nicht gemessen und steht nicht auf der Seite</strong>: die Kodierer stimmten dort nur mit α = {{ k.fulfilment_alpha|num(3) }} überein.</li>
+<li><strong>Recall nur als Größenordnung</strong>: von {{ k.motions|num }} Anträgen der Kooperationspartner (CDU und Grüne, seit Januar 2021) hatten {{ k.motions_with_pledge|num }} eine passende Zusage in Programm oder Vereinbarung; bei {{ k.recall_hits|num }} von {{ k.recall_of|num }} fand das Verfahren sie (Intervall {{ k.recall_interval[0]|num(2) }} bis {{ k.recall_interval[1]|num(2) }}). Neun Anträge sind wenig; dass nur ein knappes Drittel der Anträge eine passende Zusage hat, liegt auch daran, dass Anträge meist kleinteilig und örtlich, Programme grob sind.</li>
+</ul>
+<p class="note">Wie gemessen ist, steht im <a href="{{ u.measurement }}">Messdokument</a>; Codebuch und Prüfung im Ordner <a href="{{ u.check }}">{{ data.check_folder }}</a>.</p>
+</div>
+</section>
+
+<section id="parteien">
+<h2>Je Partei</h2>
+<p>Eine Zeile je Programm, in der Folge des Stadtprofils, für alle Parteien gleich gebaut. „Mit Vorgang“ zählt die Zusagen, zu denen unter den {{ m.top_rank|num }} nächsten Vorgängen mindestens einer auftaucht; die Quote ist ihr Anteil an den Zusagen und steht erst ab {{ m.min_cell|num }} Zusagen da. Eine Partei ohne Programm steht mit „kein Programm gefunden“: ohne Programm gibt es keine Aussage über ihre Zusagen, nicht die Aussage, sie habe keine.</p>
+<div class="scroll"><table id="partei-tabelle">
+<thead><tr><th scope="col">Partei oder Wählergruppe</th><th scope="col">Programm</th><th scope="col" class="num">Absätze</th><th scope="col" class="num">Zusagen</th><th scope="col" class="num">mit Vorgang</th><th scope="col" class="num">Quote</th><th scope="col" class="num">Paare</th><th scope="col" class="num">Vorgänge</th></tr></thead>
+<tbody>
+{% for r in m.programmes %}
+{% if r.found %}
+<tr><th scope="row">{{ r.name }}</th><td>{{ r.label }}</td><td class="num">{{ count(r.paragraphs) }}</td><td class="num">{{ count(r.pledges) }}</td><td class="num">{{ count(r.hits) }}</td><td class="num">{{ quote(r.quote) }}</td><td class="num">{{ count(r.pairs) }}</td><td class="num">{{ count(r.procedures) }}</td></tr>
+{% else %}
+<tr class="ohne"><th scope="row">{{ r.name }}</th><td colspan="7">kein Programm gefunden</td></tr>
+{% endif %}
+{% endfor %}
+</tbody></table></div>
+<h3>Die Kooperationsvereinbarung</h3>
+<p>Die Vereinbarung von CDU und Grünen vom Januar 2021 steht für sich und zählt in keiner Zeile oben mit; ihre Zusagen sind die der Kooperation, keiner einzelnen Partei.</p>
+<div class="scroll"><table id="vereinbarung-tabelle">
+<thead><tr><th scope="col">Dokument</th><th scope="col" class="num">Absätze</th><th scope="col" class="num">Zusagen</th><th scope="col" class="num">mit Vorgang</th><th scope="col" class="num">Quote</th><th scope="col" class="num">Paare</th><th scope="col" class="num">Vorgänge</th></tr></thead>
+<tbody>
+{% for r in m.agreements %}
+<tr><th scope="row">{{ r.label }}</th><td class="num">{{ count(r.paragraphs) }}</td><td class="num">{{ count(r.pledges) }}</td><td class="num">{{ count(r.hits) }}</td><td class="num">{{ quote(r.quote) }}</td><td class="num">{{ count(r.pairs) }}</td><td class="num">{{ count(r.procedures) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="note">Die Zahl der Zusagen hängt davon ab, wie viele Absätze ein Programm hat und wie ausführlich es ist; sie ist keine Wertung. Die Quoten sind über Parteien nur mit Vorsicht zu vergleichen: sie hängen daran, wie konkret ein Programm schreibt und wie nah seine Themen an dem liegen, was Anträge im Rat behandeln.{% if m.without_programme %} Programme von {{ m.without_programme|num }} Parteien und Wählergruppen fehlen, weil keines gefunden wurde, nicht, weil sie keines hätten (<a href="{{ u.measurement }}">Messdokument</a>, § 6).{% endif %}</p>
+</section>
+
+<section id="felder">
+<h2>Je Politikfeld</h2>
+<p class="lizenz"><strong>Lizenz dieser Tabelle:</strong> Die Politikfelder sind die Hauptthemen des Comparative Agendas Project (CAP); die Tabelle und der Download <code>zusagen_feld</code> stehen darum unter <a href="{{ u.license }}">CC BY-NC-SA 4.0</a>, anders als der Rest der Seite (CC0). Codes nach dem Comparative Agendas Project; German Policy Agendas Project, <a href="{{ u.cap }}">comparativeagendas.net</a>.</p>
+<p>Dieselben Zahlen nach dem Hauptthema des CAP, das das Sprachmodell der Zusage zuwies; die Programme stehen zusammen, die Vereinbarung getrennt. Felder ohne Zusage stehen nicht da.</p>
+<div class="scroll"><table id="feld-tabelle">
+<thead><tr><th scope="col">Politikfeld</th><th scope="col" class="num">Zusagen Programme</th><th scope="col" class="num">mit Vorgang</th><th scope="col" class="num">Quote</th><th scope="col" class="num">Zusagen Vereinbarung</th><th scope="col" class="num">mit Vorgang</th><th scope="col" class="num">Quote</th></tr></thead>
+<tbody>
+{% for f in m.fields %}
+<tr><th scope="row">{{ f.name }} <span class="note">({{ f.code }})</span></th><td class="num">{{ f.programmes|num }}</td><td class="num">{{ f.programmes_hits|num }}</td><td class="num">{{ quote(f.programmes_quote) }}</td><td class="num">{{ f.agreement|num }}</td><td class="num">{{ f.agreement_hits|num }}</td><td class="num">{{ quote(f.agreement_quote) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="note">Die Tabellen je Partei und Politikfeld stehen auch als Download (<code>zusagen_partei</code>: CC0; <code>zusagen_feld</code>: CC BY-NC-SA 4.0; beide ohne Text).</p>
+</section>
+
+<section id="grenzen">
+<h2>Was die Zahlen nicht sagen</h2>
+<ul>
+<li><strong>Auftauchen ist nicht Erfüllung.</strong> Ein Vorgang, der eine Zusage aufgreift, kann abgelehnt, geändert oder nie umgesetzt werden; ein Programmpunkt kann ohne Antrag erledigt sein. Die Seite verfolgt keine Beschlüsse.</li>
+<li><strong>Kein Vergleich der Programme untereinander</strong> und keine Rangfolge der Parteien: Länge, Konkretheit und Themenschwerpunkt der Programme unterscheiden sich, und die Quote hängt daran.</li>
+<li><strong>Nur Zählungen.</strong> Die Programme sind urheberrechtlich geschützt; weder die Zusagen noch ihre Absätze noch Stichwörter daraus stehen auf dieser Seite oder in den Dateien. Die Kennungen im Paket sind Hashwerte, die nur mit den lokalen Texten aufzulösen sind.</li>
+<li><strong>Nur diese Periode.</strong> Programme anderer Wahlen und die laufende Periode sind nicht ausgewertet.</li>
+<li><strong>Ohne Programm keine Aussage.</strong> Zu Parteien, deren Programm nicht gefunden wurde, sagt die Seite nichts.</li>
+</ul>
+</section>

@@ -6525,3 +6525,75 @@ mit der Festlegung (Commit `038699e`), nie als „kein Unterschied". Die Nummer 
 **Grenzen.** Zwei Kodierer desselben Modells (`claude-opus-5-5`), voll einig: ein schwacher Beleg; die Gegenprüfung mit einem anderen Modell
 (Frage 19) bleibt Rückstand. Der Mandatstyp gilt in der Hauptperiode nur für 62 von 94 Sitzen. 2014–2020 und Mönchengladbach haben
 keinen Mandatstyp.
+
+## Wahlprogramme und Versprechen: als Zählungen gebaut, vorläufig, Politikfelder unter der Lizenz der Codes (Vorhaben 25, Stufe 2 und 3, 2026-11-30)
+
+**Ergebnis zuerst.** Vorhaben 25 ist nach `docs/plans/25-versprechen.md`, § 17 und Punkt 105 **gebaut, eingeschränkt**: der Beitrag
+`25-versprechen` mit dem Schritt `pledges`, dem Paket `snapshots/duesseldorf-versprechen/`, den Downloads `zusagen_partei` und
+`zusagen_feld` und der Unterseite `versprechen.html`, nur für die Hauptperiode. Die Seite zeigt Zählungen: Zusagen je Partei und Politikfeld
+und die Zahl der Zusagen, zu denen ein Vorgang unter Rang 1 bis 3 **auftaucht**; nie „erfüllt“, nie ein Satz, ein Absatz oder ein
+Stichwort aus einem Programm. Die Nummer vergibt der Supervisor (vorgesehen 107).
+
+**Was die zweite Stufe auf allen Paaren ergab.** Die zweite Stufe (§ 15, Punkt 3; `qwen3.6:27b`, strenger Prompt, Temperatur 0) lief auf **allen**
+10 674 Rang-1-bis-3-Paaren der 3 558 Zusagen (Skript `docs/plans/25-versprechen-stufe2-alle.py`, unter `gpu.lock`, in Blöcken mit
+Wiederaufnahme, 42 371 s reine Laufzeit für 9 702 neue Paare, rund 2,6 s je Paar, mit einer Pause der GPU auf Konrads Wunsch; die rund 1 000 Antworten der Stichprobe von Runde 2 stammen aus deren Cache und sind bei Temperatur 0 dieselben).
+1 087 Paare bekamen ein `ja` (10,2 %, geschätzt 12,5 % in § 16), 6 unlesbare Antworten zählen als nein; je Rang 459, 350 und 278 von 3 558. Das sind 787 von 3 558 Zusagen mit mindestens einem Treffer (22,1 %;
+CDU 116 von 503, SPD 132 von 536, GRÜNE 165 von 716, FDP 69 von 490, LINKE 38 von 169, Volt 30 von 238, TIERSCHUTZ hier! 1 von 17, Vereinbarung 236 von 889).
+Die Näherung der Intervalle aus § 16 (aus der Trefferrate geschätzte Grundgesamtheit je Dokument) entfällt: die Zahlen auf der Seite
+sind Zählungen über alle Paare. Die Präzision wurde **nicht** neu gemessen; die Stichprobe von Runde 2 (0,977, 88 von 89) bleibt der
+Beleg, und die Seite nennt, dass sie zirkulär ist (zweite Stufe und Kodierer A sind dasselbe Modell, der Recall der zweiten Stufe ist
+nicht gemessen).
+
+**Was gebaut ist.**
+- `enrich/pledges.py`: der Schritt `pledges` (offline, ohne Modell und Netz, Schema-Version aus `PLEDGES_SCHEMA_VERSION`) liest das Paket
+  und schreibt `processed/zusagen_partei.parquet` (eine Zeile je Programm und Vereinbarung und je Partei **ohne** Programm, deren Zahlen
+  leer sind: „kein Programm gefunden“, nicht „null Zusagen“) und `zusagen_feld.parquet` (je Dokument alle 22 Politikfelder). Die Quote ist
+  leer unter `pledges.min_cell` (5) Zusagen. `check_package` verweigert jede Zelle des Pakets mit mehr als einem Wort oder über 80 Zeichen;
+  `pack_pledges` vergleicht dazu jeden Zusagesatz der Quelle mit jeder Zelle und bricht ab.
+- Das Paket (`georep pack --pledges --from <messdaten/25-versprechen>`, `bootstrap` kopiert nach `external/versprechen/`): `zusagen.parquet`
+  (Hash der Zusage, Dokument, Partei, Politikfeld, Vorgang, Rang, Stufe) und `dokumente.parquet`; 39 947 Bytes, die Pakete
+  zusammen 168,95 MiB von 180.
+- `report/pledges.py` und `versprechen.html` (44,9 KB von 80): Überblick, Wie geprüft, Je Partei (für alle gleich), die
+  Vereinbarung getrennt, Je Politikfeld, Was die Zahlen nicht sagen. Der Prüfsatz kommt aus `validierung/25-versprechen-2/guete.json`; was die
+  Datei nicht trägt (Präzision, Extraktion, Kontrollpaare, Recall 6 von 9, Erfüllung α 0,588), steht als `MEASURED` und wird gegen
+  Codebuchversion und Einheiten der Datei geprüft.
+- **Die Ausnahme (Punkt 105).** `guete.json` der Umbaurunde trägt `alpha_genuegt = false` und neu das Feld `ausnahme = "Punkt 105"`. Der
+  Generator der Seite zeigt Zahlen einer Kodierung mit α unter der vorab festgelegten Schwelle nur mit diesem Feld und stellt den Satz
+  „α 0,635 unter der vorab festgelegten Schwelle 0,7; gebaut auf Entscheidung von Konrad am 2026-11-30 (Punkt 105)“ voran, auf der Seite
+  und im Prüfsatz der Downloads; ohne das Feld bricht `read_check` ab. Die kleinste Änderung: kein Eingriff in `validate merge`, nur ein
+  Feld von Hand in einer erzeugten Datei, das `validate restate` unverändert lässt. **Ein neuer Lauf von `validate merge` schriebe es
+  nicht mit**; wer die Umbaurunde neu kodiert, setzt es zurück oder baut die Seite ohne Zahlen.
+
+**Abweichungen vom Bauplan (§ 17).**
+1. **Lizenz der Politikfelder: CC BY-NC-SA 4.0 für `zusagen_feld` und die Tabelle auf der Seite, nicht CC0 (Punkt 6).** Die Spalte
+   `politikfeld` trägt Hauptthemen des CAP; Konrads Frage 37 stellt jede Veröffentlichung dieser Codes unter CC BY-NC-SA 4.0, und
+   `test_no_other_published_file_carries_the_codes` fing den Verstoß. `zusagen_partei` (ohne Code) bleibt CC0. Die Seite trägt dafür
+   eine `PageLicense` für die Tabelle; die Fußzeile von Startseite und `details.html` nennt die zweite Ausnahme. Die Spalte `politikfeld`
+   in `zusagen.parquet` (Repo, nicht auf der Seite) steht im README unter derselben Lizenz. **Offen für Konrad**: ob die Codes in einer
+   Tabelle über Zusagen dieselbe Behandlung brauchen wie die Politikfelder der Ratsdokumente; der Bau folgt der strengeren Lesart.
+2. **`stufe` kennt nur `ja`** (nicht `ja`/`teilweise`): die zweite Stufe antwortet `ja` oder `nein`; ein `teilweise` gibt es nur an den
+   89 Paaren der Stichprobe, und sie ins Paket zu tragen hieße, 89 Paare anders zu behandeln als 10 585.
+3. **Eine Zeile je Zusage ohne Treffer, eine je Treffer** (§ 17, Punkt 2: „je Zusage eine Zeile ... `vorgang` auch leer“): eine Zusage mit zwei
+   Treffern hat zwei Zeilen. Die Kennung ist der Hash (zwölf Stellen SHA-256) der lokalen Zusagekennung aus Dokument, Seite und Nummer;
+   `partei` ist bei der Vereinbarung leer. Das Profil trägt je Dokument die lokale Kennung der Skripte (`source`), die nur `pack` liest.
+4. **Der Beitrag steht vor 28 und 19, nicht am Ende**: 28 und 19 bleiben die letzten beiden (Plan der Phase „Zeigen“, § 10, Punkt 3), `pledges`
+   liest nur sein Paket.
+5. **Die Vorgänge werden nicht gegen `dokumente_vorgang` geprüft.** Der Schritt liest nur sein Paket; so läuft er auch, wo 14 nicht läuft, und
+   ein Paket, das zu einem neueren Korpus nicht mehr passt, fiele dort nicht auf. Die Seite zeigt keinen Link auf Vorgänge.
+6. **Das Profil `duesseldorf-vergleich` schaltet `pledges` ein** (es ist die Hauptperiode, und sein `report` schreibt die Startseite zuletzt;
+   mit `enabled = false` fehlten Link und Tabellen auf `index.html`, wie der erste A/B-Bau zeigte). Aus bleiben `duesseldorf-2014`,
+   `duesseldorf-2025` und Mönchengladbach.
+7. Die Mini-Fixture trägt ein **erfundenes** Paket (25 Zusagen, Vorgänge unter `example.invalid`), damit der Schritt in der Mini-Kette läuft.
+
+**Abnahme (§ 17, Punkt 8).**
+- A/B-Bau aller Seiten (`scripts/ab_bau.sh`, `POLARS_MAX_THREADS=4 OMP_NUM_THREADS=2`, A: `5bb2237`, B: derselbe Stand mit diesem Bau): 395 Dateien in A, 400 in B; gleich in allen anderen Dateien der Stadtseite (`akteure`, `bedarf`, `themen`, `vorgaenge`, `zeit`, `karte`, die Perioden 2014–2020 und 2025, Mönchengladbach, `vergleich`); anders nur `index.html` (der Link auf die neue Seite und die zweite Lizenzausnahme im Fuß), `details.html`, `spalten.html`, `data/schema.json`, dazu neu `versprechen.html` und die vier Dateien von `zusagen_partei` und `zusagen_feld`. Die verarbeiteten Tabellen aller Profile sind sonst gleich. Der erste Bau fand den Fehler in Abweichung 6.
+- Lokale Textprüfung (`docs/plans/25-versprechen-textpruefung.py`: alle Folgen von acht Wörtern aus den acht Programmtexten, den Absätzen und
+  den Zusagesätzen gegen `versprechen.html`, die vier Downloads und das Paket): 0 Treffer in 80 570 Wörtern und 190 959 verschiedenen Achterfolgen aus den Programmen. Die Prüfung ist an einem eingefügten Auszug
+  gegengeprüft (sie schlägt an). Sie prüft Folgen von acht Wörtern, nicht Paraphrasen; die Seite enthält keinen Satz aus den Programmen.
+- Budgets: `versprechen.html` 44,9 KB (80), Unterseiten der Hauptperiode zusammen 710 KB (Akteure, Bedarf, Themen, Versprechen, Vorgänge, Zeit) (1 MB; vorher 665 KB), `details.html`
+  941 KB (1 MB), Paket 39 947 Bytes (1 MiB), alle Pakete 168,95 MiB (180).
+
+**Grenzen.** Zwei lokale Modelle, kein menschlicher Goldstandard, α 0,635; die Präzision ist zirkulär; der Recall der zweiten Stufe ist nicht
+gemessen; Erfüllung (α 0,588) nicht auf der Seite; nur 9 von 30 Anträgen der Kooperationspartner haben eine passende Zusage (Recall 6 von 9,
+Größenordnung); Parteien ohne Programm fehlen; die Quoten sind zwischen Parteien nur mit Vorsicht zu vergleichen. 2014 und 2025, der
+Vergleich der Programme und eine Seite für Mönchengladbach sind nicht gebaut (§ 17, Punkt 9).

@@ -38,7 +38,7 @@ from pathlib import Path
 import polars as pl
 
 from georep.enrich.embeddings import embedding_files
-from georep.errors import GeorepError
+from georep.errors import GeorepError, SchemaError
 from georep.geo import read_canonical_precincts
 from georep.io import atomic_path, digest, write_json, write_parquet, write_text
 from georep.layout import Layout
@@ -1524,4 +1524,231 @@ Ratsmitglieder), `ratsmitglieder` (die OParl für die Periode nennt), `direkt`, 
 
 Die Hauptperiode trägt eine **Lücke**: OParl nennt Ratsmitglieder, die 2025 ausgeschieden sind, nicht mehr
 (Messdokument § 3.2); der Mandatstyp ist dort nicht für alle Sitze bekannt, und die Seite nennt die Zahl.
+"""
+
+
+# --- Vorhaben 25: das Paket der Zusagen (nur Kennungen und Zählungen, kein Text) ---------------------
+PLEDGES_DIR = "external/versprechen"
+PLEDGES_FILES = ("zusagen.parquet", "dokumente.parquet")
+PLEDGE_SOURCES = (
+    "zusagen.parquet",
+    "absaetze.parquet",
+    "kandidaten2.parquet",
+    "stufe2_alle.parquet",
+)
+
+
+def pledge_frames(source: Path, settings: Settings) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Die beiden Tabellen des Pakets aus den lokalen Messdaten; ``PackError``, wenn etwas nicht passt.
+
+    ``source`` ist der Ordner der Skripte (``messdaten/25-versprechen``): ``zusagen.parquet`` und
+    ``absaetze.parquet`` aus der Extraktion, ``kandidaten2.parquet`` (die Rang-1-bis-3-Paare) und
+    ``stufe2_alle.parquet`` (die zweite Stufe auf allen Paaren). Gelesen werden Kennung, Dokument,
+    Partei, Politikfeld, Vorgang und Rang; der Zusagesatz und der Absatz bleiben im Speicher, nur ihre
+    Zahl kommt ins Paket. Die Kennung der Zusage ist ein Hash.
+    """
+    from georep.enrich.pledges import (
+        DOCUMENTS_SCHEMA,
+        PLEDGES_SCHEMA,
+        STAGE,
+        check_package,
+        pledge_hash,
+    )
+
+    missing = [name for name in PLEDGE_SOURCES if not (source / name).is_file()]
+    if missing:
+        raise PackError(f"{source}: es fehlen {missing}; erst die zweite Stufe laufen lassen")
+    rules = settings.pledges
+    if not rules.documents:
+        raise PackError("pledges.documents ist leer; das Profil nennt keine Programme")
+    zus = pl.read_parquet(source / "zusagen.parquet", columns=["zusage_id", "dok", "politikfeld"])
+    para = pl.read_parquet(source / "absaetze.parquet", columns=["dok"])
+    cand = pl.read_parquet(source / "kandidaten2.parquet")
+    stage = pl.read_parquet(source / "stufe2_alle.parquet")
+    if stage.height != cand.height or set(stage.columns) < {"zusage_id", "dok_id", "umsetzung_ja"}:
+        raise PackError(
+            f"stufe2_alle.parquet hat {stage.height} Paare, kandidaten2.parquet {cand.height}: "
+            "die zweite Stufe ist nicht auf allen Paaren gelaufen"
+        )
+    keys = {d.source: d for d in rules.documents}
+    foreign = sorted(set(zus["dok"].to_list()) - set(keys))
+    if foreign:
+        raise PackError(f"zusagen.parquet nennt Dokumente, die das Profil nicht kennt: {foreign}")
+    hits = (
+        cand.join(
+            stage.select("zusage_id", "dok_id", "umsetzung_ja"),
+            on=["zusage_id", "dok_id"],
+            how="left",
+        )
+        .filter(pl.col("umsetzung_ja").fill_null(False))
+        .select("zusage_id", "vorgang", "rang")
+    )
+    if hits.get_column("rang").max() is not None and int(hits["rang"].max()) > rules.top_rank:  # type: ignore[arg-type]
+        raise PackError(f"kandidaten2.parquet trägt Ränge über pledges.top_rank {rules.top_rank}")
+    joined = zus.join(hits, on="zusage_id", how="left")
+    rows = [
+        (
+            pledge_hash(row["zusage_id"]),
+            keys[row["dok"]].key,
+            keys[row["dok"]].party,
+            row["politikfeld"],
+            row["vorgang"] or "",
+            row["rang"],
+            STAGE if row["vorgang"] else "",
+        )
+        for row in joined.iter_rows(named=True)
+    ]
+    frame = pl.DataFrame(rows, schema=PLEDGES_SCHEMA, orient="row")
+    counts = {
+        d: int(n) for d, n in zus.group_by("dok").agg(pl.col("zusage_id").n_unique()).iter_rows()
+    }
+    paragraphs = {d: int(n) for d, n in para.group_by("dok").len().iter_rows()}
+    docs = pl.DataFrame(
+        [
+            (d.key, d.party, d.kind, d.year, paragraphs.get(d.source, 0), counts.get(d.source, 0))
+            for d in rules.documents
+        ],
+        schema=DOCUMENTS_SCHEMA,
+        orient="row",
+    )
+    try:
+        return check_package(frame, docs, rules)
+    except SchemaError as error:
+        raise PackError(str(error)) from error
+
+
+def pack_pledges(
+    layout: Layout,
+    settings: Settings,
+    target: Path,
+    *,
+    source: Path,
+    force: bool = False,
+    today: dt.date | None = None,
+) -> PackReport:
+    """Das Paket der Zusagen aus den lokalen Messdaten packen: Kennungen und Zählungen, kein Text.
+
+    ``source`` ist ``messdaten/25-versprechen`` (Skripte ``docs/plans/25-versprechen-*.py``). Je Zusage
+    steht eine Zeile ohne Vorgang oder eine je Treffer unter Rang 1 bis 3, mit Hash der Zusage,
+    Dokument, Partei, Politikfeld, Vorgang, Rang und Stufe, dazu eine Tabelle der Dokumente mit den
+    Zahlen ihrer Absätze und Zusagen. **Kein Satz, kein Absatz, kein Stichwort**: ``PackError``, wenn
+    eine Zelle mehr als ein Wort trägt (``enrich.pledges.check_package``) oder ein Zusagesatz
+    der Quelle in einer Zelle steht.
+    """
+    from georep.enrich.pledges import PLEDGES_SCHEMA_VERSION
+
+    claim_target(layout, target)
+    frame, documents = pledge_frames(source, settings)
+    sentences = pl.read_parquet(source / "zusagen.parquet", columns=["satz"]).get_column("satz")
+    cells: set[str] = set()
+    for table in (frame, documents):
+        for name in table.columns:
+            if table.schema[name] == pl.String:
+                cells.update(table.get_column(name).unique().to_list())
+    leaked = [s for s in sentences.to_list() if s in cells]
+    if leaked:
+        raise PackError(f"{len(leaked)} Zusagesätze stehen als Zelle im Paket")
+    files: list[PackedFile] = []
+    skipped: list[str] = []
+    for name, table in zip(PLEDGES_FILES, (frame, documents), strict=True):
+        rel = f"{PLEDGES_DIR}/{name}"
+        destination = target / rel
+        if destination.exists() and not force:
+            skipped.append(rel)
+        else:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            write_parquet(table, destination, schema_version=PLEDGES_SCHEMA_VERSION)
+        files.append(
+            PackedFile(name=rel, bytes=destination.stat().st_size, sha256=sha256_of(destination))
+        )
+    each = frame.group_by("zusage").agg((pl.col("vorgang") != "").sum().alias("n"))
+    figures = (
+        ("Dokumente", documents.height),
+        ("Absätze", int(documents.get_column("absaetze").sum())),
+        ("Zusagen", each.height),
+        ("Zusagen mit Treffer", int((each.get_column("n") > 0).sum())),
+        ("Paare mit Treffer", int(each.get_column("n").sum())),
+        ("Paare geprüft", each.height * settings.pledges.top_rank),
+    )
+    report = PackReport(
+        target=target,
+        files=tuple(files),
+        skipped=tuple(skipped),
+        figures=figures,
+        readme_written=not (target / README_NAME).exists(),
+    )
+    if report.readme_written:
+        write_text(
+            target / README_NAME,
+            pledges_readme(report, settings, today=today or dt.date.today()),
+        )
+    return report
+
+
+def pledges_readme(report: PackReport, settings: Settings, *, today: dt.date) -> str:
+    """Das README des Pakets der Zusagen: Herkunft, Lizenz, Spalten und Prüfsummen, ohne Platzhalter."""
+    profile = settings.default_profile
+    rows = "\n".join(f"| {label} | {_thousands(value)} |" for label, value in report.figures)
+    return f"""# Datenpaket {report.target.name} (Wahlprogramme und Versprechen, {settings.city.name}, gepackt am {today.isoformat()})
+
+Die Zusagen aus den Wahlprogrammen 2020 und der Kooperationsvereinbarung vom Januar 2021 als **Kennungen und
+Zählungen**: welche Zusage (als Hash) zu welchem Dokument, welcher Partei und welchem Politikfeld gehört und
+zu welchem Vorgang des Rates sie nach der zweiten Stufe passt. Vorhaben 25 (`docs/plans/25-versprechen.md`,
+§ 17; `docs/decisions.md`, Punkt 105). Erzeugt mit `georep --profile {profile} pack --pledges --from
+<messdaten/25-versprechen> {report.target}`; `[pledges].package` des Profils zeigt hierher, `bootstrap`
+kopiert die Dateien nach `external/versprechen/`, und der Schritt `pledges` liest sie. Der Ordner wird
+**nur gelesen** (`Layout.guard_writable`).
+
+**Kein Text.** Weder ein Zusagesatz noch ein Absatz noch ein Stichwort eines Programms steht in einer
+Datei (Urheberrecht; die Programme tragen keine freie Lizenz). Jede Zelle hat höchstens ein Wort; `pack`
+bricht ab, wenn eine mehr trägt oder ein Zusagesatz der Quelle als Zelle vorkommt
+(`enrich.pledges.check_package`, `tests/property/test_pledges_props.py`). Die Kennung einer Zusage ist die
+SHA-256-Kurzform (zwölf Stellen) ihrer lokalen Kennung aus Dokument, Seite und Nummer; ohne die lokalen
+Texte lässt sie sich nicht auflösen.
+
+## Herkunft und Lizenz
+
+- Quelle: eigene Berechnung. Ein lokales Sprachmodell (`qwen3.6:27b`) zog die Zusagen aus den Texten der
+  Programme (Quellen und Bestand: `docs/plans/25-quellen.md`; die Texte liegen nur lokal). Für jede Zusage
+  nannte der hybride Abruf (BM25 und Einbettung, Vorhaben 18) die drei nächsten Vorgänge ohne Berichts- und
+  Informationsvorgänge (Messdokument § 15); dasselbe Modell mit einem strengen Prompt entschied je Paar, ob
+  der Vorgang die Zusage umsetzen oder anstoßen will. Die zweite Stufe lief auf **allen** Paaren
+  (`docs/plans/25-versprechen-stufe2-alle.py`); die Präzision wurde nicht neu gemessen, die Stichprobe der
+  Umbaurunde bleibt der Beleg (§ 16).
+- Lizenz: **CC0 1.0** für alle Spalten außer `politikfeld`. Die Daten enthalten sonst keinen geschützten
+  Ausdruck. Die Spalte `politikfeld` trägt Hauptthemen des Comparative Agendas Project (CAP), die das Modell der
+  Zusage zuwies; für sie gilt **CC BY-NC-SA 4.0** wie für die Politikfelder von `themen.html` (Frage 37; Codes
+  nach dem Comparative Agendas Project, German Policy Agendas Project, Breunig, Guinaudeau und Schnatterer 2021).
+  Wer die Spalte weglässt, hat CC0-Daten.
+- **Vorläufig**: α der Kodierer 0,635, unter der vorab festgelegten Schwelle 0,7; gebaut auf Entscheidung
+  (Punkt 105). Zwei lokale Modelle, kein menschlicher Goldstandard, die Präzision ist zirkulär.
+
+## Inhalt mit Prüfsummen (SHA-256)
+
+{report.table()}
+Zusammen {_thousands(report.total_bytes)} Bytes. `tests/unit/test_data_packages.py` hält diese Tabelle gegen die
+Dateien im Repo.
+
+## Zahlen
+
+| Größe | Wert |
+|---|---|
+{rows}
+
+## Spalten
+
+`zusagen.parquet`: `zusage` (Hash), `dokument` (Kennung wie in `[pledges].documents`, etwa `cdu-2020`),
+`partei` (Schlüssel aus `[pledges].parties`; leer bei der Vereinbarung), `politikfeld` (Hauptthema des CAP,
+1 bis 10, 12 bis 21, 23, 99; vom Extraktionsmodell), `vorgang` (OParl-Adresse des Vorgangs aus Vorhaben 14;
+leer, wenn unter Rang 1 bis 3 keiner die zweite Stufe passiert), `rang` (1 bis 3; leer ohne Vorgang), `stufe`
+(`ja`; leer ohne Vorgang). Eine Zusage ohne Treffer hat eine Zeile, eine mit Treffern eine je Vorgang.
+
+`dokumente.parquet`: `dokument`, `partei`, `art` (`programm` oder `vereinbarung`), `jahr`, `absaetze` (Absätze,
+die nach den Regeln der Messung in Betracht kamen), `zusagen`.
+
+## Was im Paket **nicht** liegt
+
+- die Texte der Programme, die Absätze, die Zusagesätze und alles Wörtliche daraus,
+- Parteien ohne Programm (sie stehen im Profil und auf der Seite als „kein Programm gefunden“),
+- die Kodierung und die Messdaten (`validierung/25-versprechen*/`).
 """

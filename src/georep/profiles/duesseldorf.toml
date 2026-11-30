@@ -1231,3 +1231,35 @@ year = 2025
 ballot = 89                    # Ratswahl am 14.09.2025
 begin = 2025-11-01
 end = 2030-10-31
+
+# --- Vorhaben 25: Wahlprogramme und Versprechen (docs/plans/25-versprechen.md, § 17) --------------
+# Nur die Hauptperiode: Programme 2020 und die Kooperationsvereinbarung CDU/GRÜNE vom Januar 2021.
+# Gebaut auf Konrads Entscheidung vom 2026-11-30 (decisions.md, Punkt 105) gegen das vorab festgelegte
+# Kriterium α ≥ 0,7 (gemessen 0,635); die Seite sagt es. Parteien ohne Programm (AfD, Freie Wähler,
+# Die PARTEI, Klimaliste 2020: docs/plans/25-quellen.md, § 3) stehen mit „kein Programm gefunden".
+[pledges]
+enabled = true
+package = "snapshots/duesseldorf-versprechen"  # georep pack --pledges: Kennungen und Zählungen, kein Text
+parties = [
+  { key = "CDU", label = "CDU" },
+  { key = "SPD", label = "SPD" },
+  { key = "GRUENE", label = "Bündnis 90/Die Grünen" },
+  { key = "FDP", label = "FDP" },
+  { key = "Die_Linke", label = "Die Linke" },
+  { key = "AfD", label = "AfD" },
+  { key = "VOLT", label = "Volt" },
+  { key = "TIERSCHUTZ", label = "TIERSCHUTZ hier!" },
+  { key = "FW", label = "Freie Wähler" },
+  { key = "PARTEI", label = "Die PARTEI" },
+  { key = "KLIMALISTE", label = "Klimaliste" },
+]
+documents = [
+  { key = "cdu-2020", source = "cdu20", party = "CDU", kind = "programm", year = 2020, label = "Wahlprogramm 2020" },
+  { key = "spd-2020", source = "spd20", party = "SPD", kind = "programm", year = 2020, label = "Wahlprogramm 2020" },
+  { key = "gruene-2020", source = "gruene20", party = "GRUENE", kind = "programm", year = 2020, label = "Wahlprogramm 2020" },
+  { key = "fdp-2020", source = "fdp20", party = "FDP", kind = "programm", year = 2020, label = "Wahlprogramm 2020" },
+  { key = "linke-2020", source = "linke20", party = "Die_Linke", kind = "programm", year = 2020, label = "Wahlprogramm 2020" },
+  { key = "volt-2020", source = "volt20", party = "VOLT", kind = "programm", year = 2020, label = "Wahlprogramm 2020" },
+  { key = "tierschutz-2020", source = "tsh20", party = "TIERSCHUTZ", kind = "programm", year = 2020, label = "Wahlprogramm 2020" },
+  { key = "koop-2021", source = "koop21", party = "", kind = "vereinbarung", year = 2021, label = "Kooperationsvereinbarung CDU/GRÜNE, Januar 2021" },
+]
