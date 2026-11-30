@@ -1,0 +1,65 @@
+{
+  "vorhaben": "25-versprechen-2",
+  "codebuch_version": "2",
+  "profil": "duesseldorf",
+  "einheit": "pair_with_span",
+  "grundgesamtheit": "kandidaten2.parquet (Ränge 1 bis 3 ohne Berichte) nach der zweiten Stufe; lokal",
+  "einheiten": 10617,
+  "groesse": 89,
+  "kontrollpaare": 20,
+  "seed": 2602,
+  "seed_kontrolle": 2612,
+  "schicht": "dok",
+  "aufteilung": "sequentiell je Dokument bis zum Ziel; N_h aus der Trefferrate der zweiten Stufe geschätzt",
+  "selbstgewichtend": false,
+  "schichten": {
+    "cdu20": {
+      "paare": 1501,
+      "verarbeitet": 150,
+      "treffer": 13,
+      "n_geschaetzt": 121
+    },
+    "spd20": {
+      "paare": 1601,
+      "verarbeitet": 120,
+      "treffer": 13,
+      "n_geschaetzt": 161
+    },
+    "gruene20": {
+      "paare": 2141,
+      "verarbeitet": 64,
+      "treffer": 13,
+      "n_geschaetzt": 408
+    },
+    "koop21": {
+      "paare": 2659,
+      "verarbeitet": 67,
+      "treffer": 13,
+      "n_geschaetzt": 483
+    },
+    "fdp20": {
+      "paare": 1464,
+      "verarbeitet": 223,
+      "treffer": 12,
+      "n_geschaetzt": 73
+    },
+    "linke20": {
+      "paare": 499,
+      "verarbeitet": 113,
+      "treffer": 12,
+      "n_geschaetzt": 49
+    },
+    "volt20": {
+      "paare": 706,
+      "verarbeitet": 189,
+      "treffer": 12,
+      "n_geschaetzt": 41
+    },
+    "tsh20": {
+      "paare": 46,
+      "verarbeitet": 46,
+      "treffer": 1,
+      "n_geschaetzt": 1
+    }
+  }
+}
