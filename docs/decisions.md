@@ -6459,21 +6459,26 @@ mit stärkeren Kodierern nachprüfen, die Präzision liegt aber auch roh unter 0
 **Offen.** Die Bezirksmittel (Frage 51) bleiben als eigenes Vorhaben ungeklärt; die Zahl von Teil a (Anteil an
 den Zuordnungen 0,34 bis 0,39) steht im Messdokument. Der Haushalt unter `fremddaten/haushalt/` bleibt lokal.
 
-## 105. Wahlprogramme und Versprechen: verworfen nach einer Umbaurunde (Vorhaben 25, 2026-11-30)
+## 105. Wahlprogramme und Versprechen: bauen auf Konrads Entscheidung, Kriterium knapp verfehlt (Vorhaben 25, 2026-11-30)
 
-**Ergebnis zuerst.** Vorhaben 25 ist nach seiner vorab festgelegten Regel **verworfen**: kein Schritt `pledges`, keine
-Seite `versprechen.html`. Die Präzision der Zuordnung besteht in Runde 2, das α der Kodierer nicht. Messdokument
+**Ergebnis zuerst.** Nach der vorab festgelegten Regel wäre Vorhaben 25 **verworfen**: die Präzision der Zuordnung
+besteht in der Umbaurunde (0,977), das α der Kodierer nicht (0,635 gegen 0,7). **Konrad hat am 2026-11-30 gegen die
+Regel entschieden**: 0,635 sei nah genug, das Vorhaben wird gebaut. Das ist eine bewusste Abweichung vom
+vorab festgelegten Kriterium und steht hier als solche; sie ändert die Messung nicht. Messdokument
 `docs/plans/25-versprechen.md` (Runde 1 §§ 9 bis 14, Umbaurunde §§ 15 und 16), Labels unter
 `validierung/25-versprechen*/`; Programmtexte und Zusagesätze liegen nur lokal (Urheberrecht).
 
 **Zahlen.** Runde 1: Präzision 0,380 (0,260 bis 0,517), α 0,372. Umbaurunde (Rang 1 bis 3, Berichts- und
-Informationsvorgänge ausgeschlossen, zweite lokale Stufe): Präzision 0,977 (0,892 bis 0,995), streng 0,744, α 0,635
-gegen die Schwelle 0,7. Kontrollpaare 0 von 20 „ja“ in beiden Runden. Erfüllung (Runde 1): α 0,588, also nie auf der Seite.
+Informationsvorgänge ausgeschlossen, zweite lokale Stufe): Präzision 0,977 (0,892 bis 0,995), streng 0,744
+(0,611 bis 0,843), α 0,635, nur reguläre Paare 0,509. Kontrollpaare 0 von 20 „ja“ in beiden Runden. Erfüllung
+(Runde 1): α 0,588, also nie auf der Seite.
 
-**Grenzen.** Die hohe Präzision ist zirkulär: die zweite Stufe und Kodierer A sind dasselbe Modell (88 von 89 Paaren
-für beide „ja“ oder „teilweise“), ihr Recall ist nicht gemessen. Die zweite Stufe lief nur auf der Stichprobe. Kodierer
-lokal, Schlichter ein Modell, kein menschlicher Goldstandard. Nur 9 von 30 Anträgen der Kooperationspartner haben eine
-passende Zusage.
+**Was die Seite deshalb sagen muss.** Die Präzision ist zirkulär (zweite Stufe und Kodierer A sind dasselbe
+Modell; 88 von 89 Paaren „ja“ oder „teilweise“), die zweite Stufe lief nur auf der Stichprobe, ihr Recall ist nicht
+gemessen, die Kodierer sind lokale Modelle, kein menschlicher Goldstandard. Nur 9 von 30 Anträgen der
+Kooperationspartner haben eine passende Zusage. Der Prüfsatz nennt α 0,635 **unter der vorab festgelegten Schwelle**
+(`alpha_genuegt = false`), die Seite zeigt „taucht auf“ als vorläufig, nie „erfüllt“, nur Zählungen, nur die
+Hauptperiode, und sie steht in der Gültigkeitsregel wie andere ungeprüfte Teile.
 
-**Offen.** Die Zählung der Zusagen je Partei (Teil a, 3 558 Zusagen) bleibt ein Befund ohne Zuordnung, lokal. Eine
-Wiederaufnahme brauchte menschliche Kodierer.
+**Nächster Schritt.** Bauplan (Beitrag `pledges`, `versprechen.html`) als § 10 in `25-versprechen.md`, dann Bau;
+vorher die zweite Stufe auf allen Paaren laufen lassen (Näherung der Intervalle entfällt).
