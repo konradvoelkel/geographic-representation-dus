@@ -146,6 +146,10 @@ PROJEKTE: dict[
     ),
 }
 
+PROJEKTE["25-versprechen-2"] = PROJEKTE[
+    "25-versprechen"
+]  # Umbaurunde, Codebuch Fassung 2, gleiche Fragen
+
 
 def lesen(text: str) -> dict[str, Any] | None:
     m = re.search(r"\{.*\}", text, re.S)
