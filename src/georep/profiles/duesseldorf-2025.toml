@@ -80,3 +80,8 @@ package = ""
 [policy_areas]                 # die Vorhersage des Klassifikators (Weg 3b) für diesen Datensatz: ab 2025, nur in der Hauptperiode geprüft (Frage 46, Annahme gilt)
 enabled = true
 package = "snapshots/duesseldorf-2025-politikfelder/processed/politikfelder.parquet"  # georep pack --policy-areas (README dort, CC BY-NC-SA 4.0); bootstrap kopiert nach raw/politikfelder_paket.parquet
+
+# --- Vorhaben 27: Personen und Mandatstyp (docs/plans/27-personen.md, § 10, Punkt 4) ---------------
+[persons]
+election = 2025
+since = 2025-11-01             # Beginn der Ratsperiode; Dokumente davor stammen vom alten Rat

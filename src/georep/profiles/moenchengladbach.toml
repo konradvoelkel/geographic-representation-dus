@@ -585,3 +585,9 @@ package = "snapshots/moenchengladbach-strassenpunkte"  # georep pack --street-po
 [policy_areas]                 # die Vorhersage des Klassifikators (Weg 3b) für diesen Datensatz: explorativ, nirgends in dieser Stadt geprüft (Frage 9.10)
 enabled = true
 package = "snapshots/moenchengladbach-politikfelder/processed/politikfelder.parquet"  # georep pack --policy-areas (README dort, CC BY-NC-SA 4.0); bootstrap kopiert nach raw/politikfelder_paket.parquet
+
+# --- Vorhaben 27: Personen und Mandatstyp (docs/plans/27-personen.md, § 10, Punkt 4) ---------------
+# Nur der Schritt signers (lokal, mit den Listen aus dem Netzlauf von F6); es gibt kein Wahlpaket,
+# also keinen Mandatstyp. Die Rollen sind die des Ratsinformationssystems derselben Software.
+[persons]
+enabled = true

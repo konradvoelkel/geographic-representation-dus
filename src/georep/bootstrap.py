@@ -24,6 +24,8 @@ from loguru import logger
 
 from georep.enrich.embeddings import embedding_files
 from georep.enrich.outcomes import outcome_files
+from georep.enrich.persons import PACKAGE_DIR as ELECTION_DIR
+from georep.enrich.persons import PACKAGE_FILES as ELECTION_FILES
 from georep.enrich.policy_areas import policy_area_files
 from georep.enrich.procedures import procedure_files
 from georep.io import atomic_path
@@ -324,6 +326,12 @@ def bootstrap_from_settings(
         ),
         # Vorhaben 19: die Politikfelder je Dokument, nur mit eingeschaltetem Schritt
         policy_areas=settings.policy_areas.package if settings.policy_areas.enabled else None,
+        # Vorhaben 27: das Wahlpaket, nur wo das Profil eine Wahl nennt
+        elections=(
+            settings.persons.package
+            if settings.persons.enabled and settings.persons.election_of() is not None
+            else None
+        ),
     )
 
 
@@ -344,6 +352,7 @@ def bootstrap(
     street_points: Path | None = None,
     addresses: Path | None = None,
     policy_areas: Path | None = None,
+    elections: Path | None = None,
 ) -> BootstrapReport:
     """Die Eingaben aus ``reference_root`` übernehmen.
 
@@ -386,6 +395,9 @@ def bootstrap(
     (``[policy_areas].package``), kopiert nach ``raw/politikfelder_paket.parquet``, wo der Schritt
     ``policy_areas`` es gegen den Korpus prüft; bringt der eingefrorene Datensatz eine eigene Datei
     mit (die Mini-Fixture), gilt seine, wie bei der Beratungsfolge.
+    ``elections`` ist die Naht von Vorhaben 27: das Wahlpaket (``[persons].package``), dessen drei
+    Tabellen nach ``external/wahl/`` kommen, wo der Schritt ``mandate_types`` sie liest; bringt der
+    eingefrorene Datensatz eigene mit, gelten seine.
     """
     reference = layout.reference_view()
     layout.ensure_dirs()
@@ -446,6 +458,11 @@ def bootstrap(
         areas = policy_area_files(layout).package
         own = policy_area_files(reference).package
         pairs.append((own if own.is_file() else policy_areas, areas))
+    if elections is not None:  # Vorhaben 27
+        for name in ELECTION_FILES:
+            own = reference.external / ELECTION_DIR / name
+            source = own if own.is_file() else elections / "external" / ELECTION_DIR / name
+            pairs.append((source, layout.external / ELECTION_DIR / name))
     for source, target in pairs:
         _copy_input(layout, source, target, report, force=force)
     # Option 02: die zwei Eingaben des Crosswalks, wenn der Schnappschuss sie mitbringt

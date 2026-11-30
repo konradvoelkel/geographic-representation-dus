@@ -33,6 +33,7 @@ from georep.pack import (
     pack_addresses,
     pack_attachments,
     pack_consultations,
+    pack_elections,
     pack_need,
     pack_neighbors,
     pack_outcomes,
@@ -220,7 +221,15 @@ def build_parser() -> argparse.ArgumentParser:
         "--from",
         dest="source",
         type=Path,
-        help="mit --policy-areas: politikfelder.parquet aus 19-politikfelder-training.py --vorhersage",
+        help="mit --policy-areas: politikfelder.parquet aus 19-politikfelder-training.py "
+        "--vorhersage; mit --elections: der Ordner der Ergebnispräsentation (votemanager)",
+    )
+    # Vorhaben 27: das Wahlpaket, ohne Namen und ohne Kennung
+    only.add_argument(
+        "--elections",
+        action="store_true",
+        help="nur das Wahlpaket packen (external/wahl/): Stimmen je Wahlbezirk und Partei, Sitze und "
+        "die Deckung des Mandatstyps, ohne Namen und Kennungen (--from: Ergebnispräsentation)",
     )
     # Vorhaben 16: Hausnummer -> Stimm- und Wahlbezirk, aus dem Archiv der Straßenpunkte
     only.add_argument(
@@ -493,13 +502,15 @@ def _cmd_pack(args: argparse.Namespace, settings: Settings, layout: Layout) -> i
     (Startseite), mit ``--addresses`` nur das Adresspaket (Vorhaben 16), mit ``--policy-areas
     --from <datei>`` nur die Politikfelder je Dokument (Vorhaben 19).
     """
-    if args.policy_areas or args.source is not None:
-        if not (args.policy_areas and args.source is not None):
-            print("Fehler: --policy-areas und --from nur zusammen", file=sys.stderr)
+    if args.policy_areas or args.elections or args.source is not None:
+        if not ((args.policy_areas or args.elections) and args.source is not None):
+            print(
+                "Fehler: --policy-areas und --elections brauchen --from, und umgekehrt",
+                file=sys.stderr,
+            )
             return 2
-        report = pack_policy_areas(
-            layout, settings, args.target, source=args.source, force=args.force
-        )
+        packer = pack_elections if args.elections else pack_policy_areas
+        report = packer(layout, settings, args.target, source=args.source, force=args.force)
         print(report.line())
         print(report.table(), end="")
         return 0

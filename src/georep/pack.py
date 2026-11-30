@@ -1337,3 +1337,191 @@ Tabelle gegen die Dateien im Repo.
 | `wahrscheinlichkeit` | float | Softmax des gewählten Themas, 0 bis 1; leer ohne Rohtext |
 | `abgeschnitten` | bool | Rohtext über {_thousands(areas.chars)} Zeichen oder Eingabe über 256 Token; leer ohne Rohtext |
 """
+
+
+# --- Vorhaben 27: das Wahlpaket (Stimmen je Wahlbezirk und Partei, ohne Namen und Kennungen) ------
+ELECTIONS_DIR = "external/wahl"
+ELECTION_FILES = ("ergebnisse.parquet", "sitze.parquet", "abdeckung.parquet")
+
+
+def pack_elections(
+    layout: Layout,
+    settings: Settings,
+    target: Path,
+    *,
+    source: Path,
+    force: bool = False,
+    today: dt.date | None = None,
+) -> PackReport:
+    """Das Wahlpaket aus der Ergebnispräsentation der Stadt und den lokalen Listen von OParl packen.
+
+    ``source`` ist der Ordner mit ``kw_<jahr>/api/wahl_<id>/`` (Fremddaten, lokal; ``prep.elections``).
+    Je Wahl aus ``[persons.elections]`` entstehen drei Tabellen: ``ergebnisse`` (Stimmen, Anteil,
+    gewonnen und Vorsprung je Wahlbezirk und Partei), ``sitze`` (Sitze je Partei, davon direkt) und
+    ``abdeckung`` (für wie viele Sitze der Mandatstyp bekannt ist). **Kein Name und keine Kennung**:
+    den Abgleich der Namen mit den Ratsmitgliedern aus OParl macht dieser Befehl im Speicher, und nur
+    seine Zählungen kommen ins Paket (Plan § 10, Punkt 1). ``PackError``, wenn eine Datei einen
+    Namen, eine OParl-Adresse oder eine Namensspalte trägt.
+    """
+    from georep.analysis.persons import (
+        COVERAGE_SCHEMA,
+        PersonRules,
+        assign_types,
+        council_seat,
+        coverage,
+        has_name_column,
+        result_table,
+        seats_table,
+    )
+    from georep.enrich.persons import read_members
+    from georep.errors import MissingInputError, SchemaError
+    from georep.prep.elections import read_candidacies, read_seats
+
+    claim_target(layout, target)
+    elections = settings.persons.elections
+    if not elections:
+        raise PackError("persons.elections ist leer; das Profil nennt keine Wahl")
+    rules = PersonRules.from_settings(settings.persons)
+    results: list[pl.DataFrame] = []
+    seats: list[pl.DataFrame] = []
+    covers: list[dict[str, int]] = []
+    names: set[str] = set()
+    try:
+        for election in elections:
+            candidacies = read_candidacies(source, election.year, election.ballot)
+            official = read_seats(source, election.year, election.ballot)
+            lists = read_members(settings, layout, (election.begin, election.end))
+            seated = [
+                m
+                for m in lists.members.values()
+                if council_seat(
+                    m, lists.participants, election.begin, election.end, rules.new_member_days
+                )
+            ]
+            types = assign_types(
+                seated, candidacies, election.begin, election.end, rules.new_member_days
+            )
+            names |= {c.first for c in candidacies} | {c.last for c in candidacies}
+            names |= {m.last for m in lists.members.values()}
+            results.append(result_table(candidacies))
+            seats.append(seats_table(election.year, official, candidacies))
+            covers.append(coverage(election.year, sum(official.values()), types))
+    except (SchemaError, MissingInputError, OSError, ValueError) as error:
+        raise PackError(str(error)) from error
+    frames = {
+        "ergebnisse.parquet": pl.concat(results),
+        "sitze.parquet": pl.concat(seats),
+        "abdeckung.parquet": pl.DataFrame(covers, schema=COVERAGE_SCHEMA),
+    }
+    for name, frame in frames.items():
+        if has_name_column(frame, names):
+            raise PackError(f"{name}: trägt einen Namen oder eine Namensspalte")
+        if any(
+            "http" in str(value)
+            for column in frame.columns
+            if frame.schema[column] == pl.String
+            for value in frame.get_column(column).to_list()
+        ):
+            raise PackError(f"{name}: trägt eine Adresse (OParl-Kennung)")
+    files: list[PackedFile] = []
+    skipped: list[str] = []
+    for name, frame in frames.items():
+        rel = f"{ELECTIONS_DIR}/{name}"
+        destination = target / rel
+        if destination.exists() and not force:
+            skipped.append(rel)
+        else:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            from georep.analysis.persons import PERSONS_SCHEMA_VERSION
+
+            write_parquet(frame, destination, schema_version=PERSONS_SCHEMA_VERSION)
+        files.append(
+            PackedFile(name=rel, bytes=destination.stat().st_size, sha256=sha256_of(destination))
+        )
+    figures: list[tuple[str, int]] = []
+    for cover in covers:
+        year = cover["jahr"]
+        figures += [
+            (f"{year}: Sitze", cover["sitze"]),
+            (f"{year}: Mandatstyp bekannt", cover["bekannt"]),
+            (f"{year}: Nenner (Sitze plus Nachrücker)", cover["nenner"]),
+        ]
+    report = PackReport(
+        target=target,
+        files=tuple(files),
+        skipped=tuple(skipped),
+        figures=tuple(figures),
+        readme_written=not (target / README_NAME).exists(),
+    )
+    if report.readme_written:
+        write_text(
+            target / README_NAME,
+            elections_readme(report, settings, source=source, today=today or dt.date.today()),
+        )
+    return report
+
+
+def elections_readme(
+    report: PackReport, settings: Settings, *, source: Path, today: dt.date
+) -> str:
+    """Das README des Wahlpakets: Herkunft, Lizenz, Spalten und Prüfsummen, ohne Platzhalter."""
+    profile = settings.default_profile
+    rows = "\n".join(f"| {label} | {_thousands(value)} |" for label, value in report.figures)
+    years = ", ".join(str(e.year) for e in settings.persons.elections)
+    return f"""# Datenpaket {report.target.name} (Ratswahl {years}, {settings.city.name}, gepackt am {today.isoformat()})
+
+Das amtliche Ergebnis der Ratswahl je Wahlbezirk und Partei, die Sitze je Partei und eine Zählung, für
+wie viele Sitze der Mandatstyp (direkt gewählt oder über die Liste) bekannt ist. Vorhaben 27
+(`docs/plans/27-personen.md`, § 6 und § 10). Erzeugt mit `georep --profile {profile} pack --elections
+--from <Ergebnispräsentation> {report.target}`; `[persons].package` des Profils zeigt hierher,
+`bootstrap` kopiert die Dateien nach `external/wahl/`, und der Schritt `mandate_types` liest sie. Der
+Ordner wird **nur gelesen** (`Layout.guard_writable`).
+
+**Kein Name und keine Kennung.** Die Bewerber tragen in der Quelle Namen; sie stehen in keiner Datei
+dieses Pakets. Den Abgleich der Bewerber mit den Ratsmitgliedern aus OParl macht `pack` im Speicher, und
+ins Paket kommen nur Zählungen (`abdeckung`). Es gibt keine OParl-Adresse und keine Spalte je Person;
+`tests/unit/test_persons_steps.py` prüft das. Schreibt die Quelle den Namen eines Einzelbewerbers ins Parteifeld,
+steht hier `Einzelbewerber` (`prep.elections`).
+
+## Herkunft und Lizenz
+
+- Quelle: die amtliche Wahlergebnispräsentation der Stadt (votemanager,
+  `https://wep.itk-rheinland.de/vm/prod/kw_<jahr>/{settings.city.ags}/daten/`), geladen am 2026-11-24 mit curl
+  (Ladeprotokoll mit Größe und SHA-256 jeder Datei lokal unter `fremddaten/wahlen/votemanager-<stadt>/`).
+  Verwendet sind `ergebnis_ebene_5_id_<n>_0.json` je Wahlbezirk und `ergebnis_ebene_3_id_1_0.json`
+  (Sitze).
+- Lizenz (wörtlich aus der Quelle): **keine Datenlizenz angegeben**. Die Open-Data-CSV derselben Wahl
+  stehen auf dem Open-Data-Portal der Stadt unter „Datenlizenz Deutschland – Zero – Version 2.0", dort
+  ohne Namen; dieselben Zahlen (Stimmen je Wahlbezirk und Partei) liegen hier als abgeleitetes Paket
+  ohne Namen vor (Frage 27.3, Annahme gilt).
+- Die Zählung der Deckung stammt aus dem Abgleich mit den Personenlisten des Ratsinformationssystems
+  (OParl, Netzlauf von F6), die lokal bleiben.
+
+## Inhalt mit Prüfsummen (SHA-256)
+
+{report.table()}
+Zusammen {_thousands(report.total_bytes)} Bytes. `tests/unit/test_data_packages.py` hält diese Tabelle
+gegen die Dateien im Repo.
+
+## Zahlen
+
+| Größe | Wert |
+|---|---|
+{rows}
+
+## Spalten
+
+`ergebnisse.parquet`: `jahr`, `wahlbezirk`, `partei`, `stimmen`, `anteil` (Prozent), `gewonnen` (der
+Bewerber der Partei gewann den Wahlbezirk), `vorsprung` (Punkte vor der Zweiten beim Gewinner, sonst
+Rückstand auf den Ersten, negativ).
+
+`sitze.parquet`: `jahr`, `partei`, `sitze` (Endergebnis der Stadt), `direkt` (in Wahlbezirken gewonnen).
+
+`abdeckung.parquet`: `jahr`, `sitze`, `nachruecker` (Ratsmitglieder, deren Mitgliedschaft später als 60
+Tage nach Beginn der Ratsperiode beginnt), `nenner` (Sitze plus Nachrücker, mindestens die Zahl der
+Ratsmitglieder), `ratsmitglieder` (die OParl für die Periode nennt), `direkt`, `liste`, `unbekannt`,
+`bekannt` (direkt oder Liste), `eigener_wahlbezirk`.
+
+Die Hauptperiode trägt eine **Lücke**: OParl nennt Ratsmitglieder, die 2025 ausgeschieden sind, nicht mehr
+(Messdokument § 3.2); der Mandatstyp ist dort nicht für alle Sitze bekannt, und die Seite nennt die Zahl.
+"""

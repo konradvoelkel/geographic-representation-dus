@@ -1,0 +1,60 @@
+{% if data.personen %}
+{#
+  Vorhaben 27, Stufe 3 (docs/plans/27-personen.md, § 7 mit § 10): ein Gast auf akteure.html. Das Modell
+  ist ``report.persons.PersonsModel``. Nur Rollen und Zählungen: nie eine Person, nie eine Kennung;
+  die Zellenregel steht in der Berechnung (analysis.persons), die Vorlage zeigt „–" für eine leere Zelle.
+#}
+{% set p = data.personen %}
+{% set c = p.check %}
+{% set ex = " (explorativ)" if p.explorative else "" %}
+<h2>Personen und Mandatstyp{{ ex }}</h2>
+<p>Wer bringt ein Dokument ein, als Person und nicht als Fraktion, und wie ist ein Ratsmitglied in den Rat gekommen: direkt in einem Wahlbezirk oder über die Reserveliste? Dieser Abschnitt zeigt nur Rollen und Zählungen. Er nennt keine Person, und keine Datei dieser Seite trägt einen Namen oder die Kennung einer Person. Eine Zahl für weniger als {{ p.min_cell|num }} Personen steht nicht da („–").</p>
+<div class="pruefung" id="personen-pruefung">
+<h3>Wie geprüft</h3>
+<ul>
+{% if not c.measured %}
+<li><strong>Explorativ</strong>: gemessen ist an {{ c.measured_datasets|join("; ") }}, nicht an diesem Datensatz.</li>
+{% endif %}
+<li><strong>Zuordnung Dokument → Person</strong> {{ c.sentence }}; Einheit ist ein Dokument mit seinem Anfang (6 000 Zeichen). Von {{ c.rule.pairs|num }} Paaren aus Dokument und Person bestätigten die Kodierer {{ c.rule.hits|num }}, gewichtet {{ c.rule.precision|num(3) }} (95-%-Intervall {{ c.rule.low|num(3) }}–{{ c.rule.high|num(3) }}); verlangt war {{ c.rule.criterion|num(2) }}. Rat und Ausschüsse {{ c.rule.council_hits|num }} von {{ c.rule.council_pairs|num }}, Bezirksvertretungen {{ c.rule.district_hits|num }} von {{ c.rule.district_pairs|num }}. Die Kodierer stimmten in allen {{ c.rule.sample|num }} Dokumenten überein (α = {{ c.alpha|num(2) }}){% if c.same_model %}; bei zwei Kodierern desselben Modells ist das ein schwacher Beleg: ihre Fehler sind verwandt{% endif %}.</li>
+</ul>
+<p class="note">Wie gemessen ist, steht im <a href="{{ data.urls.measurement }}">Messdokument</a>; Codebuch, Stichprobe und Prüfung im Ordner <a href="{{ data.urls.check }}">{{ data.urls.check_folder }}</a>.</p>
+</div>
+
+{% if p.has_package %}
+<h3 id="personen-mandatstyp">Direkt und über die Liste</h3>
+{% if p.coverage %}
+{% set k = p.coverage %}
+<p>Der amtliche Endstand der Ratswahl {{ k.year }} nennt {{ k.seats|num }} Sitze. Ob eine Person direkt gewählt wurde oder über die Liste kam, ist für <strong>{{ k.known|num }} von {{ k.denominator|num }} Sitzen</strong> bekannt ({{ k.share|pct(1) }}): {{ k.direct|num }} direkt, {{ k.listed|num }} über die Liste, bei {{ k.unknown|num }} Ratsmitgliedern unsicher. Für einen eigenen Wahlbezirk gilt das bei {{ k.own_district|num }} Sitzen.{% if k.gap %} <strong>Das ist eine Lücke:</strong> das Ratsinformationssystem nennt Ratsmitglieder, die später ausgeschieden sind, nicht mehr, und ihr Mandatstyp lässt sich nicht bestimmen. Aussagen über diese Periode als Ganzes tragen die Zahlen darum nicht.{% endif %}</p>
+{% endif %}
+<div class="scroll"><table id="personen-sitze">
+<thead><tr><th scope="col">Partei</th><th scope="col" class="num">Sitze</th><th scope="col" class="num">direkt</th><th scope="col" class="num">Liste</th></tr></thead>
+<tbody>
+{% for r in p.seats %}
+<tr><th scope="row">{{ r.label }}</th><td class="num">{{ r.seats|num if r.seats is not none else "–" }}</td><td class="num">{{ r.direct|num if r.direct is not none else "–" }}</td><td class="num">{{ r.listed|num if r.listed is not none else "–" }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p class="note">Aus dem amtlichen Endergebnis, ohne Namen. Parteien mit weniger als {{ p.min_cell|num }} Sitzen sind zusammengefasst; ist eine Zelle direkt oder Liste kleiner als {{ p.min_cell|num }} (aber nicht null), fehlen beide Zellen der Zeile, damit die Summe die fehlende nicht verrät.</p>
+<p>Mandatstyp und Partei fallen fast zusammen: wer in einer Partei direkt gewinnt, gewinnt meist alle ihre Wahlbezirke, und die übrigen Parteien ziehen über die Liste ein. Ob direkt Gewählte ihren eigenen Wahlbezirk häufiger nennen als Listengewählte (H1 des Messdokuments), <strong>ist nicht entscheidbar</strong>: das vorab festgelegte Modell hat bei einem Effekt von 1,5 eine Teststärke von nur {{ c.rule.power|num(2) }} und verwirft ohne Effekt in {{ c.rule.type_one|pct(1) }} statt 5 % der Läufe. Festgelegt am {{ data.fixed_on|date_de }} im Commit <a href="{{ data.urls.commit }}"><code>{{ data.fixed }}</code></a>, bevor ein Dokument einer Person zugeordnet war. „Nicht entscheidbar“ heißt: die Prüfung sagt weder ja noch nein, nicht „kein Unterschied“.</p>
+{% endif %}
+
+{% if p.has_signers %}
+<h3 id="personen-zeichnen">Wer zeichnet</h3>
+<p>Zählungen der politischen Dokumente der Ratsperiode (Anträge, Anfragen und andere Initiativen aus der Politik), je Gremienart. Gezählt wird, ob und wie viele Mandatsträger Titel, Briefkopf oder Unterschrift nennen.</p>
+<div class="scroll"><table id="personen-zaehlung">
+<thead><tr><th scope="col">Gremienart</th><th scope="col" class="num">Dokumente</th><th scope="col" class="num">mit Person</th><th scope="col" class="num">eine</th><th scope="col" class="num">zwei</th><th scope="col" class="num">drei und mehr</th><th scope="col" class="num">Paare Rat</th><th scope="col" class="num">Paare Bezirksvertretung</th></tr></thead>
+<tbody>
+{% for r in p.signers %}
+<tr><th scope="row">{{ r.label }}</th><td class="num">{{ r.documents|num }}</td>{% for v in [r.with_person, r.one, r.two, r.three_plus, r.pairs_council, r.pairs_district] %}<td class="num">{{ v|num if v is not none else "–" }}</td>{% endfor %}</tr>
+{% endfor %}
+</tbody></table></div>
+<p class="note">Der Rest hat keinen Unterzeichner, den das Verfahren findet: eine Fraktion ohne Namen, sachkundige Bürger und ausgeschiedene Ratsmitglieder sind nicht erfasst.</p>
+{% endif %}
+{% if p.missing %}
+<p class="note">In diesem Profil fehlt:</p>
+<ul class="note">
+{% for line in p.missing %}
+<li>{{ line }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endif %}

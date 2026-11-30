@@ -3169,6 +3169,97 @@ class PolicyAreas(_Strict):
         return f"xlm-roberta-large@{self.weights_sha256[:8]}"
 
 
+# --- Vorhaben 27: Personen und Mandatstyp (docs/plans/27-personen.md, § 6 und § 10) --------------
+class Election(_Strict):
+    """Eine Ratswahl, deren Ergebnis das Wahlpaket trägt (``georep pack --elections``).
+
+    ``ballot`` ist die Nummer der Wahl in der Ergebnispräsentation der Stadt (votemanager),
+    ``begin`` und ``end`` die Ratsperiode: Dokumente vor ``begin`` stammen noch vom alten Rat.
+    """
+
+    year: int = Field(ge=1900)
+    ballot: int = Field(ge=1)
+    begin: date
+    end: date
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Election:
+        if self.end < self.begin:
+            raise ValueError(f"persons.elections: {self.year} endet vor seinem Beginn")
+        return self
+
+
+class Persons(_Strict):
+    """Personen und Mandatstyp (Vorhaben 27, Stufe 2 und 3, ohne die Prüfung von H1).
+
+    Die Namen der Mandatsträger aus OParl bleiben im Speicher (Plan § 1): ``mandates`` und
+    ``signers`` schreiben nur Kennungen, Rollen und Zählungen, und beide brauchen die lokalen
+    Listen aus dem Netzlauf von F6 (``council.enabled``); auf Pages laufen sie nicht.
+    ``mandate_types`` liest nur das Wahlpaket (``package``) und läuft überall, wo das Profil eines
+    nennt. Regeln und Fenster sind die der Messung (``docs/plans/27-personen-messung.py``); wer sie
+    ändert, misst neu (Gültigkeitsregel des Plans der Phase „Zeigen", § 8). Der Block steht nicht
+    im Settings-Fingerprint: die Schritte tragen ihn als ``extra`` im Stamp (Muster Punkt 53).
+    """
+
+    enabled: bool = False
+    # Die Wahl der Periode dieses Profils (Jahr aus ``elections``) und der erste Tag, ab dem ein
+    # Dokument zählt (Beginn der Ratsperiode); ohne ``since`` gilt ``period.start``
+    election: int = Field(default=0, ge=0)  # 0: das Profil hat keine Wahl, also kein Wahlpaket
+    since: date | None = None
+    package: Path | None = None  # Wahlpaket, ein Pfad; ``bootstrap`` kopiert nach external/wahl/
+    elections: list[Election] = []
+    # Rollen in OParl: freier Text; reguläre Ausdrücke, die Sprache des Ratsinformationssystems
+    member_role: str = ""  # die Rolle „Mitglied" in Rat und Bezirksvertretung
+    council_role: str = ""  # Ratsmitglied (nicht „beratendes Ratsmitglied")
+    district_role: str = ""  # Bezirksvertreter, Bezirksbürgermeister
+    staff_role: str = ""  # Fraktionsmitarbeiter, Geschäftsführung, Verwaltung: kein Mandat
+    # Fraktion → die Fraktion, in der sie sitzt (Volt sitzt in der Fraktion der SPD)
+    fraction_merge: dict[str, str] = {}
+    # Zuordnung Dokument → Person (§ 3.3)
+    title_roles: str = ""  # Rollenbezeichnung vor dem Namen im Titel
+    greeting: str = ""  # der Gruß vor der Unterschrift
+    greeting_end: str = ""  # wo die Unterschrift endet
+    head_end: str = ""  # wo der Absender im Briefkopf endet (die Anrede an den Empfänger)
+    window: int = Field(default=400, ge=1)  # Zeichen von Briefkopf und Unterschrift
+    tolerance_days: int = Field(default=14, ge=0)  # Mandat am Datum, mit Toleranz
+    new_member_days: int = Field(default=60, ge=0)  # Nachrücker: Beginn nach dem so vielten Tag
+    min_cell: int = Field(default=5, ge=2)  # Zellenregel: unter so vielen Personen keine Zahl
+
+    @field_validator("package", mode="before")
+    @classmethod
+    def _empty_is_none(cls, value: object) -> object:
+        return None if value in ("", None) else value
+
+    @field_validator(
+        "member_role", "council_role", "district_role", "staff_role", "title_roles", "greeting",
+        "greeting_end", "head_end",
+    )  # fmt: skip
+    @classmethod
+    def _compiles(cls, value: str) -> str:
+        try:
+            re.compile(value)
+        except re.error as error:
+            raise ValueError(f"persons: {value!r} ist kein regulärer Ausdruck ({error})") from error
+        return value
+
+    @model_validator(mode="after")
+    def _complete(self) -> Persons:
+        years = [e.year for e in self.elections]
+        if len(set(years)) != len(years):
+            raise ValueError(f"persons.elections: ein Jahr steht zweimal in {years}")
+        if self.election and self.election not in years:
+            raise ValueError(f"persons.election: {self.election} steht nicht in persons.elections")
+        if self.package is not None and not self.election:
+            raise ValueError("persons.package braucht persons.election (welche Wahl gilt hier)")
+        if self.enabled and not (self.greeting and self.title_roles and self.head_end):
+            raise ValueError("persons.enabled braucht die Regeln (greeting, title_roles, head_end)")
+        return self
+
+    def election_of(self) -> Election | None:
+        """Die Wahl dieses Profils; ``None``, wo es keine nennt."""
+        return next((e for e in self.elections if self.election and e.year == self.election), None)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="GEOREP_",
@@ -3235,6 +3326,7 @@ class Settings(BaseSettings):
     places: PlacesSettings = PlacesSettings()  # Vorhaben 16: Ortsbezug
     votes: Votes = Votes()  # Vorhaben 28: Abstimmungen je Tagesordnungspunkt (Ebene A)
     policy_areas: PolicyAreas = PolicyAreas()  # Vorhaben 19: Politikfelder nach dem CAP
+    persons: Persons = Persons()  # Vorhaben 27: Personen und Mandatstyp
 
     @property
     def base_profile(self) -> str:
@@ -3394,6 +3486,8 @@ class Settings(BaseSettings):
         Vorhaben 16: ``places.package`` ist ein Pfad; die Kopie des Pakets steht im Stamp von
         ``places``.
         Vorhaben 28: ``votes.fixed_on`` ist Anzeige wie bei 22; Wortregel, Zeiträume und Commit zählen.
+        Vorhaben 27: ``[persons]`` steht ganz draußen; die Schritte ``mandates``, ``signers`` und
+        ``mandate_types`` tragen den Block als ``extra`` (``georep.enrich.persons.persons_digest``).
         Vorhaben 19: ``[policy_areas]`` steht ganz draußen. Der Block betrifft nur den Schritt
         ``policy_areas``: das Paket ist ein Pfad, seine Kopie steht als Eingabe in dessen Stamp,
         und ``chars`` und ``weights_sha256`` trägt er als ``extra`` (Muster Punkt 53).
@@ -3476,6 +3570,9 @@ class Settings(BaseSettings):
                 "votes": {"fixed_on"},
                 # Vorhaben 19: nur der Schritt policy_areas liest den Block; sein Stamp trägt ihn
                 "policy_areas": True,
+                # Vorhaben 27: nur die drei Schritte von persons lesen den Block; ihr Stamp trägt
+                # ihn als ``extra``, das Wahlpaket ist ein Pfad (seine Kopie ist Eingabe)
+                "persons": True,
             },
         )
         return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]

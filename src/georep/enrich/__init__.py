@@ -104,6 +104,7 @@ from georep.enrich.functions import CONTRIBUTION as FUNCTIONS  # noqa: E402  (Vo
 from georep.enrich.identifiers import CONTRIBUTION as IDENTIFIERS  # noqa: E402  (Vorhaben 12)
 from georep.enrich.need import CONTRIBUTION as NEED  # noqa: E402  (Vorhaben 22)
 from georep.enrich.outcomes import CONTRIBUTION as OUTCOMES  # noqa: E402  (Vorhaben 26)
+from georep.enrich.persons import CONTRIBUTION as PERSONS  # noqa: E402  (Vorhaben 27)
 from georep.enrich.places import CONTRIBUTION as PLACES  # noqa: E402  (Vorhaben 16)
 from georep.enrich.policy_areas import CONTRIBUTION as POLICY_AREAS  # noqa: E402  (Vorhaben 19)
 from georep.enrich.procedures import CONTRIBUTION as PROCEDURES  # noqa: E402  (Vorhaben 14)
@@ -122,6 +123,7 @@ CONTRIBUTIONS: tuple[Contribution, ...] = (
     PLACES,  # hinter 11: liest die Abschnitte
     IDENTIFIERS,
     SUMMARIES,
+    PERSONS,  # Vorhaben 27: liest Korpus, Urheber, Gremien und Rohtext; das Wahlpaket
     VOTES,
     POLICY_AREAS,  # Vorhaben 19 am Ende (Plan der Phase „Zeigen“, § 10 Punkt 3): liest das Paket
 )

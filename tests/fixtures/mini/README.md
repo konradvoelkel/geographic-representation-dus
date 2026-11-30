@@ -49,6 +49,10 @@ Stimm- und Wahlbezirk, keine Koordinate, dazu `quellen.json` unverändert (Herku
 Prüfsumme des Archivs im README des Pakets). Die Mini-Kette liest es statt des Pakets, wie die
 Bedarfsdaten; ohne Rohtext schlägt sie darin nichts nach. `expected/` kennt es nicht.
 
+`external/wahl/` (seit 2026-11-30, Vorhaben 27): das Wahlpaket `snapshots/duesseldorf-wahl/external/wahl/`
+unverändert kopiert (Stimmen je Wahlbezirk und Partei, Sitze, Deckung des Mandatstyps; keine Namen, keine
+Kennungen), damit der Schritt `mandate_types` in der Mini-Kette läuft. `expected/` kennt es nicht.
+
 `expected/`: die sieben Ausgaben des Altcodes der Arbeit (pandas, FlashText) auf genau diesen
 Eingaben, erzeugt am 2026-10-11 auf dem Stand des Tags `v0.2.0`. Sie sind der Golden Master für
 die Polars-Kette und werden nicht neu erzeugt.

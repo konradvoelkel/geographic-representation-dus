@@ -1208,3 +1208,26 @@ start = 2025-12-01
 [policy_areas]                 # die Vorhersage des Klassifikators (Weg 3b) für diesen Datensatz: die Hauptperiode, die einzige geprüfte (Messdokument § 4.2, Makro-F1 0,704)
 enabled = true
 package = "snapshots/duesseldorf-politikfelder/processed/politikfelder.parquet"  # georep pack --policy-areas (README dort, CC BY-NC-SA 4.0); bootstrap kopiert nach raw/politikfelder_paket.parquet
+
+# --- Vorhaben 27: Personen und Mandatstyp (docs/plans/27-personen.md, § 6 und § 10) ---------------
+# Hauptperiode: das Wahlpaket trägt den Mandatstyp (Düsseldorf 2020), die Dokumente zählen ab der
+# konstituierenden Sitzung. Der Mandatstyp gilt in dieser Periode nur für 62 von 94 Sitzen als
+# bekannt: der OParl-Server nennt Ratsmitglieder, die 2025 ausgeschieden sind, nicht mehr (§ 3.2);
+# die Seite nennt die Lücke aus dem Paket. Die Schritte mandates und signers brauchen die lokalen
+# Listen der Personen (council.enabled, Netzlauf von F6) und laufen auf Pages nicht.
+[persons]
+enabled = true
+election = 2020
+since = 2020-11-01             # Beginn der Ratsperiode (§ 42 GO NRW: der 1. November nach der Wahl); Dokumente davor stammen vom alten Rat
+package = "snapshots/duesseldorf-wahl"  # georep pack --elections: Stimmen je Wahlbezirk und Partei, Sitze, Zählungen; keine Kennung, kein Name. bootstrap kopiert nach external/wahl/
+fraction_merge = { VOLT = "SPD" }  # Volt sitzt in der Fraktion SPD/Volt (§ 2.1)
+[[persons.elections]]
+year = 2020
+ballot = 61                    # votemanager-ID der Ratswahl am 13.09.2020
+begin = 2020-11-01
+end = 2025-10-31
+[[persons.elections]]
+year = 2025
+ballot = 89                    # Ratswahl am 14.09.2025
+begin = 2025-11-01
+end = 2030-10-31

@@ -789,3 +789,21 @@ enabled = false
 package = ""                   # Paket snapshots/<profil>-politikfelder (georep pack --policy-areas --from <datei>); bootstrap kopiert nach raw/politikfelder_paket.parquet. Ein Pfad
 chars = 1500                   # Rohtext in der Eingabe des Klassifikators: Titel und so viele Zeichen, Leerraum zusammengezogen (Messdokument § 8.8, wie schreibe_eingabe() des Messskripts); geändert ist es eine andere Eingabe als die gemessene
 weights_sha256 = "80ca2a823bd191c26f6f8c4be0f425ed90c1507c657e78468391ea57f9cab309"  # SHA-256 von training-3b/beste/model.safetensors (Messdokument § 3.4: 80ca2a82…09, nachgerechnet 2026-11-28); jede Zeile des Pakets trägt xlm-roberta-large@ und die ersten acht Ziffern. Die Gewichte (2,24 GB) liegen nicht im Repo
+
+# --- Vorhaben 27: Personen und Mandatstyp (docs/plans/27-personen.md, § 6 und § 10) ----------------
+[persons]                      # wer ein Dokument einbringt (Titel, Briefkopf, Unterschrift) und welchen Mandatstyp ein Ratsmitglied hat; nur Rollen und Zählungen kommen auf die Seite, nie ein Name. Aus, bis ein Stadtprofil einschaltet. Der Block steht nicht im Settings-Fingerprint, die Schritte tragen ihn im Stamp
+enabled = false
+# Die Rollen sind die Sprache des Ratsinformationssystems (freier Text an der Mitgliedschaft), keine Stadt; Vorgaben der Messung vom 2026-11-24 (§ 2.1, § 3.3). Geändert sind sie ein neues Verfahren und brauchen eine neue Messung (Gültigkeitsregel des Plans der Phase „Zeigen“, § 8)
+member_role = '^Mitglied$'     # die Rolle „Mitglied" in der Organisation von Rat oder Bezirksvertretung
+council_role = '(?<!beratendes )Ratsmitglied'  # „beratendes Ratsmitglied" steht in den Bezirksvertretungen und hat immer eine Ratsmitgliedschaft daneben (163 von 163)
+district_role = 'Bezirksvertretungsmitglied|BV-Mitglied|Bezirksbürgermeister'
+staff_role = 'Mitarbeiter|Geschäftsführ|Informationssystem|Personalrat|Verwaltung'  # kein Mandat: Fraktionsmitarbeiter, Geschäftsführung, Verwaltung, Personalrat
+# Zuordnung Dokument → Person (§ 3.3): jeder Name nur aus der geschlossenen Liste der Mandatsträger, nie aus freiem Text erkannt
+title_roles = '\b(?:Ratsherrn?|Ratsfrau|Ratsmitglied(?:s|es)?|Herrn?|Frau|Bezirksvertreter(?:in|s|n)?|Bezirksverordnete[nr]?|Stadtverordnete[nr]?)\b\s+((?:\S+\s*){1,4})'  # Rollenbezeichnung vor dem Namen im Titel; Gruppe 1 sind die folgenden Worte
+greeting = 'Mit\s*freundlichen\s*Gr[üu](?:ß|ss)en|Freundliche\s*Gr[üu](?:ß|ss)e|Viele\s*Gr[üu](?:ß|ss)e|\bgez\.|\bGez\.'  # der erste Gruß hinter dem Kopf; dahinter steht die Unterschrift
+greeting_end = 'f\.\s*d\.\s*R|F\.\s*d\.\s*R|für\s*die\s*Richtigkeit|Anlage|Seite\s*\d|Beratungsfolge|Quelle'  # hier endet die Unterschrift: nicht „f. d. R." (die Geschäftsstelle), nicht die Anlage
+head_end = '\bAn\b|Bezirksbürgermeister|Oberbürgermeister|Vorsitzend|Ausschussvorsitz|\bHerrn\b|Betrifft|Betreff|Sehr\s+geehrte'  # hier endet der Absender im Briefkopf: dahinter steht der Empfänger, der nie zugeordnet wird
+window = 400                   # Zeichen von Briefkopf und Unterschrift, in denen ein voller Name gesucht wird (Messung § 3.3)
+tolerance_days = 14            # ein Mandat gilt am Datum des Dokuments mit dieser Toleranz davor und danach
+new_member_days = 60           # ein Ratsmitglied, dessen Mitgliedschaft später als so viele Tage nach Beginn der Ratsperiode beginnt, ist Nachrücker (§ 3.2)
+min_cell = 5                   # Zellenregel (§ 7): keine Zahl für eine Zelle mit weniger Personen; sie gilt in der Berechnung, nicht erst in der Vorlage

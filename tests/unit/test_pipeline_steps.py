@@ -27,6 +27,7 @@ from georep.analysis.cycles import CYCLE_TESTS_SCHEMA_VERSION, CYCLES_SCHEMA_VER
 from georep.analysis.functions import FUNCTIONS_SCHEMA_VERSION
 from georep.analysis.lexicon import VOCABULARY_SCHEMA_VERSION
 from georep.analysis.outcomes import OUTCOMES_SCHEMA_VERSION
+from georep.analysis.persons import PERSONS_SCHEMA_VERSION
 from georep.analysis.votes import VOTES_SCHEMA_VERSION
 from georep.council import COUNCIL_SCHEMA_VERSION
 from georep.enrich.places import PLACES_SCHEMA_VERSION
@@ -125,6 +126,10 @@ VERSIONS = {
     "votes": VOTES_SCHEMA_VERSION,
     # Vorhaben 19: ein Schritt, zwei Dateien aus dem Paket (``georep.enrich.policy_areas``)
     "policy_areas": POLICY_AREAS_SCHEMA_VERSION,
+    # Vorhaben 27: drei Schritte, ein Modul (``georep.enrich.persons``)
+    "mandates": PERSONS_SCHEMA_VERSION,
+    "signers": PERSONS_SCHEMA_VERSION,
+    "mandate_types": PERSONS_SCHEMA_VERSION,
 }
 
 
@@ -290,6 +295,7 @@ def test_only_the_report_topics_and_vocabulary_steps_carry_an_extra(
     assert found["page_zeit"] == found["report"]
     assert found["page_themen"] == found["report"]
     assert sorted(name for name, extra in found.items() if extra) == [
+        "mandate_types",
         "page_akteure",
         "page_bedarf",
         "page_themen",

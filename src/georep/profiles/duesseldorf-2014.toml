@@ -139,3 +139,11 @@ quality_required = false
 [policy_areas]                 # die Vorhersage des Klassifikators (Weg 3b) für diesen Datensatz: 2014 bis 2020, nur in der Hauptperiode geprüft (Frage 46, Annahme gilt)
 enabled = true
 package = "snapshots/duesseldorf-2014-politikfelder/processed/politikfelder.parquet"  # georep pack --policy-areas (README dort, CC BY-NC-SA 4.0); bootstrap kopiert nach raw/politikfelder_paket.parquet
+
+# --- Vorhaben 27: Personen und Mandatstyp (docs/plans/27-personen.md, § 10, Punkt 4) ---------------
+# Kein Wahlpaket: 2014 gibt es kein Ergebnis mit Namen online (Frage 27.2). Nur der Schritt signers
+# (lokal); mandate_types entfällt, und die Seite sagt es.
+[persons]
+election = 0
+since = 2014-05-25             # kein Beginn der Ratsperiode belegt; alle Dokumente der Periode zählen (der Tag der Wahl, wie period.start)
+package = ""

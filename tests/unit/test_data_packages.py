@@ -91,6 +91,9 @@ PACKAGES = (
     Package(
         "snapshots/moenchengladbach-politikfelder", limit=256 * 1024, native=False, readme=True
     ),
+    # Vorhaben 27: Stimmen je Wahlbezirk und Partei, Sitze und Deckung des Mandatstyps; keine
+    # Kennung, kein Name (18 276 Bytes am 2026-11-30)
+    Package("snapshots/duesseldorf-wahl", limit=256 * 1024, native=False, readme=True),
 )
 # Alle zusammen, als zweite grobe Schranke: 174 580 489 Bytes = 166,49 MiB am 2026-11-23 (92,5 %
 # der Grenze; Mönchengladbach wuchs mit Punkt 65 um 819 292 Bytes, die drei Textstores sind seit

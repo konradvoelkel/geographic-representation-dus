@@ -6482,3 +6482,46 @@ Hauptperiode, und sie steht in der Gültigkeitsregel wie andere ungeprüfte Teil
 
 **Nächster Schritt.** Bauplan (Beitrag `pledges`, `versprechen.html`) als § 10 in `25-versprechen.md`, dann Bau;
 vorher die zweite Stufe auf allen Paaren laufen lassen (Näherung der Intervalle entfällt).
+
+## (ohne Nummer) Personen und Mandatstyp: Datengrundlage gebaut, H1 nicht entscheidbar (Vorhaben 27, 2026-11-30)
+
+**Ergebnis zuerst.** Vorhaben 27 ist nach `docs/plans/27-personen.md` (§ 5 und § 10) **gebaut, eingeschränkt**: der Beitrag
+`27-personen` mit den Schritten `mandates`, `signers` und `mandate_types`, dem Wahlpaket `snapshots/duesseldorf-wahl/` und
+einem Gast `personen` auf `akteure.html`. Die Prüfung von H1 ist **nicht gebaut und nicht entscheidbar**; die Seite sagt es
+mit der Festlegung (Commit `038699e`), nie als „kein Unterschied". Die Nummer vergibt der Supervisor.
+
+**Was gebaut ist.**
+- `mandates` und `signers` brauchen die lokalen Listen aus F6 (`council.enabled`, `raw/persons.jsonl` und weitere) und
+  laufen **nicht auf Pages**: die Namen der Mandatsträger gehören nicht ins Repo, und ein Paket mit Kennungen löste sie über die
+  OParl-API auf (Frage 27.4). `mandate_types` liest nur das Wahlpaket und läuft überall, wo das Profil eines nennt.
+- Das Wahlpaket trägt Stimmen je Wahlbezirk und Partei, die Sitze je Partei und eine Zählung der Deckung (`abdeckung`), **keinen
+  Namen und keine Kennung**. `georep pack --elections --from <Ergebnispräsentation>` gleicht Bewerber und Ratsmitglieder im
+  Speicher ab; nur die Zählungen kommen ins Paket, und `pack` bricht ab, wenn eine Datei einen Namen, eine Namensspalte oder eine
+  Adresse trägt. Deckung gerechnet: Hauptperiode 62 von 94 Sitzen (53 mit eigenem Wahlbezirk), laufende Periode 92 von 93 (82),
+  wie im Messdokument (§ 3.2).
+- Zellenregel (keine Zahl für weniger als fünf Personen) in der Berechnung (`analysis.persons.seat_cells`, `signer_summary`), mit
+  hypothesis-Tests. **Eine Null bleibt sichtbar** (sie nennt niemanden: „die CDU hat keinen Listensitz" ist der Befund); eine Zelle von eins
+  bis vier fällt weg, und mit ihr die Gegenzelle der Zeile, sonst verriete die Summe sie.
+- Downloads: `mandate` (ohne die Kennung der Person), `n_personen` (je Dokument die Zahl, nie ein Paar), `unterzeichner_gremien`,
+  `mandatstyp_sitze`, `mandatstyp_deckung`. `dokumente_personen.parquet` (Paare mit Kennung) bleibt lokal.
+
+**Abweichungen vom Bauplan (§ 6 und § 10).**
+1. **Kein `processed/mandatstyp.parquet` je Person.** § 10, Punkt 1 verlangt ein Paket ohne Kennung; dann kann kein Schritt den
+   Mandatstyp einer Person kennen. `mandate_types` schreibt stattdessen Sitze je Partei und Mandatstyp und die Deckung.
+2. **Das Paket trägt zusätzlich `sitze` und `abdeckung`** (Zählungen, keine Personendaten), weil Pages sonst weder die Sitze je
+   Mandatstyp noch die Lücke „62 von 94" zeigen könnte.
+3. **Auf Pages fehlt der Teil „Wer zeichnet"** und die Downloads `mandate`, `n_personen`, `unterzeichner_gremien`: sie brauchen die
+   lokalen Listen. Die Seite sagt es. Ein zweites Paket nur mit Zählungen je Dokument wäre möglich (offen, nicht gebaut).
+4. `dokumente_personen.parquet` trägt `start` und `ende` des Belegs im Rohtext (leer beim Titelweg) und die Spalte `rolle`; es ist
+   keine F3-Spannendatei, weil der Titel nicht im Rohtext steht.
+5. **Titel als Wörter.** Die Messung schnitt „Dr" auch aus „Drescher" und „Phil" aus „Philipp", auf beiden Seiten des Vergleichs.
+   Die Regel vergleicht jetzt Wörter; jeder Treffer der Messung bleibt ein Treffer. Hauptperiode gemessen am Lauf: 7 377 Paare
+   gegen 7 207 der Messung (Titel 860 gegen 831, Unterschrift 6 284 gegen 6 143, Briefkopf 233); Dokumente mit Person 5 367 von
+   8 645. Die Präzision 194/194 gilt für die Regel der Messung; die 170 zusätzlichen Paare sind nicht kodiert. Die Gültigkeitsregel des
+   Plans der Phase „Zeigen" (§ 8) verlangt dafür eine Stichprobe vor einer Aussage über Einzelpaare; die Seite nennt die Messung.
+6. Die Schalter: `persons.enabled` im Profil, `council.enabled` lokal. In `duesseldorf-2014` und Mönchengladbach läuft nur `signers`
+   (lokal), `mandate_types` entfällt.
+
+**Grenzen.** Zwei Kodierer desselben Modells (`claude-opus-5-5`), voll einig: ein schwacher Beleg; die Gegenprüfung mit einem anderen Modell
+(Frage 19) bleibt Rückstand. Der Mandatstyp gilt in der Hauptperiode nur für 62 von 94 Sitzen. 2014–2020 und Mönchengladbach haben
+keinen Mandatstyp.
