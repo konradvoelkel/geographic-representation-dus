@@ -2,6 +2,17 @@
 
 Ein Eintrag je Version, die Änderungen aus Sicht eines Nutzers, neueste oben. Versionen sind Git-Tags.
 
+## 0.51.0 (2026-12-01), Wahlprogramme und Versprechen
+
+- **Neu: Seite `versprechen.html`** (`docs/decisions.md`, Punkte 105 und 107, Vorhaben 25), nur Hauptperiode: je Partei
+  und Politikfeld, wie viele Zusagen der Wahlprogramme (und der Vereinbarung CDU/GRÜNE) in Anträgen „auftauchen“;
+  787 von 3 558 Zusagen (22,1 %), je Rang 1 bis 3. Parteien ohne Programm heißen „kein Programm gefunden“. Das
+  Paket `snapshots/duesseldorf-versprechen/` trägt nur Kennungen und Zählungen, keinen Text; Tabellen
+  `zusagen_partei` (CC0) und `zusagen_feld` (CC BY-NC-SA 4.0 wegen der CAP-Codes).
+- **Vorläufig**: Messung α 0,635 liegt unter der vorab festgelegten Schwelle 0,7; gebaut auf Konrads Entscheidung
+  vom 2026-11-30, Seite und Prüfsatz nennen das. Erfüllung wird nicht gezeigt. Alle anderen Seiten byte-gleich
+  (A/B-Bau), Textprüfung gegen Programmsätze: 0 Treffer.
+
 ## 0.50.0 (2026-11-30), Personen und Mandatstyp
 
 - **Neu: Abschnitt „Personen“ auf `akteure.html`** (`docs/decisions.md`, Punkt 106, Vorhaben 27): nur Rollen und

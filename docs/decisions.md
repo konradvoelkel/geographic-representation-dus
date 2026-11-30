@@ -6526,7 +6526,7 @@ mit der Festlegung (Commit `038699e`), nie als „kein Unterschied". Die Nummer 
 (Frage 19) bleibt Rückstand. Der Mandatstyp gilt in der Hauptperiode nur für 62 von 94 Sitzen. 2014–2020 und Mönchengladbach haben
 keinen Mandatstyp.
 
-## Wahlprogramme und Versprechen: als Zählungen gebaut, vorläufig, Politikfelder unter der Lizenz der Codes (Vorhaben 25, Stufe 2 und 3, 2026-11-30)
+## 107. Wahlprogramme und Versprechen: als Zählungen gebaut, vorläufig, Politikfelder unter der Lizenz der Codes (Vorhaben 25, Stufe 2 und 3, 2026-11-30)
 
 **Ergebnis zuerst.** Vorhaben 25 ist nach `docs/plans/25-versprechen.md`, § 17 und Punkt 105 **gebaut, eingeschränkt**: der Beitrag
 `25-versprechen` mit dem Schritt `pledges`, dem Paket `snapshots/duesseldorf-versprechen/`, den Downloads `zusagen_partei` und
