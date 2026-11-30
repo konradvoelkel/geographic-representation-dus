@@ -585,3 +585,32 @@ zweite Zahl entscheidet.
 | 27.15 | Kodier-Lücke: gleiche Nachnamen verschiedener Personen (auch in verschiedenen Bezirksvertretungen); nur Nachnamen zu erheben reicht nicht | 25 der 194 bestätigten Paare sind über den Nachnamen allein nicht von einer zweiten Person zu trennen (§ 4.1) | im Codebuch .2 Vor- und Nachname erheben, lokal |
 
 ## 10. Änderungen durch die Synergie (füllt der Supervisor)
+
+**Stand 2026-11-30, vom Supervisor vor dem Bau.** Die Fragen 43 und 44 sind mit den Annahmen aus § 9 beantwortet
+(27.3 ja für Stimmen je Wahlbezirk und Partei ohne Namen; 27.4 Kennungen nur lokal und in `labels-kennungen.csv`,
+auf der Seite nur Zählungen). Die Punkte 27.1, 27.2 und 27.5 bleiben bei „nein", H1 bleibt „nicht entscheidbar".
+Gebaut wird § 6 mit diesen Änderungen:
+
+1. **Kein Download je Paar mit Kennung.** `dokumente_personen.parquet` bleibt lokal (nicht im Paket, nicht in den
+   Downloads); ins Register und in die Downloads geht nur `n_personen` je Dokument (§ 7). Das Paket
+   `snapshots/<profil>-wahl/` trägt Stimmen je Wahlbezirk und Partei, **keine** Kennung der Person (die Kennung braucht
+   nur der lokale Abgleich in `georep pack --elections`); damit gibt es nichts, was über die OParl-API einen Namen
+   auflöst. Ein Test prüft, dass keine Datei im Paket eine OParl-Personen-URL enthält.
+2. **Abschnitt auf `akteure.html` nach dem Muster der Abschnitte aus 15 und 28** (V1-Haken, nicht neue Unterseite);
+   die Zellenregel (keine Zahl für weniger als fünf Personen) gilt in der Berechnung, nicht erst in der Vorlage,
+   und hat einen hypothesis-Test.
+3. **Urheber statt Fraktion**: `signers` liest `dokumente_urheber` aus 15; die Fraktion am Datum kommt aus
+   `fraktionen` (Backlog 42 ist dieselbe Wurzel: die Partei der Person nie aus `parteien` des Dokuments).
+4. **Hauptperiode mit Lücke**: Die Seite nennt „Mandatstyp bekannt für 62 von 94 Sitzen" (62/94 aus dem
+   Paket gerechnet, nicht von Hand); 2014–2020 und Mönchengladbach nur `signers`, `mandate_types` entfällt.
+5. **Schritt-Registrierung** nach dem Stand von `main` (Register-Haken `sections`, `guete.json`, `spalten.html`
+   sind seit 0.41.0 da); die Schemaversion je Schritt aus der Modulkonstante; Schnappschuss von `georep steps`
+   und die Zählungen in `architecture.md` und den Downloads werden mit angepasst.
+6. **Kein Modelllauf, keine Kodierung, kein Netz**: die Validierung aus Stufe 1 gilt (194/194, schwacher Beleg,
+   zwei Kodierer desselben Modells); die Seite sagt das. Eine Gegenprüfung mit anderem Modell nach Frage 19 ist
+   Rückstand, kein Hindernis (nicht-blockierend, 20 Fälle).
+
+**Aufwand.** Ein Bau-Agent (Sonnet), rein CPU, einen Tag; Stufe 2 und 3 in einem Bau (wie 16, 28 und 19), dann
+Abnahme durch den Supervisor am A/B-Bau (Seiten ohne den neuen Abschnitt bleiben byte-gleich) und am Text der
+Seite. Version nach dem Muster der Phase (Minor), Entscheidungspunkt 106.
+
