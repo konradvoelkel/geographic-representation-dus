@@ -255,3 +255,25 @@ Besteht auch Runde 2 nicht, ist das Vorhaben verworfen; die Zählung der Zusagen
 - **Nachziehen von Teil d entfiel** (41 Treffer, 30 gezogen). Die Stichprobe von d und e wurde wie vorab bestimmt erst nach den Labels von c gezogen und vor der Kodierung von d und e committet (Commit 729dd12).
 - **Das Skript** bekam nach dem Regel-Commit den Nachzug, die Teile d und e und die Auswertung dazu und die Hilfsfunktion `paar_aufgabe`; die Regeln (§ 9) sind unverändert.
 - **Offen:** Frage 52 (Umbaurunde jetzt, mit welchen Kodierern) in `docs/plans/fragen-2026-11.md`. Die Mönchengladbach-Programme sind nicht gesammelt (Frage 49), 2014 und 2025 folgen nur nach Bestehen.
+
+## 15. Umbaurunde (Runde 2), vorab festgelegt am 2026-11-30
+
+Konrad hat die Umbaurunde freigegeben (Frage 52) und **lokale Kodierer** verlangt (A `qwen3.6:27b`, B `gemma4:latest`; keine Claude-Kodierer); Schlichtung und blinde
+Gegenprüfung macht der Bau-Agent, diesmal die Schlichtung mit dem **vollen Ausschnitt**. Festgelegt **vor der Ziehung der frischen Stichprobe** (Commit „Regeln der Umbaurunde 25
+vorab“); es gibt keine zweite Umbaurunde, besteht Runde 2 nicht, ist das Vorhaben verworfen. Skript `docs/plans/25-versprechen-runde2.py`, Codebuch Fassung 2
+`validierung/25-versprechen-2/codebuch.toml`. Extraktion (Teil b, 0,869) bleibt unverändert; Teil d und e werden nicht wiederholt.
+
+**Regeländerungen (aus dem Entwurf § 13).**
+1. Kandidaten: Rang 1 bis 3 statt 1 bis 10 (derselbe hybride Abruf, gleiche Zusagen).
+2. Berichts-, Informations- und Einladungsvorgänge scheiden aus dem Pool aus: Titel mit Bericht, Information, Vorstellung, Einladung, Sachstand, „Stand der/des/von“ (Konstante `TITEL_BERICHT`)
+   oder ein Antragsblock (400 Zeichen ab dem ersten „Antrag:“, „Beschlussdarstellung:“ oder „Beschlussvorschlag“) mit Bitte um Bericht, Vorstellung, Information, Einladung oder Auskunft (`BLOCK_BERICHT`).
+3. Zweite Stufe: `qwen3.6:27b` beurteilt jedes verbleibende Paar mit einem eigenen strengen Prompt (`S2_REGELN`, Gegenfrage, Ausschnitt 2 500 Zeichen) und gibt nur `ja` weiter.
+   Weil die zweite Stufe fast 10 000 Paare hätte, läuft sie **nur auf der Stichprobe**: je Dokument werden die Paare in der Folge `rank(2602, Paar)` (ohne die Paare der Stichprobe von Runde 1) der Stufe vorgelegt,
+   bis das Ziel an Durchgängen erreicht ist (CDU, SPD, GRÜNE, Vereinbarung je 13, die übrigen je 12; höchstens 250 Paare je Dokument). Die Grundgesamtheit je Dokument ist die Zahl der Paare der Rang-1-bis-3-Liste;
+   die Zahl der Durchgänge schätzt (Ziel − 1)/(verarbeitet − 1) · Paare (unverzerrt bei Abbruch nach dem Ziel-ten Treffer). Die Präzision wird mit diesen N_h hochgerechnet (Kish, Wilson); roh daneben.
+4. Kontrollpaare wie in Runde 1 (20, Seed 2612), Gegenprüfung 20 von 120 (Seed 2615), blind, voller Ausschnitt.
+5. Codebuch Fassung 2: Schärfungen (a) bis (e) im Text (Berichte nein, `teilweise` nur mit benanntem Teil, Erhalt statt Ausbau nein, Einzelobjekt gegen stadtweite Zusage teilweise, anderer Gegenstand nein).
+
+**Kriterium unverändert (§ 4, § 9)**: Präzision der Zuordnung (mild, hochgerechnet) ≥ 0,8, α in Teil c ≥ 0,7, Kontrollpaare höchstens 15 % ja, Extraktion ≥ 0,8 (Runde 1: 0,869); sonst verworfen.
+Bei Bestehen nur ein Bauplan-Entwurf (§ 5). **Bekannte Schwäche**: Stufe 2 und Kodierer A sind dasselbe Modell; ein Paar, das Stufe 2 passiert, sieht A schon mit anderem Prompt; die Endlabels entscheidet die Schlichtung.
+

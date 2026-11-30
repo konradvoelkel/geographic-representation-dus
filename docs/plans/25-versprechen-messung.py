@@ -380,11 +380,13 @@ def pool_ids(layout: Layout) -> set[str]:
     return set(funktion.filter(pl.col("instrument").is_in(POOL_INSTRUMENTE))["id"].to_list())
 
 
-def kandidaten() -> None:
+def kandidaten(
+    ziel: str = "kandidaten.parquet", tiefe: int = TIEFE, ausschluss: set[str] | None = None
+) -> None:
     cfg = settings()
     layout = Layout.from_settings(cfg)
     zus = pl.read_parquet(LOKAL / "zusagen.parquet")
-    pool = pool_ids(layout)
+    pool = pool_ids(layout) - (ausschluss or set())
     emb_cfg = cfg.embeddings
     # Einheiten und Stückvektoren wie in georep.search.query.embedding_ranking
     files = embedding_files(layout)
@@ -462,10 +464,10 @@ def kandidaten() -> None:
                         "score": score,
                     }
                 )
-                if place == TIEFE:
+                if place == tiefe:
                     break
         print(f"{min(lo + block, q.shape[0])}/{q.shape[0]} Zusagen", flush=True)
-    pl.DataFrame(rows).write_parquet(LOKAL / "kandidaten.parquet")
+    pl.DataFrame(rows).write_parquet(LOKAL / ziel)
     print(f"{len(rows)} Kandidatenpaare für {zus.height} Zusagen")
 
 
