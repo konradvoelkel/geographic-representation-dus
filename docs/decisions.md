@@ -6458,3 +6458,22 @@ mit stärkeren Kodierern nachprüfen, die Präzision liegt aber auch roh unter 0
 
 **Offen.** Die Bezirksmittel (Frage 51) bleiben als eigenes Vorhaben ungeklärt; die Zahl von Teil a (Anteil an
 den Zuordnungen 0,34 bis 0,39) steht im Messdokument. Der Haushalt unter `fremddaten/haushalt/` bleibt lokal.
+
+## 105. Wahlprogramme und Versprechen: verworfen nach einer Umbaurunde (Vorhaben 25, 2026-11-30)
+
+**Ergebnis zuerst.** Vorhaben 25 ist nach seiner vorab festgelegten Regel **verworfen**: kein Schritt `pledges`, keine
+Seite `versprechen.html`. Die Präzision der Zuordnung besteht in Runde 2, das α der Kodierer nicht. Messdokument
+`docs/plans/25-versprechen.md` (Runde 1 §§ 9 bis 14, Umbaurunde §§ 15 und 16), Labels unter
+`validierung/25-versprechen*/`; Programmtexte und Zusagesätze liegen nur lokal (Urheberrecht).
+
+**Zahlen.** Runde 1: Präzision 0,380 (0,260 bis 0,517), α 0,372. Umbaurunde (Rang 1 bis 3, Berichts- und
+Informationsvorgänge ausgeschlossen, zweite lokale Stufe): Präzision 0,977 (0,892 bis 0,995), streng 0,744, α 0,635
+gegen die Schwelle 0,7. Kontrollpaare 0 von 20 „ja“ in beiden Runden. Erfüllung (Runde 1): α 0,588, also nie auf der Seite.
+
+**Grenzen.** Die hohe Präzision ist zirkulär: die zweite Stufe und Kodierer A sind dasselbe Modell (88 von 89 Paaren
+für beide „ja“ oder „teilweise“), ihr Recall ist nicht gemessen. Die zweite Stufe lief nur auf der Stichprobe. Kodierer
+lokal, Schlichter ein Modell, kein menschlicher Goldstandard. Nur 9 von 30 Anträgen der Kooperationspartner haben eine
+passende Zusage.
+
+**Offen.** Die Zählung der Zusagen je Partei (Teil a, 3 558 Zusagen) bleibt ein Befund ohne Zuordnung, lokal. Eine
+Wiederaufnahme brauchte menschliche Kodierer.
