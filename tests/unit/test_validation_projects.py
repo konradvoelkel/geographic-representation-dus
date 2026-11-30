@@ -60,6 +60,7 @@ TWO_MODELS = {
     "21-geld": ("qwen3.6:27b", "gemma4:latest", "claude-sonnet-5-5"),
     "21-geld-2": ("qwen3.6:27b", "gemma4:latest", "claude-sonnet-5-5"),
     "25-versprechen": ("qwen3.6:27b", "gemma4:latest", "claude-sonnet-5-5"),
+    "25-versprechen-2": ("qwen3.6:27b", "gemma4:latest", "claude-sonnet-5-5"),
     "25-versprechen-zusagen": ("qwen3.6:27b", "gemma4:latest", "claude-sonnet-5-5"),
     "25-versprechen-erfuellung": ("qwen3.6:27b", "gemma4:latest", "claude-sonnet-5-5"),
     "25-versprechen-recall": ("qwen3.6:27b", "gemma4:latest", "claude-sonnet-5-5"),

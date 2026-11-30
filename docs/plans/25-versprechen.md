@@ -1,6 +1,6 @@
 # Vorhaben 25: Wahlprogramme und Versprechen — Messplan Stufe 1
 
-**Stand 2026-11-29: Stufe 1 gemessen (Hauptperiode 2020 bis 2025), Urteil umbauen (§ 12), Umbaurunde entworfen und nicht ausgeführt (§ 13).** Die §§ 1 bis 8 sind der Messplan, § 9 die vor Extraktion und Kodierung festgelegten Regeln (Commit 50ce82a); die §§ 10 bis 14 tragen die Messung. Ersetzt das überholte Briefing (Meta-Plan § 11 „25“). Quellen und
+**Stand 2026-11-30: Stufe 1 gemessen (Hauptperiode 2020 bis 2025), Urteil umbauen (§ 12), Umbaurunde gelaufen (§ 15, § 16): verworfen, weil α 0,635 unter 0,7 liegt.** Die §§ 1 bis 8 sind der Messplan, § 9 die vor Extraktion und Kodierung festgelegten Regeln (Commit 50ce82a); die §§ 10 bis 14 tragen die Messung. Ersetzt das überholte Briefing (Meta-Plan § 11 „25“). Quellen und
 Bestand: [25-quellen.md](25-quellen.md) (24 Programme, 3 Vereinbarungen, Texte nur lokal unter
 `fremddaten/programme/`, urheberrechtlich geschützt). Eingaben auf `main`: 14 (Vorgänge), 18 (Einbettungen,
 Nachbarn), 26 (Beschlusslage), 15 (gemeinsame Anträge, Urheber). Lehren aus 21 sind eingearbeitet (§ 6).
@@ -276,4 +276,36 @@ vorab“); es gibt keine zweite Umbaurunde, besteht Runde 2 nicht, ist das Vorha
 
 **Kriterium unverändert (§ 4, § 9)**: Präzision der Zuordnung (mild, hochgerechnet) ≥ 0,8, α in Teil c ≥ 0,7, Kontrollpaare höchstens 15 % ja, Extraktion ≥ 0,8 (Runde 1: 0,869); sonst verworfen.
 Bei Bestehen nur ein Bauplan-Entwurf (§ 5). **Bekannte Schwäche**: Stufe 2 und Kodierer A sind dasselbe Modell; ein Paar, das Stufe 2 passiert, sieht A schon mit anderem Prompt; die Endlabels entscheidet die Schlichtung.
+
+## 16. Ergebnis der Umbaurunde und Urteil: verworfen (2026-11-30)
+
+**Kriterium (§ 4, § 9, § 15): Präzision ≥ 0,8, α ≥ 0,7, Kontrollpaare höchstens 15 % ja, Extraktion ≥ 0,8. Die Präzision besteht, α nicht (0,635). Urteil: verworfen** (keine zweite
+Umbaurunde; kein Bauplan). Kodierer lokal (A `qwen3.6:27b`, B `gemma4:latest`), Schlichtung (25 Einheiten, **voller Ausschnitt**) und blinde Gegenprüfung (20 Fälle, Seed 2615) durch den Bau-Agenten.
+
+| Maß | Runde 1 | Runde 2 |
+|---|---|---|
+| Kandidaten je Zusage | 10 | 3, ohne Berichtsvorgänge, nach der zweiten Stufe |
+| Paare, die die zweite Stufe passieren (geschätzt) | – | 1 337 von 10 674 (12,5 %); je Dokument 1 (TIERSCHUTZ) bis 483 (Vereinbarung) |
+| Einheiten | 120 (100 + 20) | 109 (89 + 20; TIERSCHUTZ hier! trägt nur ein Paar) |
+| **Präzision mild, hochgerechnet** | 0,380 (0,260 bis 0,517) | **0,977 (0,892 bis 0,995)**; roh 88 von 89 = 0,989 (Wilson 0,939 bis 0,998) |
+| Präzision streng (teilweise halb) | 0,227 | 0,744 (0,611 bis 0,843) |
+| Endlabels der regulären | ja 14, teilweise 27, nein 59 | ja 47, teilweise 41, nein 1 |
+| **α der Kodierer** (nominal) | 0,372 | **0,635** (κ 0,634; gleich 84 von 109; nur reguläre 0,509) |
+| A / B: ja oder teilweise | 39 / 64 von 120 | 89 / 91 von 109 |
+| **Kontrollpaare**, Endlabel ja | 0 von 20 | 0 von 20 |
+| Gegenprüfung (20, blind, voll): A / B / Endlabel | 16 / 11 / 17 | 17 / 16 / 19 |
+
+**Befund.** Die Regeln haben getan, was § 13 vermutete: Berichtsvorgänge und die Rangbänder 4 bis 10 raus, eine strenge zweite Stufe, und die Präzision steigt von 0,38 auf 0,98. Dass sie so hoch ausfällt, hat zwei Gründe, die
+das Urteil nicht ändert, aber lesen helfen: (1) die Stichprobe zieht nur Paare, die die zweite Stufe (dasselbe Modell wie Kodierer A, anderer Prompt) schon als ja bezeichnet hat; fast alle Paare sind dann auch für A und B
+ja oder teilweise, 88 von 89. Die Zahl misst darum, ob die Kette aus Stufe 2 und Kodierung zu einem Urteil kommt, kaum, ob ein unabhängiges Urteil es auch täte. (2) Die Präzision gilt für die 12,5 % der Paare, die die
+Stufe passieren; wie viele echte Umsetzungen sie verwirft (Recall der zweiten Stufe), ist nicht gemessen. α bleibt unter der Schwelle (0,635 gegen 0,7): nach den Kontrollpaaren liegt die Unschärfe weiter bei `ja` gegen
+`teilweise` gegen `nein` bei Paaren desselben Gegenstands (Einzelobjekt gegen stadtweite Zusage, Teilschritt gegen Ganzes); mit Treffer ja/nein zusammengefasst wäre α wegen des fast leeren `nein` nicht definiert. Die Schlichtung
+folgte A in 16 und B in 9 von 25 Fällen. Streng gezählt (teilweise halb) liegt die Präzision bei 0,744, also unter 0,8.
+
+**Abweichungen.** (1) Die zweite Stufe lief nur auf der Stichprobe, nicht auf allen 10 674 Paaren (§ 15, Regel 3); die Grundgesamtheit je Dokument ist aus der Trefferrate geschätzt, die Intervalle sind
+entsprechend nur Näherungen. (2) TIERSCHUTZ hier! ist mit einem Paar vertreten (46 Paare, ein Durchgang). (3) Die Kontrollpaare entstammen demselben Verfahren wie in Runde 1, aber andere Zusagen.
+(4) Schlichter und Gegenprüfer sind dieselbe Instanz; das Endlabel stimmt mit dem blinden Urteil in 19 von 20 Fällen überein. (5) Kein menschlicher Goldstandard.
+
+**Was bleibt.** Die Zählung der Zusagen je Partei (§ 10) und der Befund, dass ein Verfahren mit enger Kandidatenliste, ohne Berichtsvorgänge und mit strenger zweiter Stufe die Zuordnung sauber trifft, aber ein
+unabhängiges, zwischen Kodierern reproduzierbares Urteil (α ≥ 0,7) mit lokalen Modellen nicht erreicht. Eine Seite mit Zählungen (Zusagen je Partei) bleibt möglich und braucht keine Zuordnung.
 
