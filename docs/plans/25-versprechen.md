@@ -309,3 +309,49 @@ entsprechend nur Näherungen. (2) TIERSCHUTZ hier! ist mit einem Paar vertreten 
 **Was bleibt.** Die Zählung der Zusagen je Partei (§ 10) und der Befund, dass ein Verfahren mit enger Kandidatenliste, ohne Berichtsvorgänge und mit strenger zweiter Stufe die Zuordnung sauber trifft, aber ein
 unabhängiges, zwischen Kodierern reproduzierbares Urteil (α ≥ 0,7) mit lokalen Modellen nicht erreicht. Eine Seite mit Zählungen (Zusagen je Partei) bleibt möglich und braucht keine Zuordnung.
 
+
+## 17. Bauplan (Stufe 2 und 3 in einem Bau), Supervisor 2026-11-30
+
+Grundlage: Entscheidungspunkt 105 (Konrad: bauen, obwohl α 0,635 unter 0,7; vorläufig, nur Zählungen, nur Hauptperiode).
+Dieser Abschnitt hat Vorrang vor § 5.
+
+1. **Vorlauf, lokal (kein Repo-Eintrag außer Skript und Zahlen)**: die zweite Stufe (§ 15, Punkt 3) läuft auf **allen**
+   Rang-1-bis-3-Paaren der Hauptperiode (rund 10 700 Paare, hochgerechnet etwa 6 bis 7 GPU-Stunden; unter
+   `flock /media/konrad/xtraspace/georep/gpu-queue/gpu.lock`, in Blöcken mit Wiederaufnahme, Zwischenstand auf
+   xtraspace). Die Näherung der Intervalle aus § 16 entfällt; die Präzision wird **nicht** neu gemessen, die Stichprobe von
+   Runde 2 bleibt der Beleg. Erst wenn der Lauf fertig ist, wird gebaut.
+2. **Paket** `snapshots/duesseldorf-versprechen/` (`georep pack --pledges`, README mit Quelle, Größe, SHA-256 wie bei den
+   anderen Paketen): je Zusage eine Zeile mit `zusage` (Hash aus Dokumentkennung und Absatznummer, kein Text), `dokument`
+   (Programm oder Vereinbarung, als Kennung `cdu-2020` usw.), `partei`, `politikfeld` (19), `vorgang` (Kennung aus 14, auch
+   leer), `rang`, `stufe` (`ja`/`teilweise`). **Kein Zusagesatz, kein Absatz, kein wörtliches Stichwort** (Konrad, Frage 7.1);
+   `pack` bricht ab, wenn eine Spalte Text trägt (Länge, Zeichenklasse). Dazu `dokumente.parquet` (Dokumentkennung, Partei,
+   Art, Jahr, Zahl Absätze, Zahl Zusagen). Größe unter 1 MiB; Pakete zusammen unter 180 MiB.
+3. **Beitrag `pledges`** (`src/georep/enrich/pledges.py`, nach dem Muster von `votes` und `persons`): ein Schritt
+   `pledges`, der das Paket liest und `processed/zusagen_*.parquet` schreibt (Zählungen je Partei, Dokument, Politikfeld,
+   Treffer-Quote). Kein Modell, kein Netz, Schema-Version aus der Modulkonstante. Die Extraktion und die zweite Stufe
+   bleiben Skripte (`docs/plans/25-versprechen-*.py`), keine Schritte, weil sie die Programmtexte brauchen, die nicht ins Repo
+   dürfen.
+4. **Seite `versprechen.html`** (Hauptperiode; für die anderen Profile keine Seite), höchstens 80 KB, ohne Karte, im Rahmen der
+   Unterseiten (Hauptperiode zusammen unter 1 MB, jetzt 665 KB): Tabelle je Partei (Programm gefunden ja/nein, Zahl der
+   Zusagen, Zahl mit Treffer unter den Rang-1-bis-3-Vorgängen), je Politikfeld, die Vereinbarung CDU/GRÜNE getrennt;
+   **dieselbe Darstellung für alle Parteien**, Parteien ohne Programm heißen „kein Programm gefunden“. Sätze: „taucht auf“,
+   nie „erfüllt“ oder „gehalten“; Recall nur als Größenordnung (6 von 9, Intervall 0,35 bis 0,88).
+5. **Prüfsatz und Ausnahme**: `guete.json` bekommt die Kennzahlen aus Runde 2 mit `alpha_genuegt = false` und einem Feld
+   `ausnahme = "Punkt 105"`. Der Generator zeigt sonst nur Kennzahlen mit `alpha_genuegt = true`; hier soll er die Zahlen
+   **zeigen** und den Satz „α 0,635 unter der vorab festgelegten Schwelle 0,7; gebaut auf Entscheidung von Konrad am
+   2026-11-30 (Punkt 105)“ voranstellen. Der Bau-Agent prüft, wie der Generator das heute löst, und macht die kleinste
+   Änderung. Dazu die Grenzen im Klartext: zwei lokale Modelle, kein menschlicher Goldstandard, die Präzision ist zirkulär
+   (§ 16), Erfüllung nicht gemessen (α 0,588), nur 9 von 30 Anträgen der Kooperationspartner haben eine passende Zusage.
+6. **Register und Downloads**: Tabellen `zusagen_partei` und `zusagen_feld` (CSV, ohne Text), Spalten in `spalten.html` und
+   `schema.json`; Lizenz CC0 wie der Rest (die Daten enthalten keinen geschützten Ausdruck); Eintrag in `details.html` nur,
+   wenn das Budget (unter 1 MB) hält.
+7. **Verträge und Tests** (rot zuerst, Test und Änderung in einem Commit mit rotem Lauf im Body): hypothesis „keine
+   Paketspalte enthält mehr als ein Wort Text" und „kein Absatz der Programme (lokal geprüft, im Test an erfundenen Texten)
+   erscheint in Paket oder Seite"; Zusagen je Partei summieren sich zur Gesamtzahl; Treffer-Quote zwischen 0 und 1;
+   Seite ohne Programm einer Partei zeigt „kein Programm gefunden". Mini-Fixture mit erfundenen Zusagen.
+8. **Abnahme**: A/B-Bau (alle Seiten außer `versprechen.html`, `details.html`, `spalten.html`, `schema.json` byte-gleich);
+   Textprüfung der Seite auf wörtliche Programmtexte (lokaler Scan aller Programmsätze ab acht Wörtern gegen Seite und Paket);
+   Budgets messen; `nox` lint, typecheck, deps, test einzeln. Entscheidungspunkt ohne Nummer (der Supervisor vergibt 107),
+   kein CHANGELOG, keine Version, kein Tag, kein Push.
+9. **Was nicht gebaut wird**: Erfüllung, die Perioden 2014 und 2025, Vergleich der Programme untereinander, Zusagetexte
+   oder Stichwörter, eine Seite für Mönchengladbach.
