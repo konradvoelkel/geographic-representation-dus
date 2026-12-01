@@ -315,16 +315,6 @@ nächsten Stichprobe: ob bei geringer erwarteter Uneinigkeit die untere Wilson-G
 Stichprobe von vornherein Einheiten beider Klassen enthalten muss, damit α trägt (bei 22 etwa auch
 Dokumente anderer Klassen). Für 22 selbst gilt das Ergebnis, wie es vorab festgelegt war.
 
-## 41. Literatur der Phase „Zeigen“
-
-Aufgenommen am 2026-11-28 mit dem Abschluss der Phase (Meta-Plan § 9, Phase 5). Die Seiten der Phase
-zitieren Quellen, die im Literaturabschnitt von `details.html` fehlen: das Comparative Agendas Project
-(Breunig, Guinaudeau, Schnatterer 2021, `themen.html`), die WZB-Studie zur Zustimmung zu Anträgen der
-AfD (Schwelle 18,8 %, H28.3 in `docs/plans/28-abstimmungen.md`), Robinson (1950) zum ökologischen
-Fehlschluss (`bedarf.html`) und, wenn zitiert, Elsässer, Hense, Schäfer (2021). Nach den Regeln in
-`src/georep/report/literatur.toml` nachschlagen (DOI, Seiten, Zugriff) und eintragen; das Messdokument von 22
-markiert seine Angaben als „aus dem Gedächtnis".
-
 ## 42. Antragserfolg je Partei: Fraktion statt Partei
 
 Aufgenommen am 2026-11-29 aus Punkt 103. `analysis/votes.py` (R4, Antragserfolg je Partei in 28) liest

@@ -154,3 +154,35 @@ venue = "OParl, Quelltext auf GitHub (MIT)"
 url = "https://github.com/OParl/validator"
 accessed = 2026-10-13
 note = "Prüft einen OParl-Server gegen die Spezifikation und macht damit sichtbar, wie verschieden die Server sie auslegen. Dieses Vorhaben validiert stattdessen beim Lesen: jede Antwort geht durch ein Datenmodell, und ein fehlendes oder falsch getyptes Feld ist ein Fehler an der Grenze, nicht später in der Rechnung. Der Quelltext wurde zuletzt im Dezember 2020 angefasst."
+
+# --- Quellen der Phase „Zeigen“ (docs/todo.md, Punkt 41) ------------------------------------------
+
+[[literature]]
+key = "breunig-2021-policy-agendas"
+authors = "Christian Breunig, Benjamin Guinaudeau, Tinette Schnatterer"
+title = "Policy agendas in Germany – database and descriptive insights"
+year = 2021
+venue = "The Journal of Legislative Studies 29 (4), S. 485–497, Taylor & Francis"
+doi = "10.1080/13572334.2021.2010395"
+accessed = 2026-12-01
+note = "Beschreibt die deutsche Datenbank des Comparative Agendas Project, deren Politikfeld-Codes die Seite „Themen“ für ihre Zuordnung der Dokumente benutzt (Lizenz der Codes: CC BY-NC-SA 4.0). Die Arbeit kodiert Regierungserklärungen, Wahlprogramme und weitere Agenden von Hand; dieses Vorhaben ordnet Ratsdokumente automatisch denselben Feldern zu und weist die Güte der Zuordnung auf der Seite aus."
+
+[[literature]]
+key = "schroeder-2025-brandmauer"
+authors = "Wolfgang Schroeder, Daniel Ziblatt, Florian Bochert"
+title = 'Is the Brandmauer ("firewall") breaking from below? Party cooperation with the "Alternative for Germany (AfD)" in all German local government councils (2019-2024)'
+year = 2025
+venue = "WZB Discussion Paper SP V 2025-501en, Wissenschaftszentrum Berlin für Sozialforschung"
+url = "https://ideas.repec.org/p/zbw/wzbtod/315200.html"
+accessed = 2026-12-01
+note = "Über 11 000 Sitzungen auf Kreisebene: in rund 81,2 % der Fälle, in denen eine Zusammenarbeit möglich war, fand keine mit der AfD statt; die Zustimmung zu Anträgen der AfD ist die Vergleichsgröße (18,8 %) der Hypothese H28.3 auf der Seite „Akteure“. Die Studie betrachtet Kreise, diese Seite eine kreisfreie Stadt, der Vergleich ist daher nur ein Anhalt."
+
+[[literature]]
+key = "robinson-1950-ecological"
+authors = "W. S. Robinson"
+title = "Ecological Correlations and the Behavior of Individuals"
+year = 1950
+venue = "American Sociological Review 15 (3), S. 351–357"
+doi = "10.2307/2087176"
+accessed = 2026-12-01
+note = "Der Ursprung des ökologischen Fehlschlusses: Zusammenhänge zwischen Gebietsmerkmalen sagen nichts sicher über Einzelne aus. Die Seite „Bedarf“ vergleicht Wahlbezirke mit Zählungen; ihre Befunde gelten für Bezirke, nie für Personen oder Gruppen darin."
