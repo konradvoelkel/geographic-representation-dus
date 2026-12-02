@@ -877,3 +877,51 @@ also, mit Vorbehalt**, und der Vorbehalt ist nicht klein:
 Die Verteilung der Felder ist in beiden Perioden die der Hauptperiode (10 Verkehr am häufigsten: 25 von 78
 und 21 von 76 im Konsens); 3b gibt in 2014–2020 12 von 100 Dokumenten die 21 Flächen, im Konsens sind es 5 von
 78, wie schon in der Hauptperiode (12 gegen 9 im Gold) die Neigung zu viel Flächen.
+
+### Nachtrag 2026-12-02 (abends): Gold von Sonnet an denselben 200 Dokumenten
+
+Auf Konrads Anweisung kodierte **Sonnet 5.5** (ein Agent, eine Instanz) die 200 Dokumente der Stichprobe
+selbst: Codebuch 2026-11.23.1 und derselbe Ausschnitt (Titel, Dokumentart, 4 000 Zeichen Rohtext) wie bei den
+Kodierern der Hauptperiode, Fragen `politikfeld` und `unsicher`, in 10 Blöcken zu 20, **blind** (vor dem
+Vergleich weder 3b-Vorhersagen noch Konsens-Labels gesehen). Labels (nur Kennung, Periode, Frage, Label):
+`validierung/19-politikfelder/labels-perioden-sonnet.csv`. Maße, Bootstrap (2 000 Ziehungen, Seed 20261123,
+gepaart) und Kriterium wie oben; die Rechnung reproduziert die Zahlen gegen den Konsens (0,759 und 0,898).
+
+| | 2014–2020 (100) | ab 2025 (100) |
+|---|---|---|
+| **Makro-F1 von 3b gegen Sonnet** (Bootstrap 95 %) | **0,667** (0,528–0,808) | **0,564** (0,468–0,742) |
+| Genauigkeit von 3b gegen Sonnet (Wilson) | 0,79 (0,70–0,86) | 0,81 (0,72–0,87) |
+| Makro-F1 von 2B gegen Sonnet | 0,310 | 0,228 |
+| 3b minus 2B, Punktwert (2,5-%-Perzentil) | +0,357 (+0,172) | +0,336 (+0,231) |
+| Kriterium (≥ 0,70 und vor 2B) | **nicht erfüllt** (vor 2B ja, 0,70 nein) | **nicht erfüllt** (vor 2B ja, 0,70 nein) |
+| zum Vergleich: Makro-F1 gegen den Konsens | 0,759 | 0,898 |
+| 3b gegen Sonnet, Genauigkeit auf den Konsens-Dokumenten (78 / 76) | 0,846 | 0,895 |
+| 3b gegen Sonnet, Genauigkeit auf den übrigen (22 / 24) | 0,59 | 0,54 |
+| Makro-F1 nur über Klassen mit ≥ 5 Gold-Dokumenten (Nebenmaß, nachträglich; 7 Klassen je Periode) | 0,777 | 0,833 |
+| α Sonnet–qwen3.6:27b (Genauigkeit) | 0,875 (0,89) | 0,830 (0,85) |
+| α Sonnet–gemma4 (Genauigkeit) | 0,747 (0,78) | 0,752 (0,78) |
+| α Sonnet gegen den Konsens (gleich: Dokumente) | 0,940 (74 von 78) | 0,923 (71 von 76) |
+| Sonnet „unsicher = ja“ | 45 | 42 |
+
+Beide Perioden zusammen (200): Makro-F1 0,572 (0,503–0,720), Genauigkeit 0,80. Zum Vergleich die Hauptperiode
+gegen Opus: Makro-F1 0,704, Genauigkeit 0,837, über Klassen mit ≥ 5 Gold-Dokumenten 0,78 (13 Klassen).
+
+**Urteil: das vorab festgelegte Kriterium ist in keiner Periode erfüllt, die Annahme von Frage 46 trägt in
+dieser Form nicht.** 3b ist beide Male klar besser als die Ausschussabbildung (Differenz im 2,5-%-Perzentil
+über 0), aber der Makro-F1 liegt unter 0,70: 2014–2020 knapp (das Intervall reicht bis 0,81), ab 2025 deutlich.
+Der Konsens war das zu freundliche Maß: der Abschlag gegenüber dem Konsens beträgt 0,09 (2014–2020) und 0,33
+(ab 2025), auf der Hauptperiode waren es 0,12; ab 2025 war die Hochrechnung „rund 0,78“ also zu gut. Auf den
+22 und 24 Dokumenten, bei denen qwen und gemma4 uneins sind, trifft 3b nur zu 54 bis 59 % Sonnets Label.
+Einordnung: die Genauigkeit (0,79 und 0,81) liegt nahe an der Hauptperiode (0,837); der niedrige Makro-F1
+kommt aus 16 bis 17 Klassen bei 100 Dokumenten, von denen rund ein Drittel mit ein bis drei Dokumenten besetzt ist;
+über die Klassen mit mindestens fünf Gold-Dokumenten liegt er mit 0,78 und 0,83 auf dem Niveau der
+Hauptperiode. Das Nebenmaß wurde nach dem Ergebnis gewählt und ändert das Urteil nach dem Kriterium nicht.
+Folgerung für die Seite (Vorschlag, nicht beschlossen): für die beiden anderen Perioden „an je 100 Dokumenten
+gegen Sonnet geprüft, Genauigkeit rund 80 %, Makro-F1 unter der Schwelle von 0,70“ sagen und seltene
+Politikfelder nicht einzeln ausweisen.
+
+**Grenzen.** Sonnet ist ein einzelner Kodierer, kein menschliches Gold, und nicht dasselbe Modell wie das
+Opus-Gold der Hauptperiode (zwei Opus-Instanzen mit Schlichtung, α 0,943); wie weit die Differenz zu 0,704
+von der Periode und wie weit vom Kodierer kommt, lässt sich aus diesen Daten nicht trennen. Sonnet folgt
+qwen enger als gemma4, markiert deutlich mehr Dokumente als unsicher als Opus (44 % gegen 28 %, 84 von 300)
+und hat bei 100 Dokumenten je Periode dünne Klassen; die Intervalle sind breit.
