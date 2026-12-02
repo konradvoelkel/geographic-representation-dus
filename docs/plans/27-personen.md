@@ -614,3 +614,36 @@ Gebaut wird § 6 mit diesen Änderungen:
 Abnahme durch den Supervisor am A/B-Bau (Seiten ohne den neuen Abschnitt bleiben byte-gleich) und am Text der
 Seite. Version nach dem Muster der Phase (Minor), Entscheidungspunkt 106.
 
+
+## 11. Gegenprüfung mit anderen lokalen Modellen (2026-12-02, Frage 19)
+
+Gemessen am 2026-12-02 unter `gpu.lock`, ohne Netz und ohne Claude-Modell. Aufgabe, Aufträge und Vorschrift
+sind die der Kodierung (§ 4): dieselben 150 Einheiten (`auftrag.jsonl`, Ausschnitt bis 6 000 Zeichen,
+Codebuch 2026-11-24.1 als Systemprompt ohne die Meta-Frage `unsicher`), Antwort eine JSON-Liste der
+Nachnamen, Temperatur und Seed wie in F5, `num_predict` 256, Prompt-Version `27-gegen-1`. Die Modelle
+sehen die Personen des Verfahrens nicht. Namen blieben lokal; hier stehen nur Zählungen. Die Kodierer
+von § 4.1 waren zwei `claude-opus-5-5`; Frage 19 verlangt für neue Messungen ein anderes Modell.
+
+| Modell | Antworten lesbar | Mengen wie Opus | Namen (Modell / Opus / gemeinsam) | Präzision des Modells gegen Opus | Recall gegen Opus |
+|---|---|---|---|---|---|
+| `qwen3.6:27b` (128,5 s) | 150 / 150 | **149 / 150** | 282 / 282 / 281 | 0,996 | 0,996 |
+| `gemma4:latest` (61,9 s) | 150 / 150 | 133 / 150 | 300 / 282 / 273 | 0,910 | 0,968 |
+
+**Präzision des Verfahrens (Kriterium ≥ 0,95, gewichtet nach Kish) gegen die Labels des anderen Modells**
+(Opus zum Vergleich: 194 / 194, 1,000, Wilson 0,980–1,000):
+
+| Labels von | Rat und Ausschüsse | Bezirksvertretungen | gewichtet (Wilson bei n_eff) | Dokumente ganz richtig |
+|---|---|---|---|---|
+| `qwen3.6:27b` | 96 / 96 | 97 / 98 | **0,994** (0,971–0,999) | 149 / 150 |
+| `gemma4:latest` | 94 / 96 | 94 / 98 | **0,968** (0,927–0,982) | 146 / 150 |
+
+**Ergebnis.** Das Kriterium bleibt mit einem zweiten Modell erfüllt: gegen `qwen3.6:27b` 0,994, gegen
+`gemma4:latest` 0,968 als Punktwert (dort reicht die untere Intervallgrenze mit 0,927 unter 0,95; gemma4
+nennt 18 Personen mehr als Opus und ist die schwächere Probe). Die Gegenprüfung löst die Einschränkung
+„zwei Kodierer desselben Modells" nur zum Teil: `qwen3.6:27b` stimmt in 149 von 150 Dokumenten mit Opus
+überein, das ist wieder Einigkeit zweier Modelle, aber verschiedener Familien, und beide lesen die
+Unterschrift ab; sie prüft die Aufgabe („wer steht unter dem Gruß"), nicht die Grenzen von § 4.1 (gleiche
+Nachnamen 25 von 194, die Lücken 27.11 bis 27.15). Der Satz der Seite („geprüft von zwei KI-Kodierern an
+150 Dokumenten, nicht von Menschen") bleibt richtig; er darf um „und mit zwei weiteren lokalen Modellen
+gegengeprüft" ergänzt werden. Die Rückstandszeile „Gegenprüfung nach Frage 19" in § 10, Punkt 6, ist
+damit erledigt.

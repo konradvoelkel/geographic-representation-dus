@@ -815,3 +815,65 @@ Geschrieben am 2026-11-28 vom Supervisor der Phase „Zeigen“ vor dem Start de
 7. **Nicht in dieser Runde:** Weg 1 (der Rückweg), das Codebuch Fassung 2 (Frage 9.16), die Klasse 10
    als Maß für H1 von 22 (H1 bleibt vorab festgelegt an `OVA`), Unterthemen.
 
+
+## 11. Gegenprobe von Weg 3b auf den anderen Perioden (2026-12-02, Frage 9.17 und Frage 46)
+
+Gemessen am 2026-12-02 zwischen 07:53 und 08:10 Uhr, Lastmittel unter 2, unter `gpu.lock`; alles lokal,
+kein Netz, keine Kodierung durch ein Claude-Modell. Die Vorhersagen von 3b stammen aus den Paketen
+`snapshots/duesseldorf-2014-politikfelder` und `…-2025-politikfelder` (nicht neu gerechnet).
+
+**Stichprobe.** Je Periode 100 Dokumente mit Text und Rohtext, geschichtet wie die Testmenge (Gremiumsart ×
+Gruppe der Dokumentart, proportional, bottom-k nach `sha256(seed|id)`), **Seed 20261202**, mit `ziehe()`
+des Messskripts; Kennungen in `validierung/19-politikfelder/stichprobe-perioden.csv` (nur IDs, Periode,
+Schicht). Grundgesamtheit 21 714 (2014–2020) und 4 075 Dokumente (ab 2025). **Befund am Rand:** in
+2014–2020 tragen 75 der 100 die Gruppe „sonstige", weil die Dokumentarten andere Namen haben
+(„Vorlage aus der Politik" 9 601, „Verwaltungsvorlage" 8 337 von 21 725); die Annahme „gleiche
+Dokumentarten" aus Frage 46 stimmt dort nur für Titel und Text, nicht für das Feld `paper_type`. 3b liest
+nur Titel und Text und ist davon nicht berührt; die Schichtung der Stichprobe ist gröber.
+
+**Kodierung.** In 19 gibt es kein lokales Modell als Kodierer (dort Opus); hier, auf Anweisung, **A =
+`qwen3.6:27b`, B = `gemma4:latest`, beide mit dem eingefrorenen Prompt `19-cap-1`** (Codebuch
+2026-11-23.1, SHA-256 `b19eaa09…`, wie Weg 1 und der Nebenlauf), je Periode 100 Antworten, alle in der
+Antwortform. Das ist **kein unabhängiges Gold**: A ist Weg 1, der Lehrer von 3b. Als Bezugsgröße dient
+der **Konsens** (A und B nennen dasselbe Feld). Zeit:
+qwen 80 und 73 s, gemma4 48 und 38 s je 100 Dokumente.
+
+**Vorab festgelegt vor der Auswertung** (Maß und Kriterium aus § 8.5, Gold durch den Konsens ersetzt):
+Makro-F1 von 3b gegen den Konsens ≥ 0,70 **und** im gepaarten Bootstrap (2 000 Ziehungen, Seed
+20261123) besser als 2B (2,5-%-Perzentil der Differenz über 0). Zur Eichung dieselbe Rechnung auf der
+Testmenge der Hauptperiode, wo A, B und das Opus-Gold vorliegen.
+
+| | Hauptperiode (300, Eichung) | 2014–2020 (100) | ab 2025 (100) |
+|---|---|---|---|
+| A und B einig (Konsens) | 232 (77 %) | 78 | 76 |
+| α zwischen A und B | 0,736 | 0,747 | 0,728 |
+| 3b gleich A (Weg 1) | 270 (0,900) | 85 (0,85) | 85 (0,85) |
+| 3b gleich B | 227 | 72 | 77 |
+| **Genauigkeit von 3b gegen den Konsens** (Wilson) | 0,931 (0,891–0,957) | **0,885** (0,795–0,938) | **0,934** (0,855–0,972) |
+| **Makro-F1 von 3b gegen den Konsens** (Bootstrap 95 %) | 0,827 (0,734–0,930) | **0,759** (0,644–0,907) | **0,898** (0,743–0,976) |
+| Makro-F1 von 2B gegen den Konsens | 0,317 | 0,372 | 0,302 |
+| 3b minus 2B, 2,5-%-Perzentil | +0,380 | +0,186 | +0,331 |
+| Makro-F1 von 3b gegen alle A-Labels | 0,832 | 0,743 | 0,610 |
+| zur Kontrolle: 3b gegen das Opus-Gold | F1 0,704, Genauigkeit 0,837 | – | – |
+
+Die Eichung stimmt mit § 4.2 überein (0,704, 0,837, 270 von 300 in beiden Rechnungen).
+
+**Urteil (Kriterium aus § 8.5, auf den Konsens angewandt): erfüllt in beiden Perioden**, Makro-F1 0,759
+(2014–2020) und 0,898 (ab 2025) über 0,70, und beide Male klar vor 2B. **Die Annahme von Frage 46 trägt
+also, mit Vorbehalt**, und der Vorbehalt ist nicht klein:
+
+- Der Konsens ist die leichtere Hälfte (76 bis 78 % der Dokumente) und von zwei Sprachmodellen gesetzt,
+  von denen eines der Lehrer von 3b ist. Auf der Hauptperiode liegt dasselbe Maß um 0,12 über dem
+  Makro-F1 gegen Opus (0,827 gegen 0,704); mit diesem Abschlag läge 2014–2020 bei rund 0,64, unter der
+  Schwelle, ab 2025 bei rund 0,78. Das Intervall von 2014–2020 reicht bis 0,644.
+- 3b folgt Weg 1 in den anderen Perioden etwas weniger (85 statt 90 von 100); der Unterschied liegt
+  innerhalb des Stichprobenfehlers (Wilson 0,77–0,91 bei n = 100). Die Klassen sind bei 100 Dokumenten
+  dünn; das Makro-F1 gegen alle A-Labels (0,743 und 0,610) wird von wenigen seltenen Klassen gezogen.
+- Die Genauigkeit gegen den Konsens (0,885 und 0,934) liegt im Bereich der Hauptperiode (0,931).
+- Die Seite darf also sagen: „an je 100 Dokumenten gegen zwei lokale Sprachmodelle geprüft, nicht gegen
+  Menschen und nicht gegen Opus", und für 2014–2020 den Zusatz, dass die Prüfung knapper ausfällt; ein
+  Gold-Label von Opus an diesen 200 Dokumenten würde den Abschlag klären (Kosten: eine Kodierung).
+
+Die Verteilung der Felder ist in beiden Perioden die der Hauptperiode (10 Verkehr am häufigsten: 25 von 78
+und 21 von 76 im Konsens); 3b gibt in 2014–2020 12 von 100 Dokumenten die 21 Flächen, im Konsens sind es 5 von
+78, wie schon in der Hauptperiode (12 gegen 9 im Gold) die Neigung zu viel Flächen.
