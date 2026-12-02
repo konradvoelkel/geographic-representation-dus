@@ -6300,6 +6300,16 @@ andere Stadt; das tut `themen.html`).
 aus Frage 9.17 (rund 2 GPU-Minuten) ist nicht gezogen; 2014–2020 und ab 2025 sind angenommen, nicht
 gemessen.
 
+**Nachtrag 2026-12-03 (Frage 46, Konrad: ja).** Die Stichprobe je Periode ist gezogen und gemessen
+(`docs/plans/19-politikfelder.md`, § 11; Commits `29b3498`, `ebc5857`): je 100 Dokumente, Gold ein
+unabhängiger Sonnet-Kodierer. Das vorab festgelegte Kriterium (Makro-F1 ≥ 0,70 und besser als 2B) ist
+2014–2020 (0,667) und ab 2025 (0,564) nicht erfüllt, die Genauigkeit liegt bei rund 80 %; gegen den
+Konsens der lokalen Modelle sah es besser aus (0,759 und 0,898), das Maß war zu freundlich. **Entschieden:**
+Die Seite nennt die Prüfung weiter nur für 2020–2025; für die beiden anderen Perioden steht, dass sie an je
+100 Dokumenten gegen Sonnet geprüft wurden, die Genauigkeit rund 80 % beträgt und der Makro-F1 unter der
+Schwelle liegt; seltene Politikfelder werden dort nicht einzeln ausgewiesen. Die Änderung der Seite steht
+aus (`docs/todo.md`). Grenze: ein einzelner Kodierer, kein menschliches Gold.
+
 ## 101. Vorhaben 20 bleibt vorerst, mit Frist (Rückbauregel, 2026-11-28)
 
 **Entscheidung** (Konrad, 2026-11-28, „Keep it for now“, beim Abschluss der Phase „Zeigen“): Der Schritt

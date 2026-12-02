@@ -323,3 +323,10 @@ Aufgenommen am 2026-11-29 aus Punkt 103. `analysis/votes.py` (R4, Antragserfolg 
 hält die alte Differenz zwischen `parteien` und `antragsteller`; einzelne Mandatsträger mit Partei bleiben
 Klasse Person (eine Änderung der Klasseneinteilung).
 
+## 43. `themen.html` für 2014–2020 und ab 2025: Wortlaut nach Frage 46
+
+Aufgenommen am 2026-12-03 aus Punkt 100 (Nachtrag). Der Prüfsatz und der Text der Seite sagen für die beiden
+anderen Perioden, sie seien an je 100 Dokumenten gegen Sonnet geprüft, Genauigkeit rund 80 %, Makro-F1 unter
+der vorab festgelegten Schwelle von 0,70; seltene Politikfelder dort nicht einzeln ausweisen. Zahlen aus
+`validierung/19-politikfelder/` und § 11 des Plans 19; die Prüfsätze liegen in `guete.json`. Mit Test, A/B-Bau
+und Version.
