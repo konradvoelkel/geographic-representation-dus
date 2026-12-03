@@ -372,6 +372,47 @@ def test_force_repeats_the_step_but_keeps_the_resume_point(
     assert not layout.papers_progress.exists()
 
 
+def test_a_probe_with_max_pages_is_the_start_of_the_fetch_not_a_state_to_catch_up_from(
+    tmp_path: Path, settings: Settings
+) -> None:
+    """Todo 8, wie Fundament F6: eine Probe auf leerem Store lässt den Fortschritt stehen, und der
+    nächste Lauf setzt dort fort, ohne ``modified_since`` aus dem Bestand der Probe (sonst holte er
+    nur Geändertes und ließe die Liste unvollständig)."""
+    period = _period_settings(settings, tmp_path)
+    oparl = period.sources.oparl.model_copy(update={"incremental": True, "max_pages": 1})
+    probing = period.model_copy(
+        update={"sources": period.sources.model_copy(update={"oparl": oparl})}
+    )
+    layout = Layout.from_settings(period)
+    endpoint = period.sources.oparl.endpoint
+
+    first = run_pipeline(
+        build_steps(probing, layout, _period_session(period), sleep=lambda _: None),
+        probing,
+        ["papers"],
+        online=True,
+    )[0]
+    assert "Probe" in first.reason
+    assert read_progress(layout.papers_progress) == f"{endpoint}?page=3"
+    assert len(PaperStore(layout.papers).load()) == 2
+
+    full = period.model_copy(
+        update={
+            "sources": period.sources.model_copy(
+                update={"oparl": oparl.model_copy(update={"max_pages": 0})}
+            )
+        }
+    )
+    session = _period_session(period)
+    outcome = run_pipeline(
+        build_steps(full, layout, session, sleep=lambda _: None), full, ["papers"], online=True
+    )[0]
+    assert "fortgesetzt" in outcome.reason and "seit" not in outcome.reason
+    assert session.calls == [(f"{endpoint}?page=3", None), (f"{endpoint}?page=4", None)]
+    assert len(PaperStore(layout.papers).load()) == 6
+    assert not layout.papers_progress.exists()
+
+
 # --- Option 07: Monitoring der laufenden Wahlperiode ------------------------------------------
 
 ALL_PDFS = ["00438685.pdf", "00439409.pdf", "00519825.pdf", "00552781.pdf"]

@@ -533,6 +533,10 @@ def build_steps(
         # --- Option 02: seitenweise speichern und wiederaufnehmen. Der Abruf einer alten Periode
         # dauert Stunden; bricht er ab, darf der nächste Lauf nicht bei first_page beginnen.
         resume = read_progress(layout.papers_progress)
+        if resume:
+            # Eine Fortsetzung fragt ohne Filter: der next-Link trägt ihn schon, und der Bestand
+            # einer Probe (todo 8) oder eines Abbruchs ist kein Stand, von dem aus man aufholt.
+            since = None
         pages_done = 0
         # Option 07: die Zahlen der Seiten summieren. Seit Option 02 speichert jede Seite selbst,
         # und ein Upsert am Ende sah darum alles als unverändert: der Lauf meldete immer „0 neu".
@@ -565,11 +569,19 @@ def build_steps(
         removal = store.upsert((), deleted=fetched.deleted_ids)
         added, updated, unchanged = counted
         report = UpsertReport(added, updated, unchanged, removal.total, removal.removed)
-        # Der Fortschritt existiert nur, solange ein Abruf unvollständig ist.
-        layout.papers_progress.unlink(missing_ok=True)
+        # Der Fortschritt existiert nur, solange ein Abruf unvollständig ist; eine Probe
+        # (``--max-pages``) ist der Anfang des Abrufs, ihr Fortschritt bleibt (todo 8, wie F6).
+        unfinished = fetched.next_url is not None and not fetched.stopped_early
+        if not unfinished:
+            layout.papers_progress.unlink(missing_ok=True)
         mode = f"seit {since.date()}" if since else "vollständig"
         resumed = " (fortgesetzt)" if resume else ""
-        return f"{mode}{resumed}: {fetched.summary()}; Store {report.summary()}"
+        probe = (
+            "; Probe: der nächste Lauf setzt fort, der Bestand ist noch nicht vollständig"
+            if unfinished
+            else ""
+        )
+        return f"{mode}{resumed}: {fetched.summary()}; Store {report.summary()}{probe}"
 
     def pdfs() -> str:
         records = PaperStore(layout.papers).load().values()

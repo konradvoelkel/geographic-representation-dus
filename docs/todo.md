@@ -13,16 +13,6 @@ sie verweisen.
 Was die Vorhaben der Vorverarbeitung 2026-11 noch brauchen — Stufe 3 aller gebauten Vorhaben, Stufe 2
 von 16, 19, 27 und 28 —, steht in `docs/plans/README.md`, nicht hier.
 
-## 8. Eine Probe mit `fetch papers --max-pages` verdirbt den folgenden vollen Abruf
-
-Aufgenommen am 2026-11-23, gefunden vom Agenten des Fundaments F6 der Vorverarbeitung 2026-11
-(`docs/plan-vorverarbeitung-2026-11.md`). Für die neuen Schritte `meetings`, `consultations` und
-`persons` hat er es behoben und mit einem roten Test belegt; in `fetch papers` steckt derselbe
-Fehler noch: eine Probe mit `--max-pages` auf einem leeren Store hinterlässt einen Stand, nach dem
-der nächste Lauf mit `modified_since` nur noch Geändertes holt, statt die Liste zu Ende zu lesen.
-Zu tun: denselben Weg wie in F6 (eine Probe ist der Anfang des Abrufs, der nächste Lauf setzt
-fort) für `papers`, mit rotem Test.
-
 ## 10. Textübernahme neu messen, wenn die Vorgänge gebaut sind
 
 Aufgenommen am 2026-11-23 aus Vorhaben 23 (`docs/plans/23-textuebernahme.md`, § 4.1 und § 5), das
