@@ -103,7 +103,7 @@ def start_links(model: ReportModel) -> tuple[StartLink, ...]:
         StartLink(
             f"{DETAILS_NAME}#downloads",
             "Downloads",
-            "alle Tabellen als Parquet und CSV, mit Prüfsummen und Spaltenschema",
+            "alle Tabellen als Parquet und CSV, mit Prüfsummen; das Spaltenschema ist dort verlinkt",
         ),
     ]
     links.extend(StartLink(page.href, page.title, page.lead) for page in model.pages)

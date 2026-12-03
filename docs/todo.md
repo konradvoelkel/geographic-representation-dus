@@ -276,14 +276,6 @@ von 14 trägt `dokumente_vorgang.csv` nur die Dokumente in einem Vorgang (7,05 �
 vier Datensätze, `CsvPlan` aus Punkt 89 wie beim Vokabular von 17); offen bleibt die Regel für die
 übrigen Tabellen je Dokument (15: `dokumente_funktion`, `dokumente_antragsteller`).
 
-## 39. Downloadtabelle auf schmalen Schirmen
-
-Aufgenommen am 2026-11-27 mit `spalten.html` (Punkt 94). Auf 390 px ist jede Zeile der Downloadtabelle
-von `details.html` rund 350 px hoch, schon vor Punkt 94; vermutlich drückt die Spalte SHA-256 (`code` mit
-`overflow-wrap: anywhere`) die Beschreibung zusammen. Messen (headless Chrome, 390 px), dann etwa die
-Prüfsumme auf schmalen Schirmen kürzen oder unter die Zeile stellen. Dabei den Satz „mit Prüfsummen und
-Spaltenschema" im Linkblock der Startseite prüfen: das Schema ist seit Punkt 94 einen Link weiter.
-
 ## 40. α bei fast konstanten Labels
 
 Aufgenommen am 2026-11-27 aus der Prüfung der Klasse `OVA` (Vorhaben 22, Punkt 95,

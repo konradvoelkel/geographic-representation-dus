@@ -1,0 +1,6 @@
+/* Todo 39: auf einem schmalen Schirm bekam die Spalte SHA-256 knapp 50 px, und die 64 Zeichen
+   brachen an jeder Stelle um (jede Zeile rund 350 px hoch). Die Prüfsumme bleibt auf einer Zeile,
+   die Tabelle scrollt im Rahmen ``.scroll``; die Prüfsumme bleibt so ganz kopierbar. */
+@media (max-width: 40em) {
+  #downloads-table td:last-child code { white-space: nowrap; overflow-wrap: normal; }
+}

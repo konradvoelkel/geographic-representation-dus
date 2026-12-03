@@ -145,6 +145,24 @@ def test_the_start_page_links_details_downloads_and_every_subpage(
     assert targets and all(t in ids for t in targets), targets
 
 
+def test_the_downloads_link_does_not_promise_the_schema_on_its_own_page(mini_run: Layout) -> None:
+    """Todo 39: das Spaltenschema ist seit Punkt 94 eine Seite weiter; der Linkblock sagt, was der
+    Abschnitt trägt (Prüfsummen) und dass er das Schema verlinkt."""
+    page = _start(mini_run)
+    assert "mit Prüfsummen und Spaltenschema" not in page
+    assert "mit Prüfsummen; das Spaltenschema ist dort verlinkt" in page
+
+
+def test_on_narrow_screens_the_checksum_stays_on_one_line(mini_run: Layout) -> None:
+    """Todo 39: auf 390 px brach das SHA-256 an jeder Stelle um und machte jede Zeile der
+    Downloadtabelle rund 350 px hoch; unter 40em bleibt es auf einer Zeile (die Tabelle scrollt)."""
+    css = _details(mini_run)
+    rule = re.search(
+        r"@media \(max-width: 40em\) \{\s*#downloads-table td:last-child code \{([^}]*)\}", css
+    )
+    assert rule is not None and "white-space: nowrap" in rule.group(1)
+
+
 def test_the_start_page_says_what_works_without_script(mini_run: Layout) -> None:
     """§ 4.7: ohne Skript die Choroplethe, Kurzfassung und Links; ein Satz sagt, was fehlt."""
     page = _start(mini_run)
