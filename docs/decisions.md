@@ -6650,7 +6650,7 @@ dieser Bau): Seite 11 von 400 Dateien anders (Datenwurzel 184 von 1 439, davon 1
 (Zeilen SPD → SPD/Volt, Volt entfällt), `abstimmungen_hypothesen` (csv, parquet) und von Punkt 39 die `details.html` und die
 `index.html` der Perioden und der Stadt. Sonst keine Datei anders.
 
-## CAP-Codes als Spaltenwerte: CC0 (Vorhaben 19 und 25, 2026-12-03)
+## 109. CAP-Codes als Spaltenwerte: CC0 (Vorhaben 19 und 25, 2026-12-03)
 
 **Entscheidung (Konrad, 2026-12-03, wörtlich):** „Für Zählungen und Kennungen mit Codes als Spaltenwerten müssen wir nicht die Lizenz von CAP übernehmen, es bleibt dabei dass wir uns das aussuchen können und ich suche CC0 aus.“ Das ersetzt seine Antwort auf Frage 37 (2026-11-26, „unter NC-SA zeigen“; `docs/plans/fragen-2026-11.md`, Punkt 100, `docs/plans/19-politikfelder.md` 9.4 und § 10, Punkt 107, Abweichung 1). Der alte Text dieser Punkte bleibt, mit einem Verweis hierher.
 

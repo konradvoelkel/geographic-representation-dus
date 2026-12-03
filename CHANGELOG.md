@@ -2,6 +2,16 @@
 
 Ein Eintrag je Version, die Änderungen aus Sicht eines Nutzers, neueste oben. Versionen sind Git-Tags.
 
+## 0.54.0 (2026-12-03), CAP-Codes als Spaltenwerte unter CC0
+
+- **Lizenz geändert** (`docs/decisions.md`, Punkt 109, Konrad, ersetzt Frage 37): unsere Zählungen und Zuordnungen
+  mit CAP-Codes als Spaltenwerten (`themen.html`, `zusagen_feld`, `politikfelder`, `politikfelder_anteile`, die
+  Pakete `snapshots/*-politikfelder/`) stehen unter CC0 statt CC BY-NC-SA 4.0; der zweite Lizenzvermerk im Fuß
+  von `index.html` und `details.html` entfällt. Das Codebuch und die Vergleichswerte des CAP bleiben unter den
+  Bedingungen des CAP, die Namensnennung bleibt überall. Keine Zahl ändert sich (A/B-Bau: nur Lizenztexte).
+- **Verträge**: `stratified_share` und `rrf` nennen jetzt ihre Grenzen (Schichtgröße höchstens 10^15, k höchstens
+  10^9); crosshair 0.0.115 hatte dort Überläufe gefunden, bleibt aber wegen eines eigenen Absturzes bei 0.0.111.
+
 ## 0.53.0 (2026-12-03), Rückstand: Fraktionen, Downloadtabelle, Probeabruf
 
 - **Geändert: Antragserfolg je Partei (R4, Vorhaben 28) zählt je Fraktion** (`docs/decisions.md`, Punkt 108, todo 42):
