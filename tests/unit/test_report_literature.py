@@ -69,11 +69,14 @@ def test_the_profile_adds_the_thesis_in_front_of_the_general_entries(
     default_settings: Settings,
 ) -> None:
     found = literature(default_settings)
-    assert found[0].key == THESIS_KEY and found[0].pending
+    assert found[0].key == THESIS_KEY and not found[0].pending
     assert "Heinrich-Heine-Universität" in found[0].venue
-    # Die zweite Quelle der Arbeit ist die Lücke: ohne Jahr und ohne Link, darum nur mit ``pending``
-    assert found[1].pending and found[1].year is None and found[1].links == ()
-    assert found[2:] == package_literature()
+    # Titel und Gutachter stehen wörtlich auf der Titelseite der Arbeit (gelesen am 2026-12-03)
+    assert (
+        found[0].title == "Korrelation von politischer Repräsentation und Kommunalwahlergebnissen"
+    )
+    assert "30. Januar 2026" in found[0].venue and "Gutachter" in found[0].venue
+    assert found[1:] == package_literature()
 
 
 def test_a_second_city_inherits_the_general_entries() -> None:
@@ -201,14 +204,15 @@ def test_a_pending_entry_without_a_title_is_allowed_and_says_so() -> None:
         make(title="")  # ohne pending bleibt der Titel Pflicht
 
 
-def test_the_pending_entries_say_so_on_the_page(mini_page: str, default_settings: Settings) -> None:
-    """Ein fehlender Titel und fehlende Angaben haben je einen Marker, mit Trennzeichen davor."""
-    found = literature(default_settings)
-    thesis = next(e for e in found if not e.title)
-    assert thesis.pending
-    assert f"<cite>{thesis.authors}</cite> \u2014 " in mini_page
-    assert mini_page.count('<span class="pending">[Titel nachzutragen]</span>') == 1
-    assert mini_page.count('<span class="pending">[Angaben nachzutragen]</span>') == 1
+def test_the_thesis_is_cited_with_its_title_page_data_and_no_marker(
+    mini_page: str, default_settings: Settings
+) -> None:
+    """Seit 2026-12-03 ist nichts mehr nachzutragen: die Seite zeigt keinen Marker (die Regeln dafür
+    prüfen die Tests oben an erfundenen Einträgen)."""
+    thesis = literature(default_settings)[0]
+    assert thesis.title and not thesis.pending
+    assert f"<cite>{thesis.authors}: {thesis.title}</cite>" in mini_page
+    assert "nachzutragen" not in mini_page
     assert "Sichtbarkeit der Kommunalwahlbezirke in den Ratsdokumenten" not in mini_page
 
 

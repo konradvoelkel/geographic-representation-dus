@@ -183,21 +183,12 @@ in `docs/befunde-2026-10-14.md`. (c) Der lokale Branch `backup/04-vor-rebase` (2
 Ausbau. (d) Logs und `anlegen.sh` unter `…/xtraspace/georep/worktrees/`; die Worktrees selbst sind
 seit dem 2026-11-26 entfernt.
 
-## 24. Titel der Arbeit und die Kölner Untersuchung
+## 25. Tabelle 5, Spalte „ohne Ausreißer": die Zahlen beim Autor erfragen
 
-Aufgenommen am 2026-11-26 aus `STATUS.md` (Punkt 47, seit dem 2026-10-13 offen). In der
-Literaturübersicht der Seite und im README stehen zwei Lücken sichtbar als „nachzutragen"
-(`pending = true` in `[[report.literature]]` des Stadtprofils): Titel, Monat der Einreichung und
-Betreuung der Arbeit, die ihr Repositorium nicht nennt, und die Kölner Untersuchung zu Parteien und
-Ratsdokumenten, die die Arbeit zitiert und die am 2026-10-13 in OpenAlex, Crossref, arXiv,
-Hochschulrepositorien und auf GitHub nicht auffindbar war. Beides ist nur beim Autor der Arbeit zu
-erfragen.
-
-## 25. Tabelle 5, Spalte „ohne Ausreißer", mit dem Autor der Arbeit klären
-
-Aufgenommen am 2026-11-26 aus `STATUS.md`. Die Spalte der Arbeit weicht von der Neuberechnung ab
-(`docs/baseline-2026-10-10.md`); die Tests frieren die Neuberechnung ein. Seit Punkt 61 heißt die
-Spalte auf der Seite „explorativ". Zu klären bleiben die Abweichung und die Wahl der beiden Bezirke.
+Die Wahl der Bezirke 1 und 10 und die Spalte selbst sind geklärt (`docs/baseline-2026-10-10.md`,
+Stand 2026-12-03). Offen ist nur die kleine Abweichung der Neuberechnung (p = 0,03507 gegen 0,03422 der
+Arbeit): welcher Datenstand oder welche Rundung dahintersteht, steht in der Arbeit nicht; die Tests
+frieren die Neuberechnung ein, und die Seite nennt die Spalte „explorativ" (Punkt 61).
 
 ## 26. Die Grenze von 90 % im Runbook der Städte
 

@@ -979,11 +979,13 @@ sonst eine Linksammlung wäre und der Vergleich mit dem README für einen leeren
 (Statuscode geprüft), alle DOI über Crossref aufgelöst. **Die eine Ausnahme ist `pending = true`:** ein
 Eintrag, der aus dem Literaturverzeichnis einer nicht öffentlichen Arbeit nachzutragen ist, darf Jahr und Link
 vermissen, und die Seite schreibt „Angaben nachzutragen" sichtbar daneben, statt eine Zitation zu behaupten.
-Zwei Einträge sind so markiert: die Arbeit selbst und die Kölner
-Untersuchung, die die Arbeit zitiert — am 2026-10-13 in OpenAlex, Crossref, arXiv, Hochschulrepositorien und
-auf GitHub nicht auffindbar. **Verworfen:** die Kölner Untersuchung weglassen (dann wäre die Lücke
-unsichtbar) und einen Platzhalter mit erfundenem Jahr (eine Zahl, die niemand geprüft hat, ist schlimmer als
-keine).
+**Stand 2026-12-03:** Titelseite und Literaturverzeichnis der Arbeit sind gelesen. Der Titel, die Abgabe
+(30. Januar 2026) und die Gutachter stehen jetzt wörtlich im Eintrag der Arbeit, der damit nicht mehr
+`pending` ist; `pending` bleibt als Regel und wird an erfundenen Einträgen getestet. Die Kölner
+Untersuchung ist **entfallen**: weder der Text der Arbeit noch ihr Literaturverzeichnis nennt sie (die
+Übersicht hat dort achtundzwanzig Einträge, darunter Harmening u. a. und Nyhuis u. a., aber keinen
+Kölner), die Angabe „die Arbeit zitiert sie" im früheren Eintrag war nicht belegt. Verworfen am
+2026-10-13 war, sie wegzulassen, solange die Lücke unsichtbar gewesen wäre; jetzt ist sie keine.
 
 **Die URLs kommen über die Settings in die Allowlist.** `render.model_links` liest sie aus
 `model.literature`, so wie es die Quellen aus `[[report.sources]]` liest (Punkt 36); die Nachbedingung von

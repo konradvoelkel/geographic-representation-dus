@@ -209,7 +209,7 @@ Die Legenden liegen in einer `aria-live`-Region.
 | 12 | `#monate` | zwei Balken je Monat (alle Dokumente, die mit Treffer) über 61 Monate, mit Tabelle. |
 | 13 | `#methode` | Verfahren in Prosa, die beiden eigenen Methodikregeln, die Grenzen, und der Absatz zur Größe des Wörterbuchs mit seinen Korrelationen. |
 | 14 | `#abgeleitete-daten` | je Kontrollvariable, aus welchem Indikator des Quartiersatlas sie entsteht und wie sie umgerechnet wird. |
-| 15 | `#literatur` | fünfzehn Einträge mit vollständiger Zitation und einem Satz zum Beitrag; zwei Lücken stehen sichtbar als „nachzutragen". |
+| 15 | `#literatur` | vierzehn Einträge mit vollständiger Zitation und einem Satz zum Beitrag. |
 | 16 | `#downloads` | 53 Zeilen mit Format, Zeilenzahl, Größe, Beschreibung und SHA-256; jede Zeile einer Tabelle verlinkt ihre Spalten auf `spalten.html`. |
 | 17 | `#laufend` | ein Verweis auf die Unterseite der laufenden Wahlperiode. |
 
