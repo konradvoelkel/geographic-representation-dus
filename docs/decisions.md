@@ -6608,3 +6608,40 @@ nicht gemessen).
 gemessen; Erfüllung (α 0,588) nicht auf der Seite; nur 9 von 30 Anträgen der Kooperationspartner haben eine passende Zusage (Recall 6 von 9,
 Größenordnung); Parteien ohne Programm fehlen; die Quoten sind zwischen Parteien nur mit Vorsicht zu vergleichen. 2014 und 2025, der
 Vergleich der Programme und eine Seite für Mönchengladbach sind nicht gebaut (§ 17, Punkt 9).
+
+## ?. Antragserfolg je Fraktion statt je Partei (R4, Vorhaben 28, 2026-12-03; Nummer vergibt der Supervisor)
+
+`docs/todo.md`, Punkt 42, aus Punkt 103. Seit die Parteien eines Fraktionsdokuments die Vereinigung aus Art, Titel und
+Briefkopf sind, trug ein Antrag der Ratsfraktion SPD/Volt die Parteien SPD und Volt, und R4 zählte ihn für beide: neue
+Zeile „Volt“ mit n = 9, neben „SPD“ mit n = 100 für dieselben Anträge.
+
+**Gebaut.** R4 gruppiert nach `fraktionen` aus `dokumente_antragsteller` (Vorhaben 15, Schritt `cosponsors`), nicht nach
+`parteien`. `HypothesisInputs` trägt dazu `fractions` (`id`, `fraktionen`); fehlt die Tabelle (ein Profil ohne `functions`),
+gilt `parteien`, das Bild unter einer leeren Fraktionstabelle. Der Schritt `votes` liest die Tabelle als Eingabe und steht
+hinter 15; `VOTES_SCHEMA_VERSION` 1 → 2, weil die Werte der Spalte `partei` (bei R4) jetzt Fraktionsschlüssel sind (`SPD+VOLT`);
+die Seite nennt sie „SPD/Volt“ (`party_labels`, eine Fraktion hinter ihrer ersten Partei). **Unverändert**: die Auswahl der
+Anträge (`opposition_motions` liest weiter `parteien`, denn die Entscheidung „allein der Opposition“ hängt an den Parteien,
+nicht an der Fraktionstabelle), Haupttest, R1 und R3, die Klasse Person (einzelne Mandatsträger mit Partei bleiben, wie sie
+waren) und die Tabelle `dokumente_antragsteller`.
+
+**Zahlen (Hauptperiode, Anträge angenommen von n, alt → neu).**
+
+| Zeile | alt | neu |
+|---|---|---|
+| SPD | 21 von 100 | entfällt als Zeile, siehe nächste |
+| SPD/Volt (Fraktion) | – | 21 von 100 (21,0 %; obere Grenze 28,8 %) |
+| Volt | 4 von 9 (44,4 %; obere Grenze 74,9 %) | entfällt: dieselben Anträge wie SPD/Volt |
+| FDP | 7 von 78 | 7 von 78 |
+| Die Linke | 10 von 166 | 10 von 166 |
+| Freie Wähler (T_FW) | 0 von 66 | 0 von 66 |
+| PARTEI | 5 von 65 | 5 von 65 |
+
+Haupttest H28.2 (39 von 456, p_holm 5,0e-19), R1 (162 von 457) und R3 (39 von 549) bleiben gleich, das Urteil von H28.1 bis
+H28.3 ändert sich nicht: R4 entscheidet keine Hypothese (§ 8.6). Der Test der Hauptperiode in `tests/golden/test_votes_numbers.py`
+liest jetzt die Parteien wie der Schritt `parties` (mit `unite_parties`, seit Punkt 103) und läuft über `cosponsors`; seine
+Zahlen waren seit Punkt 103 die der alten Klasseneinteilung (41 von 458, SPD 21 von 99) und sind jetzt die der Seite (39 von 456).
+
+**A/B-Bau** aller Profile (`scripts/ab_bau.sh`, `POLARS_MAX_THREADS=4 OMP_NUM_THREADS=2`, A = `5d73ec8`, B = `273a4d4` plus
+dieser Bau): Seite 11 von 400 Dateien anders (Datenwurzel 184 von 1 439, davon 157 Stempel): `akteure.html`
+(Zeilen SPD → SPD/Volt, Volt entfällt), `abstimmungen_hypothesen` (csv, parquet) und von Punkt 39 die `details.html` und die
+`index.html` der Perioden und der Stadt. Sonst keine Datei anders.

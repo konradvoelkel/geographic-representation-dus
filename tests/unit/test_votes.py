@@ -467,6 +467,26 @@ def test_die_nebenrechnungen_entscheiden_nicht() -> None:
     assert r4 == {"C": 60, "D": 30}  # ein gemeinsamer Antrag zählt bei beiden
 
 
+def test_r4_zaehlt_je_fraktion_nicht_je_partei() -> None:
+    """Ein Antrag der Ratsfraktion C/D zählt für diese Fraktion, nicht für C und D einzeln
+    (todo 42): ``fraktionen`` aus ``dokumente_antragsteller`` statt ``parteien``."""
+    scenario = _scenario(4, 56)
+    fractions = scenario.originators.select(
+        "id",
+        pl.when(pl.col("parteien").list.len() > 1)
+        .then(pl.lit(["C+D"]))
+        .otherwise(pl.lit(["C"]))
+        .alias("fraktionen"),
+    )
+    inputs = HypothesisInputs(scenario.votes, scenario.corpus, scenario.originators, fractions)
+    labels = {**LABELS, "C+D": "C/D"}
+    frame = hypothesis_rows(inputs, [MAIN_WINDOW], VOTES, labels)
+    r4 = frame.filter(pl.col("rechnung") == R4)
+    assert r4.select("partei", "n").rows() == [("C", 30), ("C+D", 30)]  # in der Folge von labels
+    main = _main(frame)
+    assert (main["n"], main["angenommen"]) == (60, 4)  # der Haupttest bleibt, wie er war
+
+
 def test_r2_rechnet_ohne_entscheidung_und_ohne_weitere_nebenrechnungen() -> None:
     window = Window(R2, dt.date(2021, 1, 1), None, frozenset({"A", "B"}))
     frame = hypothesis_rows(_scenario(4, 56), [window], VOTES, LABELS)

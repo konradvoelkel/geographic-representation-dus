@@ -33,7 +33,7 @@ from __future__ import annotations
 
 import datetime as dt
 from collections.abc import Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import deal
 import polars as pl
@@ -47,7 +47,8 @@ from georep.prep.bodies import KINDS, UNKNOWN, BodyRules, kind_of_code
 from georep.settings import VOTE_DECIDED, VOTE_OTHER, VOTE_RESULTS, Votes
 
 # Version 1: die drei Ausgaben aus § 6 und § 10 (nur Ebene A). Erhöhen, wenn sich eine Spalte ändert.
-VOTES_SCHEMA_VERSION = 1
+# Version 2: R4 zählt je Fraktion (``partei`` trägt den Schlüssel der Fraktion), todo 42.
+VOTES_SCHEMA_VERSION = 2
 
 CLASSES: tuple[str, ...] = (*VOTE_RESULTS, VOTE_OTHER)
 ACCEPTED, REJECTED = "angenommen", "abgelehnt"
@@ -92,7 +93,7 @@ COUNTS: tuple[str, ...] = tuple(n for n in BODIES_SCHEMA if n not in ("periode",
 HYPOTHESES_SCHEMA: dict[str, pl.DataType] = {
     **CORE_SCHEMA,
     "rechnung": pl.String(),  # haupttest, R1 (Ausschüsse), R2 (neue Mehrheit), R3, R4
-    "partei": pl.String(),  # nur R4: die Oppositionsfraktion
+    "partei": pl.String(),  # nur R4: der Schlüssel der Oppositionsfraktion (Partei oder SPD+VOLT)
     "entscheidung": pl.String(),  # bestätigt, widerlegt, nicht entscheidbar; nur beim Haupttest
     "grund": pl.String(),  # warum nicht entscheidbar (``REASONS``)
     "angenommen": pl.Int64(),
@@ -497,6 +498,9 @@ class Window:
     majority: frozenset[str] | None  # None: das Profil kennt keine Mehrheit für den Zeitraum
 
 
+NO_FRACTIONS = pl.DataFrame(schema={"id": pl.String, "fraktionen": pl.List(pl.String)})
+
+
 @dataclass(frozen=True)
 class HypothesisInputs:
     """Was ``hypothesis_rows`` liest: Punkte, Korpus (``id``, ``paper_type``), Urheber (Option 04)."""
@@ -504,6 +508,9 @@ class HypothesisInputs:
     votes: pl.DataFrame
     corpus: pl.DataFrame
     originators: pl.DataFrame
+    # ``id``, ``fraktionen`` aus ``dokumente_antragsteller`` (Vorhaben 15); R4 zählt je Fraktion.
+    # Leer (Profil ohne ``functions``): R4 zählt je Partei, das Bild unter einer leeren Tabelle.
+    fractions: pl.DataFrame = field(default_factory=lambda: NO_FRACTIONS.clear())
 
 
 def _row(**values: object) -> dict[str, object]:
@@ -629,17 +636,29 @@ def hypothesis_rows(
             (R3, _units(inputs, motions, window, (COUNCIL,), (*VOTE_DECIDED, *UNDECIDED_IN_R3))),
         ):
             rows.append(_counted(H2, calculation, window, _test(frame, votes.threshold), **extra))
-        present = set(council.get_column("parteien").explode().drop_nulls().to_list())
-        for party in [key for key in labels if key in present]:
-            own = council.filter(pl.col("parteien").list.contains(party))
+        # R4 je Fraktion (todo 42): ``fraktionen`` statt ``parteien``, sonst zählt ein Antrag der
+        # Ratsfraktion SPD/Volt für beide Parteien
+        council = _with_fractions(council, inputs.fractions)
+        present = set(council.get_column("fraktionen").explode().drop_nulls().to_list())
+        for key in [key for key in labels if key in present]:
+            own = council.filter(pl.col("fraktionen").list.contains(key))
             test = _test(own, votes.threshold)
-            rows.append(_counted(H2, R4, window, test, partei=party, **extra))
+            rows.append(_counted(H2, R4, window, test, partei=key, **extra))
     frame = pl.DataFrame(rows, schema=HYPOTHESES_SCHEMA)
     return _decide(frame, votes).with_columns(
         pl.when(pl.col("rechnung") == MAIN)
         .then(pl.col("entscheidung").fill_null(UNDECIDABLE))
         .otherwise(None)
         .alias("entscheidung")
+    )
+
+
+def _with_fractions(council: pl.DataFrame, fractions: pl.DataFrame) -> pl.DataFrame:
+    """Die Anträge mit ihrer Spalte ``fraktionen``; wo die Tabelle fehlt, gilt ``parteien``."""
+    return (
+        council.join(fractions, on="id", how="left")
+        .with_columns(pl.col("fraktionen").fill_null(pl.col("parteien")))
+        .sort("id")
     )
 
 

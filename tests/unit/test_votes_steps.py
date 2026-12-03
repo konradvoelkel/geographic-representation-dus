@@ -165,6 +165,7 @@ def test_der_schritt_steht_hinter_26_und_liest_den_beratungsverlauf(
         outcome_files(layout).progress,
         layout.corpus,
         layout.document_originators,
+        layout.processed / "dokumente_antragsteller.parquet",  # R4 je Fraktion, todo 42
     )
     assert step.outputs == (files.votes, files.bodies, files.hypotheses)
     assert step.schema_version == VOTES_SCHEMA_VERSION and not step.network

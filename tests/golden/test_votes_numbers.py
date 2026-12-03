@@ -26,6 +26,7 @@ import polars as pl
 import pytest
 from scipy import stats
 
+from georep.analysis.cosponsors import CosponsorRules, unite_parties
 from georep.analysis.parties import classify_originators, read_organizations
 from georep.analysis.votes import (
     MAIN,
@@ -77,10 +78,18 @@ def _period(profile: str, root: Path) -> Period:
     corpus = pl.read_parquet(
         layout.corpus, columns=["id", "paper_type", "name", "text", "originator_organization"]
     )
-    originators = classify_originators(
-        corpus, settings.originators, read_organizations(layout.organizations)
+    # wie der Schritt parties seit Punkt 103: Klasse aus der ersten Quelle, Parteien als Vereinigung
+    originators = unite_parties(
+        classify_originators(
+            corpus, settings.originators, read_organizations(layout.organizations)
+        ),
+        corpus,
+        CosponsorRules.from_settings(settings),
     )
     write_parquet(originators, layout.document_originators, schema_version=PARTIES_SCHEMA)
+    # R4 zählt je Fraktion (todo 42): ``fraktionen`` kommt aus dem Schritt cosponsors
+    (cosponsors,) = run_pipeline(steps, settings, ["cosponsors"])
+    assert cosponsors.status == "ausgeführt", cosponsors.line()
     (outcome,) = run_pipeline(steps, settings, ["votes"])
     assert outcome.status == "ausgeführt", outcome.line()
     files = vote_files(layout)
@@ -204,10 +213,10 @@ def test_h28_2_ist_in_der_hauptperiode_bestaetigt(periods: dict[str, Period]) ->
     main = tests.filter((pl.col("hypothese") == "H28.2") & (pl.col("rechnung") == MAIN)).row(
         0, named=True
     )
-    p = stats.binomtest(41, 458, 0.25, alternative="less").pvalue
+    p = stats.binomtest(39, 456, 0.25, alternative="less").pvalue
     # § 3.7 zählte 389: dort fehlten die 69 Haushaltsanträge aus den Sitzungen von gr/400224, die
     # seit Frage 9.17 von 26 Ratsbeschlüsse sind (alle abgelehnt)
-    assert (main["angenommen"], main["n"]) == (41, 458)
+    assert (main["angenommen"], main["n"]) == (39, 456)
     assert main["p"] == pytest.approx(p)
     assert main["p_holm"] == pytest.approx(3 * p)
     assert (main["ergebnis"], main["entscheidung"]) == ("bestätigt", "bestätigt")
@@ -216,13 +225,15 @@ def test_h28_2_ist_in_der_hauptperiode_bestaetigt(periods: dict[str, Period]) ->
         for row in tests.filter(pl.col("rechnung") != MAIN).iter_rows(named=True)
     }
     assert side == {
-        (R1, None): (164, 459),
-        (R3, None): (41, 551),
-        (R4, "SPD"): (21, 99),
+        (R1, None): (162, 457),
+        (R3, None): (39, 549),
+        # je Fraktion (todo 42): die Ratsfraktion SPD/Volt ist eine Zeile, die Zeile Volt (4 von 9)
+        # fällt weg
+        (R4, "SPD+VOLT"): (21, 100),
         (R4, "FDP"): (7, 78),
-        (R4, "Die_Linke"): (9, 163),
+        (R4, "Die_Linke"): (10, 166),
         (R4, "T_FW"): (0, 66),
-        (R4, "PARTEI"): (6, 61),
+        (R4, "PARTEI"): (5, 65),
     }
     for hypothesis in ("H28.1", "H28.3"):
         row = tests.filter((pl.col("hypothese") == hypothesis) & (pl.col("rechnung") == MAIN)).row(
@@ -251,13 +262,13 @@ def test_kein_antrag_von_h28_2_hat_den_eintrag_passieren_lassen(periods: dict[st
         dt.date(2021, 1, 1),
         dt.date(2025, 9, 14),
     )
-    assert units.height == 458
+    assert units.height == 456
     assert units.filter(pl.col("result") == "passieren lassen").is_empty()
     assert dict(Counter(units.get_column("result").to_list())) == {
         "mehrheitlich abgelehnt": 416,
-        "mehrheitlich beschlossen": 18,
+        "mehrheitlich beschlossen": 17,
         "abweichend beschlossen": 15,
-        "einstimmig beschlossen": 8,
+        "einstimmig beschlossen": 7,
         "einstimmig abgelehnt": 1,
     }
 

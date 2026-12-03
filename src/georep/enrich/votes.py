@@ -29,6 +29,7 @@ from georep.analysis.outcomes import period_key
 from georep.analysis.votes import (
     H2,
     MAIN,
+    NO_FRACTIONS,
     R2,
     VOTES_SCHEMA_VERSION,
     HypothesisInputs,
@@ -40,6 +41,7 @@ from georep.analysis.votes import (
     votes_table,
 )
 from georep.enrich import Contribution
+from georep.enrich.functions import functions_enabled, functions_files
 from georep.enrich.outcomes import outcome_files
 from georep.http import Transport
 from georep.io import write_parquet
@@ -107,9 +109,20 @@ def votes_tested(settings: Settings) -> bool:
 
 
 def party_labels(settings: Settings) -> dict[str, str]:
-    """Parteischlüssel → Kurzname, in der Folge von ``[originators]`` (Parteien, dann Gruppen)."""
+    """Schlüssel → Kurzname, in der Folge von ``[originators]`` (Parteien, dann Gruppen).
+
+    Die Fraktionen aus ``[functions.fractions]`` (etwa ``SPD+VOLT`` → „SPD/Volt") stehen jeweils
+    hinter ihrer ersten Partei: R4 zählt je Fraktion (todo 42) und nennt sie in dieser Folge.
+    """
     parties = (*settings.originators.parties, *settings.originators.groups)
-    return {party.key: party.short or party.label for party in parties}
+    short = {party.key: party.short or party.label for party in parties}
+    labels: dict[str, str] = {}
+    for key, name in short.items():
+        labels[key] = name
+        for fraction in settings.functions.fractions:
+            if fraction.parties[0] == key and fraction.key not in labels:
+                labels[fraction.key] = "/".join(short.get(p, p) for p in fraction.parties)
+    return labels
 
 
 def vote_steps(settings: Settings, layout: Layout, http: Transport) -> list[Step]:
@@ -119,7 +132,9 @@ def vote_steps(settings: Settings, layout: Layout, http: Transport) -> list[Step
     files = vote_files(layout)
     progress = outcome_files(layout).progress
     windows = windows_of(settings)
-    tested = (layout.corpus, layout.document_originators) if windows else ()
+    fractions = functions_files(layout).cosponsors if functions_enabled(settings) else None
+    tested: tuple[Path, ...] = (layout.corpus, layout.document_originators) if windows else ()
+    tested += (fractions,) if windows and fractions is not None else ()
 
     def run() -> str:
         rules = VoteRules.from_settings(settings.votes)
@@ -135,6 +150,9 @@ def vote_steps(settings: Settings, layout: Layout, http: Transport) -> list[Step
             pl.read_parquet(layout.document_originators, columns=["id", "urheber_art", "parteien"])
             if windows
             else _NO_ORIGINATORS,
+            pl.read_parquet(fractions, columns=["id", "fraktionen"])
+            if windows and fractions is not None
+            else NO_FRACTIONS,
         )
         tests = hypothesis_rows(inputs, windows, settings.votes, party_labels(settings))
         write_parquet(tests, files.hypotheses, schema_version=VOTES_SCHEMA_VERSION)

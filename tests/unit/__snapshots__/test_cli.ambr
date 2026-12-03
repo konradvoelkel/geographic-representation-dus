@@ -87,7 +87,7 @@
                -> mandatstyp_sitze.parquet, mandatstyp_deckung.parquet
   pledges      <- zusagen.parquet, dokumente.parquet
                -> zusagen_partei.parquet, zusagen_feld.parquet
-  votes        <- beratungsverlauf.parquet, papers.parquet, dokumente_urheber.parquet
+  votes        <- beratungsverlauf.parquet, papers.parquet, dokumente_urheber.parquet, dokumente_antragsteller.parquet
                -> abstimmungen.parquet, abstimmungen_gremien.parquet, abstimmungen_hypothesen.parquet
   policy_areas <- politikfelder_paket.parquet, papers.parquet, papers_gremien.parquet
                -> politikfelder.parquet, politikfelder_anteile.parquet

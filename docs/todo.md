@@ -287,11 +287,3 @@ nächsten Stichprobe: ob bei geringer erwarteter Uneinigkeit die untere Wilson-G
 Übereinstimmung neben α genügen darf (eine Erweiterung der Regel der vollen Einigkeit), oder ob eine
 Stichprobe von vornherein Einheiten beider Klassen enthalten muss, damit α trägt (bei 22 etwa auch
 Dokumente anderer Klassen). Für 22 selbst gilt das Ergebnis, wie es vorab festgelegt war.
-
-## 42. Antragserfolg je Partei: Fraktion statt Partei
-
-Aufgenommen am 2026-11-29 aus Punkt 103. `analysis/votes.py` (R4, Antragserfolg je Partei in 28) liest
-`parteien` ohne die Fraktionstabelle; ein Antrag der Ratsfraktion SPD/Volt zählt darum für SPD und Volt
-(neue Zeile Volt, n = 9). Richtig wäre die Fraktion aus `fraktionen`. Dazu: `tests/golden/test_functions_numbers.py`
-hält die alte Differenz zwischen `parteien` und `antragsteller`; einzelne Mandatsträger mit Partei bleiben
-Klasse Person (eine Änderung der Klasseneinteilung).
