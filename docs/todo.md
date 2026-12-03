@@ -147,13 +147,12 @@ behält den Text der Arbeit. Jeder Lauf mit PDFs zählt es als fehlerhaft und ve
 entscheiden: `cryptography` aufnehmen (eine Abhängigkeit mehr, danach das Textpaket neu packen) oder
 den einen Text der Arbeit so lassen.
 
-## 21. Abhängigkeitsrunde: numpy und crosshair
+## 21. Abhängigkeitsrunde: crosshair
 
-Aufgenommen am 2026-11-26 aus `STATUS.md` (Abhängigkeitsrunde vom 2026-11-15, Punkt 66). numpy steht
-im Lock auf 2.5.4; 2.5.5 erschien am 2026-11-15 abends und ist nicht gemessen (A/B-Bau aller Seiten
-nach `CLAUDE.md`, „Commits"). `crosshair-tool` steht fest auf 0.0.111, weil 0.0.113 in einem von vier
-vollen Läufen von `nox -s verify` selbst abstürzte; anheben, sobald eine Version das nicht mehr zeigt,
-und `verify` von Hand fahren (der Push-CI sieht es nicht).
+Aufgenommen am 2026-11-26 aus `STATUS.md` (Abhängigkeitsrunde vom 2026-11-15, Punkt 66).
+`crosshair-tool` steht fest auf 0.0.111, weil 0.0.113 in einem von vier vollen Läufen von
+`nox -s verify` selbst abstürzte; anheben, sobald eine Version das nicht mehr zeigt, und `verify` von
+Hand fahren (der Push-CI sieht es nicht). Neuere Versionen gibt es (0.0.115 seit 2026-11-30), ungemessen.
 
 ## 22. Monitor, VPS und Domain
 
