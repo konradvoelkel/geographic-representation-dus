@@ -420,12 +420,18 @@ class StratifiedShare:
     population: int  # Σ N_h über die Schichten mit mindestens einer gewerteten Einheit
 
 
+# Eine Schichtgröße ist eine Dokumentzahl; weit über jeder Stadt und weit unter dem, was ein
+# ``float`` fasst. crosshair 0.0.115 fand sonst N_h = 2**1024 (2026-12-03), an dem ``int / int``
+# überläuft -- eine Grenze des Programms, die die Vorbedingung aussprechen soll.
+MAX_STRATUM_SIZE = 10**15
+
+
 def _shares_fit(hits: Mapping[str, tuple[int, int]], sizes: Mapping[str, int]) -> bool:
     return (
         bool(hits)
         and set(hits) <= set(sizes)
         and all(0 <= x <= m and m >= 1 for x, m in hits.values())
-        and all(sizes[h] >= hits[h][1] for h in hits)
+        and all(hits[h][1] <= sizes[h] <= MAX_STRATUM_SIZE for h in hits)
     )
 
 

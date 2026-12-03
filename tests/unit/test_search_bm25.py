@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 
+import deal
 import numpy as np
 import pytest
 
@@ -68,6 +69,12 @@ def test_ties_keep_the_order_of_the_units() -> None:
     assert ranking(values, 3) == [1, 3, 0]
     assert ranking(values, 10, positive_only=True) == [1, 3, 0, 2]
     assert ranking(np.asarray([0.0, -1.0]), 10, positive_only=True) == []
+
+
+def test_rrf_refuses_a_k_no_float_holds() -> None:
+    """crosshair 0.0.115 fand ein k mit 300 Stellen: ``1.0 / (k + Rang)`` läuft über (verify, 2026-12-03)."""
+    with pytest.raises(deal.PreContractError):
+        rrf([["a"]], 10**400, 1)
 
 
 def test_rrf_on_two_lists_by_hand() -> None:

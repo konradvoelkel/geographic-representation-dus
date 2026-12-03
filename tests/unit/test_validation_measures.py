@@ -254,6 +254,16 @@ def test_ndcg_rejects_scores_that_are_not_finite() -> None:
 # --- Gewichte: geschichteter Schätzer (Befund 1) ----------------------------------------------------
 
 
+def test_stratified_share_refuses_a_stratum_size_no_float_holds() -> None:
+    """crosshair 0.0.115 fand N_h = 2**1024: ``int / int`` lief über (verify, 2026-12-03).
+
+    Eine Schichtgröße ist eine Dokumentzahl; die Vorbedingung nennt die Grenze, statt dass der
+    Fehler als OverflowError aus der Rechnung kommt.
+    """
+    with pytest.raises(deal.PreContractError):
+        stratified_share({"a": (0, 1)}, {"a": 10**400})
+
+
 def test_stratified_share_by_hand_is_project_14s_weighted_precision() -> None:
     """Die Kantenpräzision von Vorhaben 14, gewichtet mit den Schichtgrößen (Messdokument § 4.1)."""
     hits = {

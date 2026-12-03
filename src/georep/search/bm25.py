@@ -184,7 +184,12 @@ def _fused_in_order(
     )
 
 
-@deal.pre(lambda rankings, k, depth: k >= 0 and depth >= 0)
+# k ist eine kleine Konstante der Fusion (üblich 60); crosshair 0.0.115 fand ein k mit 300 Stellen, an
+# dem ``1.0 / (k + Rang)`` überläuft (2026-12-03). Die Grenze steht in der Vorbedingung.
+MAX_RRF_K = 10**9
+
+
+@deal.pre(lambda rankings, k, depth: 0 <= k <= MAX_RRF_K and depth >= 0)
 @deal.ensure(_fused_in_order, message="jede ID einmal, nach Punktzahl fallend, dann nach ID")
 def rrf(rankings: Sequence[Sequence[str]], k: int, depth: int) -> list[tuple[str, float]]:
     """Reciprocal Rank Fusion über die ersten ``depth`` jeder Liste: Σ 1 / (k + Rang), Rang ab 1.

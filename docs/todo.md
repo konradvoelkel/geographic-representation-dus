@@ -152,7 +152,10 @@ den einen Text der Arbeit so lassen.
 Aufgenommen am 2026-11-26 aus `STATUS.md` (Abhängigkeitsrunde vom 2026-11-15, Punkt 66).
 `crosshair-tool` steht fest auf 0.0.111, weil 0.0.113 in einem von vier vollen Läufen von
 `nox -s verify` selbst abstürzte; anheben, sobald eine Version das nicht mehr zeigt, und `verify` von
-Hand fahren (der Push-CI sieht es nicht). Neuere Versionen gibt es (0.0.115 seit 2026-11-30), ungemessen.
+Hand fahren (der Push-CI sieht es nicht). Gemessen am 2026-12-03: 0.0.115 stürzte in einem von drei vollen Läufen selbst ab
+(`ValueError: wrong parameter order` in `inspect.Signature`, ohne Bericht), zwei Läufe liefen durch; es
+bleibt bei 0.0.111. Die Läufe fanden zwei echte Grenzen der Verträge, `stratified_share` und `rrf`, beide
+behoben. Eine spätere Version wieder mit vier vollen Läufen messen.
 
 ## 22. Monitor, VPS und Domain
 
