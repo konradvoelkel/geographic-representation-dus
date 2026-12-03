@@ -384,7 +384,7 @@ diese Liste und die Seite zusammen.
 
 - **Lukas Bartzsch**: Korrelation von politischer Repräsentation und Kommunalwahlergebnissen.
   Heinrich-Heine-Universität Düsseldorf, Institut für Informatik, Bachelorarbeit, Abgabe am 30. Januar 2026,
-  Gutachter: Dr. Konrad Völkel und Dr. Markus Brenneis, 2026.
+  Gutachter: Dr. Konrad Völkel u. a., 2026.
   <https://github.com/lubar102/geographic-representation-dus>, abgerufen am 13.10.2026.
   Der Ursprung dieser Seite: Fragestellung, Wörterbuch je Wahlbezirk, Suche über die Ratsdokumente und die
   Regression gegen die Wahlbeteiligung stammen aus dieser Arbeit, und dieses Programm ist ein Umbau ihres

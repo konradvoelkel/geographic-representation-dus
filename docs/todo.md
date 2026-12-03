@@ -313,11 +313,3 @@ Aufgenommen am 2026-11-29 aus Punkt 103. `analysis/votes.py` (R4, Antragserfolg 
 (neue Zeile Volt, n = 9). Richtig wäre die Fraktion aus `fraktionen`. Dazu: `tests/golden/test_functions_numbers.py`
 hält die alte Differenz zwischen `parteien` und `antragsteller`; einzelne Mandatsträger mit Partei bleiben
 Klasse Person (eine Änderung der Klasseneinteilung).
-
-## 43. Seltene Politikfelder in 2014–2020 und ab 2025 zusammenfassen
-
-Aufgenommen am 2026-12-03 aus Punkt 100 (Nachtrag). Offen aus Frage 46: die Periodentabelle von `themen.html`
-führt in den beiden Perioden auch Felder mit wenigen Dokumenten einzeln auf; die Seite sagt, dass sie nicht
-verlässlich gemessen sind. Entschieden war, sie dort nicht einzeln auszuweisen (etwa unter „Übrige“ unter
-fünf Dokumenten). Das berührt die Downloads (`politikfelder_anteile`), die Fraktions- und Wahlbezirkstabellen
-und die Karten; vorher klären, ob die Zusammenfassung nur die Anzeige oder auch die Dateien trifft.
