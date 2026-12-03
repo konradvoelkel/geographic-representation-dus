@@ -79,7 +79,7 @@ PACKAGES = (
     ),
     # Vorhaben 16: je Hausnummer Stimm- und Wahlbezirk, keine Koordinate (104 329 Bytes, 2026-11-28)
     Package("snapshots/duesseldorf-adressen", limit=256 * 1024, native=False, readme=True),
-    # Vorhaben 19: die Politikfelder je Dokument aus dem Klassifikator (Weg 3b), CC BY-NC-SA 4.0;
+    # Vorhaben 19: die Politikfelder je Dokument aus dem Klassifikator (Weg 3b), CC0 1.0 (2026-12-03);
     # 59 901, 74 004, 16 425 und 10 584 Bytes am 2026-11-28
     Package("snapshots/duesseldorf-politikfelder", limit=256 * 1024, native=False, readme=True),
     Package(

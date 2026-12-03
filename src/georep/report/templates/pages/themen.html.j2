@@ -3,7 +3,9 @@
   und bedarf.html (Punkte 88 und 95), ohne Karte (§ 10, Punkt 5). Das Modell ist
   ``report.themes.ThemesModel``; jede Zahl kommt aus politikfelder.parquet und den Tabellen des
   Kerns und von 15, der Prüfsatz aus guete.json, Intervall und zweite Prüfung aus ``MEASURED``.
-  Lizenz der ganzen Seite: CC BY-NC-SA 4.0 (Frage 37), oben und im Fuß (``Page.license``).
+  Lizenz (Entscheidung 2026-12-03, ersetzt Frage 37): unsere Zählungen und Zuordnungen mit CAP-Codes
+  als Spaltenwerten sind CC0, die Vergleichswerte des CAP (Bundestag) bleiben unter dessen Bedingungen;
+  der Vermerk steht oben und beim Vergleich, der Fuß ist der gewöhnliche.
 #}
 {% from "macros.html.j2" import more %}
 {% set m = data.themen %}
@@ -13,7 +15,7 @@
 {% set x = " (explorativ)" if m.explorative else "" %}
 {% macro bar(share, top) %}<span class="feldbalken" aria-hidden="true"><span style="width:{{ '%.1f'|format(share / top * 100) }}%"></span></span>{% endmacro %}
 {% macro cell(share) %}<td class="num" data-value="{{ '%.4f'|format(share) }}">{{ (share * 100)|num(1) }}</td>{% endmacro %}
-<p class="lizenz"><strong>Lizenz:</strong> Die Politikfelder und alle Zahlen dieser Seite, die aus ihnen abgeleitet sind, stehen unter <a href="{{ u.license }}">CC BY-NC-SA 4.0</a>, anders als die übrigen Ergebnisse (CC0). {{ data.attribution }}, <a href="{{ u.cap }}">comparativeagendas.net</a>, <a href="{{ u.doi }}">doi 10.1080/13572334.2021.2010395</a>.</p>
+<p class="lizenz"><strong>Lizenz:</strong> Die Zählungen, Anteile und Zuordnungen dieser Seite und ihrer Downloads, die wir selbst berechnen, stehen unter <a href="{{ u.cc0 }}">CC0 1.0</a>; die Politikfelder sind darin nur Codes als Spaltenwerte. Die Vergleichswerte des CAP selbst (Bundestag 1976 bis 2005) und das Codebuch bleiben unter den Bedingungen des CAP (<a href="{{ u.license }}">CC BY-NC-SA 4.0</a>), mit Namensnennung. {{ data.attribution }}, <a href="{{ u.cap }}">comparativeagendas.net</a>, <a href="{{ u.doi }}">doi 10.1080/13572334.2021.2010395</a>.</p>
 <section id="ueberblick">
 <p>Jedes Ratsdokument der {{ model.period.title }} trägt hier eines der 21 Hauptthemen des Comparative Agendas Project (CAP), nach dem auch Bundestag, Landtage und Parlamente anderer Länder kodiert sind: {{ m.with_area|num }} von {{ m.documents|num }} Dokumenten{% if m.undetermined %}; {{ m.undetermined|num }} ohne lesbaren Text bleiben ohne Feld{% endif %}{% if m.no_area %}, {{ m.no_area|num }} lassen kein Politikfeld erkennen (99){% endif %}. Ein Dokument hat genau ein Feld, das vorherrschende: die Sache, nicht die Zielgruppe und nicht das Instrument. Wie das Feld entsteht und wie gut es trifft, steht unten.</p>
 <ul class="toc">
@@ -77,7 +79,7 @@
 
 <section id="bundestag">
 <h2>Vergleich mit dem Bundestag</h2>
-<p>Zur Einordnung, nicht zum Vergleich der Leistung: dieselben Hauptthemen an den {{ data.bundestag_total|num }} {{ data.bundestag_source }}, von Menschen kodiert, die Anteile abgeleitet aus den Codes (<a href="{{ u.cap_germany }}">Datensätze des CAP für Deutschland</a>, CC BY-NC-SA 4.0). Andere Ebene, andere Zeit, andere Dokumentart: ein Bundestag fragt nach Verteidigung, Außenpolitik und Deutschlandpolitik, ein Rat nach Ampeln, Spielplätzen und Bebauungsplänen.</p>
+<p>Zur Einordnung, nicht zum Vergleich der Leistung: dieselben Hauptthemen an den {{ data.bundestag_total|num }} {{ data.bundestag_source }}, von Menschen kodiert, die Anteile abgeleitet aus den Codes (<a href="{{ u.cap_germany }}">Datensätze des CAP für Deutschland</a>, Quelle und Lizenz des CAP: CC BY-NC-SA 4.0, Namensnennung wie oben). Andere Ebene, andere Zeit, andere Dokumentart: ein Bundestag fragt nach Verteidigung, Außenpolitik und Deutschlandpolitik, ein Rat nach Ampeln, Spielplätzen und Bebauungsplänen.</p>
 <div class="scroll"><table id="bundestag-tabelle">
 <thead><tr><th scope="col">Politikfeld</th><th scope="col" class="num">diese Periode, %</th><th scope="col" class="num">Bundestag 1976 bis 2005, %</th></tr></thead>
 <tbody>

@@ -118,3 +118,7 @@ def test_the_page_stays_under_its_budget_and_says_it_for_every_party(
     )
     built = (layout.site / "versprechen.html").read_text(encoding="utf-8")
     assert len(built.encode("utf-8")) < PAGE_BUDGET
+    # Entscheidung 2026-12-03: Zählungen mit Codes als Spaltenwerten sind CC0, die Seite zeigt keine
+    # Zahl des CAP selbst; die Namensnennung des CAP bleibt
+    assert "NC-SA" not in page and "NC-SA" not in built
+    assert "<code>zusagen_feld</code>: CC0" in page and "Comparative Agendas Project" in page

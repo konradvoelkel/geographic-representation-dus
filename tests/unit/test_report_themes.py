@@ -3,7 +3,8 @@
 Messdokument ``docs/plans/19-politikfelder.md``, § 7 mit § 10. Die Bausteine an erfundenen Tabellen,
 die Prüfung aus ``guete.json`` gegen die Konstanten der Messung, die echte Seite der Mini-Fixture mit
 Lizenz oben und im Fuß, die Linkblöcke, die Downloads mit Lizenzzeile und Spalten, und dass keine
-andere veröffentlichte Datei die Codes trägt (Frage 37: CC BY-NC-SA 4.0 nur dort).
+andere veröffentlichte Datei die Codes trägt (Entscheidung 2026-12-03: unsere Ausgaben mit Codes
+als Spaltenwerten stehen unter CC0, das Codebuch und die Zahlen des CAP unter dessen Bedingungen).
 """
 
 from __future__ import annotations
@@ -44,7 +45,9 @@ from georep.settings import Settings, load_settings
 
 REPO = Path(__file__).resolve().parents[2]
 NOWHERE = Path("/nonexistent")
-LICENSE = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de"
+CAP_LICENSE = (
+    "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de"  # die Bedingungen des CAP selbst
+)
 
 
 def _settings(profile: str) -> Settings:
@@ -242,18 +245,28 @@ def page(mini_run: Layout) -> str:
     return (mini_run.site / "themen.html").read_text(encoding="utf-8")
 
 
-def test_the_page_carries_the_license_on_top_and_in_the_footer(page: str) -> None:
+def test_the_page_says_what_is_cc0_and_what_stays_under_the_cap_terms(page: str) -> None:
     main, footer = page.split("<footer>")
-    assert main.index('<p class="lizenz">') < main.index('<section id="ueberblick">')
-    assert f'<a href="{LICENSE}">CC BY-NC-SA 4.0</a>' in main
-    assert f'<a href="{LICENSE}">CC BY-NC-SA 4.0</a>' in footer
-    assert "Übrige Ergebnisse:" in footer and "Comparative Agendas Project" in footer
-    assert "comparativeagendas.net" in main and "Breunig" in main
+    lizenz = re.search(r'<p class="lizenz">.*?</p>', main)
+    assert lizenz is not None and main.index('<p class="lizenz">') < main.index(
+        '<section id="ueberblick">'
+    )
+    text = lizenz.group(0)
+    assert f'<a href="{CC0}">CC0 1.0</a>' in text and "Zuordnungen" in text
+    assert f'<a href="{CAP_LICENSE}">CC BY-NC-SA 4.0</a>' in text and "Vergleichswerte" in text
+    assert "comparativeagendas.net" in text and "Breunig" in text  # Namensnennung bleibt
+    # die Vergleichswerte des CAP tragen ihre Quelle und Lizenz am Ort
+    bundestag = main.split('<section id="bundestag">')[1].split("</p>")[0]
+    assert "CC BY-NC-SA 4.0" in bundestag and "Datensätze des CAP" in bundestag
+    # der Fuß ist der gewöhnliche CC0-Fuß: keine Seitenlizenz mehr
+    assert footer.startswith("\n<p>Ergebnisse: <a href=")
+    assert "BY-NC-SA" not in footer and "Übrige Ergebnisse" not in footer
 
 
-def test_the_other_pages_keep_their_cc0_footer(mini_run: Layout) -> None:
-    for name in ("akteure.html", "bedarf.html", "vorgaenge.html", "zeit.html", "spalten.html"):
-        footer = (mini_run.site / name).read_text(encoding="utf-8").split("<footer>")[1]
+def test_every_page_has_the_plain_cc0_footer(mini_run: Layout) -> None:
+    pages = ("akteure", "bedarf", "vorgaenge", "zeit", "spalten", "themen", "versprechen")
+    for name in pages:
+        footer = (mini_run.site / f"{name}.html").read_text(encoding="utf-8").split("<footer>")[1]
         assert footer.startswith("\n<p>Ergebnisse: <a href="), name
         assert "BY-NC-SA" not in footer, name
 
@@ -291,8 +304,8 @@ def test_the_downloads_carry_the_license_and_their_columns(
         "politikfelder_anteile.parquet",
     ]
     for line in re.findall(r'<tr><td><a href="data/politikfelder[^"]*">.*?</tr>', mini_page):
-        assert "CC BY-NC-SA 4.0, nicht CC0" in line
-    assert "<code>politikfelder</code>: Lizenz CC BY-NC-SA 4.0" in mini_page
+        assert "Lizenz CC0 1.0" in line and "NC-SA" not in line and "nicht CC0" not in line
+    assert "<code>politikfelder</code>: Lizenz CC0 1.0" in mini_page
     columns = (mini_run.site / "spalten.html").read_text(encoding="utf-8")
     assert columns.count('<section id="politikfelder">') == 1
     assert columns.count('<section id="politikfelder_anteile">') == 1
@@ -302,10 +315,9 @@ def test_the_downloads_carry_the_license_and_their_columns(
 
 
 def test_no_other_published_file_carries_the_codes(mini_run: Layout) -> None:
-    """Frage 37: die Codes stehen unter CC BY-NC-SA 4.0, getrennt vom Rest der Seite (CC0)."""
+    """Entscheidung 2026-12-03: unsere Ausgaben mit Codes als Spaltenwerten sind CC0, keine trägt NC-SA."""
     own = {"politikfelder.parquet", "politikfelder_anteile.parquet", "politikfelder_anteile.csv"}
-    # Vorhaben 25: die Tabelle der Zusagen je Politikfeld trägt die Codes und steht darum unter
-    # derselben Lizenz (``georep.enrich.pledges``: zusagen_feld, Prüfsatz und PageLicense)
+    # Vorhaben 25: die Tabelle der Zusagen je Politikfeld trägt ebenfalls Codes (zusagen_feld)
     own |= {"zusagen_feld.parquet", "zusagen_feld.csv"}
     for path in sorted((mini_run.site / "data").rglob("*")):
         if not path.is_file() or path.name in own:
@@ -316,21 +328,37 @@ def test_no_other_published_file_carries_the_codes(mini_run: Layout) -> None:
             assert "politikfeld" not in path.read_text(encoding="utf-8"), path.name
 
 
-# --- Review 2026-11-28: der Fuß von details.html und der Startseite nennt die Ausnahme --------------
-EXCEPTION = (
-    # Vorhaben 25: die Tabelle der Zusagen je Politikfeld trägt dieselben Codes; ihre Seite steht im
-    # Register vor der von 19
-    f'<p>Ergebnisse: <a href="{CC0}">CC0 1.0</a>, außer der Tabelle der Zusagen je Politikfeld '
-    f'(<a href="{LICENSE}">CC BY-NC-SA 4.0</a>, siehe <a href="versprechen.html">Versprechen</a>)'
-    f', außer den Politikfeldern (<a href="{LICENSE}">CC BY-NC-SA 4.0</a>, siehe '
-    '<a href="themen.html">Themen</a>); Quelltext:'
-)
+def test_our_outputs_with_codes_say_cc0_and_none_says_nc_sa(
+    mini_run: Layout, mini_page: str
+) -> None:
+    schema = (mini_run.site / "data" / "schema.json").read_text(encoding="utf-8")
+    columns = (mini_run.site / "spalten.html").read_text(encoding="utf-8")
+    for name, text in (("details.html", mini_page), ("schema.json", schema),
+                       ("spalten.html", columns)):  # fmt: skip
+        assert "NC-SA" not in text, name
+        assert "nicht CC0" not in text, name
+    assert "Lizenz CC0 1.0" in mini_page and "Comparative Agendas Project" in mini_page
+    # die Seiten, die CAP-Zahlen zeigen, nennen deren Bedingungen am Ort
+    themes = (mini_run.site / "themen.html").read_text(encoding="utf-8")
+    assert themes.count("CC BY-NC-SA 4.0") == 2  # Absatz oben und Bundestag-Abschnitt
 
 
-def test_the_footer_of_details_and_start_names_the_exception(mini_run: Layout) -> None:
+def test_the_codebook_stays_under_the_cap_terms_with_a_note_in_its_head() -> None:
+    head = (REPO / "validierung/19-politikfelder/codebuch.toml").read_text(encoding="utf-8")
+    head = head.split("\nproject =")[0]
+    assert "unter CC BY-NC-SA 4.0" in head and "Bearbeitung" in head
+    assert "2026-12-03" in head and "CC0" in head  # was daneben nicht gilt
+
+
+# --- Der Fuß von details.html und der Startseite nennt keine Ausnahme mehr (2026-12-03) --------------
+PLAIN = f'<p>Ergebnisse: <a href="{CC0}">CC0 1.0</a>; Quelltext:'
+
+
+def test_the_footer_of_details_and_start_is_plain_cc0(mini_run: Layout) -> None:
     for page in (mini_run.site_details, mini_run.site / "index.html"):
         footer = page.read_text(encoding="utf-8").split("<footer>")[1]
-        assert footer.startswith(f"\n{EXCEPTION}"), page.name
+        assert footer.startswith(f"\n{PLAIN}"), page.name
+        assert "außer" not in footer.split("</p>")[0] and "NC-SA" not in footer, page.name
 
 
 def test_without_policy_areas_the_footer_stays_as_it_was(

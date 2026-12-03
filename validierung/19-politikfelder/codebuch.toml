@@ -17,6 +17,11 @@
 # (https://creativecommons.org/licenses/by-nc-sa/4.0/); Zitierweise wie auf
 # https://www.comparativeagendas.net/pages/How-to-cite.
 #
+# Vermerk (2026-12-03): Die Lizenz gilt für diese Bearbeitung des CAP-Codebuchs, nicht für unsere
+# Ausgaben: Zählungen und Zuordnungen mit den Codes als Spaltenwerten stehen unter CC0 (Konrad,
+# docs/decisions.md, „CAP-Codes als Spaltenwerte: CC0"); die Zahlen des CAP selbst bleiben unter
+# dessen Bedingungen.
+#
 # Dasselbe Codebuch ist der Systemprompt des lokalen Sprachmodells (Weg 1): die Kodierer und das
 # Modell sehen dieselben Definitionen und denselben Ausschnitt. Die Ausgabe keines Verfahrens steht
 # im Auftrag, auch nicht das Gremium des Dokuments (Eingabe von Weg 2).

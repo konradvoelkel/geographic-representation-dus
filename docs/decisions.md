@@ -6158,6 +6158,8 @@ ob sie einen Nachtrag bekommen, entscheidet der Supervisor.
 
 ## 100. Politikfelder nach dem CAP: der Klassifikator außerhalb des Pakets, sein Ergebnis als Paket, `themen.html` unter CC BY-NC-SA 4.0 (Vorhaben 19, Stufe 2 und 3, 2026-11-28)
 
+> **Die Lizenzentscheidung dieses Punkts (Frage 37) ist ersetzt am 2026-12-03**: Zählungen und Kennungen mit CAP-Codes als Spaltenwerten stehen unter CC0, siehe „CAP-Codes als Spaltenwerte: CC0“ am Ende dieser Datei. Der Text unten bleibt, wie er war.
+
 Stufe 2 mit Weg 3b und Stufe 3 in einem Bau nach `docs/plans/19-politikfelder.md`, § 6 und § 7 mit
 § 10 (Supervisor der Phase „Zeigen“, 2026-11-28), Fragen 37 (Lizenz) und 46 (andere Perioden).
 Gebaut auf `feat/19-politikfelder` ab `main` `e7754b0` (`v0.46.0`). Die Nummer bekommt der Eintrag
@@ -6539,6 +6541,8 @@ keinen Mandatstyp.
 
 ## 107. Wahlprogramme und Versprechen: als Zählungen gebaut, vorläufig, Politikfelder unter der Lizenz der Codes (Vorhaben 25, Stufe 2 und 3, 2026-11-30)
 
+> **Die Lizenz der Politikfelder (Abweichung 1) ist ersetzt am 2026-12-03**: `zusagen_feld` und die Tabelle auf der Seite stehen unter CC0, siehe „CAP-Codes als Spaltenwerte: CC0“ am Ende dieser Datei. Der Text unten bleibt, wie er war.
+
 **Ergebnis zuerst.** Vorhaben 25 ist nach `docs/plans/25-versprechen.md`, § 17 und Punkt 105 **gebaut, eingeschränkt**: der Beitrag
 `25-versprechen` mit dem Schritt `pledges`, dem Paket `snapshots/duesseldorf-versprechen/`, den Downloads `zusagen_partei` und
 `zusagen_feld` und der Unterseite `versprechen.html`, nur für die Hauptperiode. Die Seite zeigt Zählungen: Zusagen je Partei und Politikfeld
@@ -6645,3 +6649,17 @@ Zahlen waren seit Punkt 103 die der alten Klasseneinteilung (41 von 458, SPD 21 
 dieser Bau): Seite 11 von 400 Dateien anders (Datenwurzel 184 von 1 439, davon 157 Stempel): `akteure.html`
 (Zeilen SPD → SPD/Volt, Volt entfällt), `abstimmungen_hypothesen` (csv, parquet) und von Punkt 39 die `details.html` und die
 `index.html` der Perioden und der Stadt. Sonst keine Datei anders.
+
+## CAP-Codes als Spaltenwerte: CC0 (Vorhaben 19 und 25, 2026-12-03)
+
+**Entscheidung (Konrad, 2026-12-03, wörtlich):** „Für Zählungen und Kennungen mit Codes als Spaltenwerten müssen wir nicht die Lizenz von CAP übernehmen, es bleibt dabei dass wir uns das aussuchen können und ich suche CC0 aus.“ Das ersetzt seine Antwort auf Frage 37 (2026-11-26, „unter NC-SA zeigen“; `docs/plans/fragen-2026-11.md`, Punkt 100, `docs/plans/19-politikfelder.md` 9.4 und § 10, Punkt 107, Abweichung 1). Der alte Text dieser Punkte bleibt, mit einem Verweis hierher.
+
+**Was auf CC0 steht.** Alle unsere Ausgaben, die CAP-Codes als Spaltenwerte tragen: die Seite `themen.html` mit ihren Zählungen, Anteilen und Zuordnungen (Politikfelder je Gremium, Fraktion und Wahlbezirk), die Downloads `politikfelder`, `politikfelder_anteile` und `zusagen_feld`, die Tabelle je Politikfeld auf `versprechen.html`, die Pakete `snapshots/*-politikfelder/` und die Spalte `politikfeld` in `snapshots/duesseldorf-versprechen/` (nur die READMEs änderten sich, die Parquet-Dateien sind bytegleich, SHA-256 gleich). `spalten.html` und `schema.json` tragen keine Lizenzangabe und blieben, wie sie waren.
+
+**Was bleibt.** (a) Das Codebuch `validierung/19-politikfelder/codebuch.toml` bleibt als Bearbeitung der CAP-Codebücher unter CC BY-NC-SA 4.0, mit Vermerk im Kopf (dort jetzt ergänzt, dass die Lizenz nicht für unsere Ausgaben gilt). (b) Die Zahlen des CAP selbst (die Vergleichswerte „Bundestag 1976 bis 2005, %“ auf `themen.html` und die Trainings- und Referenzdaten) bleiben unter den Bedingungen des CAP, mit Namensnennung; die Seite sagt am Ort, was unter was steht (oben im Absatz „Lizenz“ und beim Vergleich). (c) Die Namensnennung und das Zitat des CAP bleiben überall, auch ohne Lizenzpflicht.
+
+**Umbau.** `Page.license`, `PageLicense` und die Felder `license_*` von `PageLink` entfielen, weil sie nur dafür da waren: der Fuß von `index.html` und `details.html` nennt keine zweite Ausnahme mehr, der Fuß der Unterseiten ist wieder der eine. `LICENSE_NOTE` sagt „Lizenz CC0 1.0“ mit dem Verweis auf die Codes des CAP, `georep pack --policy-areas` schreibt das README mit der neuen Lizenz (die vier Pakete wurden mit dem Befehl neu erzeugt, das Datum des Packens blieb). Der Test `test_no_other_published_file_carries_the_codes` prüft weiter, dass keine andere Datei die Codes trägt; neu sind Tests, dass keine unserer Ausgaben „NC-SA“ trägt, dass das Codebuch NC-SA behält und die Vergleichswerte ihre Lizenz am Ort nennen.
+
+**Ehrlich dazu, keine Rechtsberatung.** Das ist Konrads Wahl. Konrad sieht es so, dass für Zählungen und Kennungen mit Codes als Spaltenwerten keine Übernahme der Lizenz des CAP nötig ist und wir die Lizenz unserer Ausgaben selbst wählen. Ein Restrisiko liegt beim Klassifikator, der an CC-BY-NC-SA-Daten (German Policy Agendas Project) trainiert ist; ob und wie sich die Lizenz dieser Trainingsdaten auf die Gewichte oder deren Vorhersagen erstreckt, ist hier nicht geklärt, und es ist keine juristische Prüfung erfolgt. Die Gewichte liegen nicht im Repo.
+
+**A/B-Bau** aller Profile (`scripts/ab_bau.sh`, `POLARS_MAX_THREADS=4 OMP_NUM_THREADS=2`, A = `ed7e57e`, B = dieser Stand): Seite 17 von 400 Dateien anders (Datenwurzel 199 von 1 439: 157 Stempel, 42 Seiten in den Seitenordnern der Profile): `themen.html`, `versprechen.html`, `spalten.html` (Lizenzsatz je Tabelle), `details.html` und `index.html` (Fuß ohne Ausnahme, Lizenzsatz unter den Downloads) in jedem Profil, soweit vorhanden. Keine Parquet-, CSV- oder JSON-Datei ist anders (auch `schema.json` nicht); die fünf Pakete haben gleiche Parquet-Dateien, nur die READMEs änderten sich.

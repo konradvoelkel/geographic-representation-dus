@@ -565,3 +565,16 @@ def test_das_paket_im_repo_wenn_es_liegt_ist_gueltig() -> None:
         settings.pledges,
     )
     assert not has_text(frame) and not has_text(docs)
+
+
+def test_the_table_with_codes_is_cc0_like_the_other() -> None:
+    """Entscheidung 2026-12-03: zusagen_feld steht wie zusagen_partei unter CC0 (Codes als Spaltenwerte)."""
+    from georep.enrich.pledges import TABLES as PLEDGE_TABLES
+    from georep.enrich.policy_areas import LICENSE_NOTE
+
+    settings = _settings()
+    assert "NC-SA" not in table_sentence(settings, LICENSE_NOTE)
+    assert "Lizenz CC0 1.0" in table_sentence(settings, LICENSE_NOTE)
+    for table in PLEDGE_TABLES:
+        assert "NC-SA" not in table.description, table.name
+    assert "Lizenz CC0 1.0" in {t.name: t for t in PLEDGE_TABLES}["zusagen_feld"].description

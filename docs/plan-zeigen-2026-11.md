@@ -49,7 +49,7 @@ sichtbar, ohne die Hauptseite über ihr Budget zu treiben.
    - Jede Seite nennt je Vorhaben, wie geprüft wurde: welche Modelle kodiert und geschlichtet haben,
      an wie vielen Einheiten, nicht von Menschen.
    - Die Regel steht in [validierung.md](validierung.md), § 3 und § 4; den Code bringt V3.
-3. **Frage 37**: Die Politikfeld-Tabelle von 19 erscheint getrennt unter CC BY-NC-SA 4.0, mit
+3. **Frage 37** (ersetzt am 2026-12-03: CC0 für unsere Zählungen mit Codes, siehe `docs/decisions.md`): Die Politikfeld-Tabelle von 19 erscheint getrennt unter CC BY-NC-SA 4.0, mit
    Namensnennung des Comparative Agendas Project. Alles andere bleibt CC0. Tabelle, Paket, Download
    und Seitenfuß nennen die Ausnahme.
 

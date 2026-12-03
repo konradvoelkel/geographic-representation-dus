@@ -41,7 +41,7 @@ from georep.io import write_parquet
 from georep.layout import Layout
 from georep.pipeline import Step
 from georep.prep.bodies import KINDS
-from georep.report.pages import Page, PageLicense
+from georep.report.pages import Page
 from georep.report.tables import PublishedTable, TableCheck
 from georep.settings import POLICY_AREA_CODES, Settings
 
@@ -361,10 +361,13 @@ def policy_area_steps(settings: Settings, layout: Layout, http: Transport) -> li
 
 
 # --- Stufe 3 (Messdokument § 7 mit § 10): Tabellen und Seite ----------------------------------------
+# Entscheidung 2026-12-03 (Konrad, ersetzt Frage 37): unsere Zählungen und Zuordnungen mit CAP-Codes
+# als Spaltenwerten stehen unter CC0; CC_BY_NC_SA ist die Lizenz des CAP selbst (Codebuch, seine
+# Zahlen), die auf der Seite bei den Vergleichswerten steht. Die Namensnennung des CAP bleibt.
 CC_BY_NC_SA = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de"
 LICENSE_NOTE = (
-    "Lizenz CC BY-NC-SA 4.0, nicht CC0: Codes nach dem Comparative Agendas Project (CAP), "
-    "German Policy Agendas Project"
+    "Lizenz CC0 1.0; die Codes sind die des Comparative Agendas Project (CAP), German Policy "
+    "Agendas Project (Namensnennung und Zitat auf themen.html)"
 )
 _ID = ("OParl-URL des Dokuments", "")
 _EMPTY = "; leer ohne Rohtext"
@@ -487,15 +490,6 @@ PAGE = Page(
     data=_page_data,
     enabled=policy_areas_enabled,
     links=_page_links,
-    license=PageLicense(
-        what="Politikfelder und die Zahlen dieser Seite",
-        name="CC BY-NC-SA 4.0",
-        url=CC_BY_NC_SA,
-        attribution="Codes nach dem Comparative Agendas Project; German Policy Agendas Project, "
-        "Breunig, Guinaudeau und Schnatterer 2021",
-        scope="den Politikfeldern",
-        label="Themen",
-    ),
 )
 
 CONTRIBUTION = Contribution(

@@ -65,7 +65,7 @@
 
 <section id="felder">
 <h2>Je Politikfeld</h2>
-<p class="lizenz"><strong>Lizenz dieser Tabelle:</strong> Die Politikfelder sind die Hauptthemen des Comparative Agendas Project (CAP); die Tabelle und der Download <code>zusagen_feld</code> stehen darum unter <a href="{{ u.license }}">CC BY-NC-SA 4.0</a>, anders als der Rest der Seite (CC0). Codes nach dem Comparative Agendas Project; German Policy Agendas Project, <a href="{{ u.cap }}">comparativeagendas.net</a>.</p>
+<p class="lizenz"><strong>Lizenz dieser Tabelle:</strong> Die Politikfelder sind die Hauptthemen des Comparative Agendas Project (CAP). Die Tabelle und der Download <code>zusagen_feld</code> sind unsere Zählungen mit diesen Codes als Spaltenwerten und stehen wie der Rest der Seite unter <a href="{{ u.cc0 }}">CC0 1.0</a>; Namensnennung und Zitat des CAP bleiben: Codes nach dem Comparative Agendas Project; German Policy Agendas Project, <a href="{{ u.cap }}">comparativeagendas.net</a>.</p>
 <p>Dieselben Zahlen nach dem Hauptthema des CAP, das das Sprachmodell der Zusage zuwies; die Programme stehen zusammen, die Vereinbarung getrennt. Felder ohne Zusage stehen nicht da.</p>
 <div class="scroll"><table id="feld-tabelle">
 <thead><tr><th scope="col">Politikfeld</th><th scope="col" class="num">Zusagen Programme</th><th scope="col" class="num">mit Vorgang</th><th scope="col" class="num">Quote</th><th scope="col" class="num">Zusagen Vereinbarung</th><th scope="col" class="num">mit Vorgang</th><th scope="col" class="num">Quote</th></tr></thead>
@@ -74,7 +74,7 @@
 <tr><th scope="row">{{ f.name }} <span class="note">({{ f.code }})</span></th><td class="num">{{ f.programmes|num }}</td><td class="num">{{ f.programmes_hits|num }}</td><td class="num">{{ quote(f.programmes_quote) }}</td><td class="num">{{ f.agreement|num }}</td><td class="num">{{ f.agreement_hits|num }}</td><td class="num">{{ quote(f.agreement_quote) }}</td></tr>
 {% endfor %}
 </tbody></table></div>
-<p class="note">Die Tabellen je Partei und Politikfeld stehen auch als Download (<code>zusagen_partei</code>: CC0; <code>zusagen_feld</code>: CC BY-NC-SA 4.0; beide ohne Text).</p>
+<p class="note">Die Tabellen je Partei und Politikfeld stehen auch als Download (<code>zusagen_partei</code> und <code>zusagen_feld</code>: CC0; beide ohne Text).</p>
 </section>
 
 <section id="grenzen">

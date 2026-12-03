@@ -139,8 +139,8 @@ Für ein Thema gibt es drei Zugänge, und alle sind Schätzungen, keine Volltext
 Ratsdokument eines der 21 Hauptthemen des Comparative Agendas Project, nach dem auch Bundestag und
 Landtage kodiert sind; Verkehr trägt in der Hauptperiode rund ein Viertel der Dokumente. Die Seite
 zeigt die Felder je Gremiumsart, je Fraktion und je Wahlbezirk und sagt, wie gut der Klassifikator
-trifft (Makro-F1 0,70, geprüft von KI-Kodierern, nicht von Menschen). Die Felder stehen unter
-CC BY-NC-SA 4.0, anders als der Rest der Seite. Wo amtliche Zahlen viel Bedarf zeigen (Unfälle,
+trifft (Makro-F1 0,70, geprüft von KI-Kodierern, nicht von Menschen). Die Zählungen mit den Feldern
+stehen wie der Rest der Seite unter CC0; nur die Vergleichswerte des Bundestags bleiben unter den Bedingungen des CAP. Wo amtliche Zahlen viel Bedarf zeigen (Unfälle,
 soziale Lage, Kinder), stellt
 [`bedarf.html`](https://konradvoelkel.github.io/geographic-representation-dus/bedarf.html) neben die
 Nennungen.

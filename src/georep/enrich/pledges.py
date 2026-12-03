@@ -35,13 +35,13 @@ import deal
 import polars as pl
 
 from georep.enrich import Contribution
-from georep.enrich.policy_areas import CC_BY_NC_SA, LICENSE_NOTE
+from georep.enrich.policy_areas import LICENSE_NOTE
 from georep.errors import SchemaError
 from georep.http import Transport
 from georep.io import write_parquet
 from georep.layout import Layout
 from georep.pipeline import Step
-from georep.report.pages import Page, PageLicense
+from georep.report.pages import Page
 from georep.report.tables import PublishedTable, TableCheck
 from georep.settings import POLICY_AREA_CODES, PledgeDocument, Pledges, Settings
 
@@ -446,13 +446,14 @@ def _check_sentence(settings: Settings) -> str:
 
 
 def _check_sentence_codes(settings: Settings) -> str:
-    """Wie ``_check_sentence``, aber mit der Lizenz der CAP-Codes (Frage 37)."""
+    """Wie ``_check_sentence``, aber mit dem Hinweis auf die CAP-Codes (CC0 wie die übrigen, 2026-12-03)."""
     from georep.report.pledges import table_sentence
 
     return table_sentence(settings, LICENSE_NOTE)
 
 
-# zusagen_partei trägt keinen Code und bleibt CC0; zusagen_feld trägt die Hauptthemen des CAP.
+# zusagen_partei trägt keinen Code; zusagen_feld trägt die Hauptthemen des CAP als Spaltenwerte;
+# beide stehen unter CC0 (Entscheidung 2026-12-03).
 _PARTY_DOCS: dict[str, tuple[str, str]] = {
     "partei": (
         "Schlüssel der Partei oder Wählergruppe aus dem Stadtprofil; leer bei der Vereinbarung",
@@ -544,17 +545,6 @@ PAGE = Page(
     data=_page_data,
     enabled=pledges_enabled,
     links=_page_links,
-    # Frage 37: Codes des CAP und alles, was aus ihnen abgeleitet ist, stehen unter CC BY-NC-SA 4.0;
-    # hier die Tabelle je Politikfeld und ihr Download, der Rest der Seite ist CC0
-    license=PageLicense(
-        what="Tabelle je Politikfeld und ihr Download (zusagen_feld)",
-        name="CC BY-NC-SA 4.0",
-        url=CC_BY_NC_SA,
-        attribution="Codes nach dem Comparative Agendas Project; German Policy Agendas Project, "
-        "Breunig, Guinaudeau und Schnatterer 2021",
-        scope="der Tabelle der Zusagen je Politikfeld",
-        label="Versprechen",
-    ),
 )
 
 CONTRIBUTION = Contribution("25-versprechen", steps=pledge_steps, tables=TABLES, pages=(PAGE,))

@@ -24,11 +24,12 @@ Texte lässt sie sich nicht auflösen.
   der Vorgang die Zusage umsetzen oder anstoßen will. Die zweite Stufe lief auf **allen** Paaren
   (`docs/plans/25-versprechen-stufe2-alle.py`); die Präzision wurde nicht neu gemessen, die Stichprobe der
   Umbaurunde bleibt der Beleg (§ 16).
-- Lizenz: **CC0 1.0** für alle Spalten außer `politikfeld`. Die Daten enthalten sonst keinen geschützten
-  Ausdruck. Die Spalte `politikfeld` trägt Hauptthemen des Comparative Agendas Project (CAP), die das Modell der
-  Zusage zuwies; für sie gilt **CC BY-NC-SA 4.0** wie für die Politikfelder von `themen.html` (Frage 37; Codes
-  nach dem Comparative Agendas Project, German Policy Agendas Project, Breunig, Guinaudeau und Schnatterer 2021).
-  Wer die Spalte weglässt, hat CC0-Daten.
+- Lizenz: **CC0 1.0** für alle Spalten. Die Daten enthalten keinen geschützten Ausdruck. Die Spalte
+  `politikfeld` trägt Hauptthemen des Comparative Agendas Project (CAP), die das Modell der Zusage zuwies;
+  als Codes in einer Zählung stehen sie wie die Politikfelder von `themen.html` unter CC0 (Konrad,
+  2026-12-03, ersetzt Frage 37; Namensnennung und Zitat des CAP bleiben: Codes nach dem Comparative
+  Agendas Project, German Policy Agendas Project, Breunig, Guinaudeau und Schnatterer 2021). Das ist
+  seine Wahl, keine Rechtsberatung.
 - **Vorläufig**: α der Kodierer 0,635, unter der vorab festgelegten Schwelle 0,7; gebaut auf Entscheidung
   (Punkt 105). Zwei lokale Modelle, kein menschlicher Goldstandard, die Präzision ist zirkulär.
 

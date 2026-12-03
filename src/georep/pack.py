@@ -1177,7 +1177,8 @@ def pack_addresses(
 
 POLICY_AREAS_NAME = "processed/politikfelder.parquet"
 POLICY_AREAS_DECIMALS = 3  # die Wahrscheinlichkeit im Paket; mehr Stellen trägt die Messung nicht
-CC_BY_NC_SA = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+CC_BY_NC_SA = "https://creativecommons.org/licenses/by-nc-sa/4.0/"  # die Lizenz des CAP
+CC0_URL = "https://creativecommons.org/publicdomain/zero/1.0/"
 CAP_CITATION = (
     "Comparative Agendas Project, www.comparativeagendas.net; German Policy Agendas Project: "
     "Christian Breunig, Benjamin Guinaudeau und Tinette Schnatterer (2021), Policy agendas in "
@@ -1203,7 +1204,8 @@ def pack_policy_areas(
     je Korpus-ID, nur Codes aus dem CAP, die Kennung der Gewichte aus ``policy_areas.weights_sha256``;
     sonst ``PackError``. Die Wahrscheinlichkeit steht auf drei Stellen gerundet im Paket (zstd auf
     Stufe 19). Das README schreibt der Befehl vollständig, mit Modell, Prüfsumme der Gewichte und
-    der Lizenz der Codes, CC BY-NC-SA 4.0 (Frage 37); ein vorhandenes rührt er nicht an.
+    der Lizenz der Datei, CC0 1.0 (Entscheidung 2026-12-03, ersetzt Frage 37); ein vorhandenes rührt er
+    nicht an.
     """
     from georep.enrich.policy_areas import POLICY_AREAS_SCHEMA_VERSION, check_areas
     from georep.errors import SchemaError
@@ -1288,10 +1290,18 @@ Der Ordner wird **nur gelesen** (`Layout.guard_writable`).
 
 ## Lizenz
 
-Anders als der Rest des Repositorys und der Seite (CC0 und GPL) steht diese Datei unter
-**CC BY-NC-SA 4.0** ({CC_BY_NC_SA}): die Codes sind die des CAP, und der Klassifikator ist auf
-den menschlich kodierten Daten des German Policy Agendas Project trainiert (Frage 37, Konrad,
-2026-11-26: „unter NC-SA zeigen"). Zitat: {CAP_CITATION}.
+Wie der Rest der Ergebnisse steht diese Datei unter **CC0 1.0** ({CC0_URL}): sie ist eine
+Zuordnung von Dokumenten zu Codes, also eine Zählung und Kennung mit den Codes des CAP als
+Spaltenwerten, und keine Übernahme eines Werks des CAP. So hat Konrad es am 2026-12-03 gewählt;
+das ersetzt seine Antwort auf Frage 37 („unter NC-SA zeigen", 2026-11-26). Das ist seine Wahl, keine
+Rechtsberatung: ein Restrisiko liegt beim Klassifikator, der auf den menschlich kodierten Daten des
+German Policy Agendas Project (CC BY-NC-SA 4.0) trainiert ist; nach Konrads Einschätzung braucht
+es für Zählungen und Kennungen mit Codes keine Übernahme dieser Lizenz.
+
+Unverändert unter den Bedingungen des CAP, **CC BY-NC-SA 4.0** ({CC_BY_NC_SA}), stehen das Codebuch
+(`validierung/19-politikfelder/codebuch.toml`, eine Bearbeitung des CAP-Codebuchs) und die Zahlen
+des CAP selbst (die Vergleichswerte des Bundestags auf `themen.html`, die Trainingsdaten). Die
+Namensnennung des CAP bleibt auch ohne Lizenzpflicht. Zitat: {CAP_CITATION}.
 
 ## Modell
 
@@ -1715,11 +1725,12 @@ Texte lässt sie sich nicht auflösen.
   der Vorgang die Zusage umsetzen oder anstoßen will. Die zweite Stufe lief auf **allen** Paaren
   (`docs/plans/25-versprechen-stufe2-alle.py`); die Präzision wurde nicht neu gemessen, die Stichprobe der
   Umbaurunde bleibt der Beleg (§ 16).
-- Lizenz: **CC0 1.0** für alle Spalten außer `politikfeld`. Die Daten enthalten sonst keinen geschützten
-  Ausdruck. Die Spalte `politikfeld` trägt Hauptthemen des Comparative Agendas Project (CAP), die das Modell der
-  Zusage zuwies; für sie gilt **CC BY-NC-SA 4.0** wie für die Politikfelder von `themen.html` (Frage 37; Codes
-  nach dem Comparative Agendas Project, German Policy Agendas Project, Breunig, Guinaudeau und Schnatterer 2021).
-  Wer die Spalte weglässt, hat CC0-Daten.
+- Lizenz: **CC0 1.0** für alle Spalten. Die Daten enthalten keinen geschützten Ausdruck. Die Spalte
+  `politikfeld` trägt Hauptthemen des Comparative Agendas Project (CAP), die das Modell der Zusage zuwies;
+  als Codes in einer Zählung stehen sie wie die Politikfelder von `themen.html` unter CC0 (Konrad,
+  2026-12-03, ersetzt Frage 37; Namensnennung und Zitat des CAP bleiben: Codes nach dem Comparative
+  Agendas Project, German Policy Agendas Project, Breunig, Guinaudeau und Schnatterer 2021). Das ist
+  seine Wahl, keine Rechtsberatung.
 - **Vorläufig**: α der Kodierer 0,635, unter der vorab festgelegten Schwelle 0,7; gebaut auf Entscheidung
   (Punkt 105). Zwei lokale Modelle, kein menschlicher Goldstandard, die Präzision ist zirkulär.
 

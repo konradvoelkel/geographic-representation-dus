@@ -358,15 +358,14 @@ def pledges_inputs(layout: Layout, settings: Settings) -> tuple[Path, ...]:
 
 def repository_links(settings: Settings) -> dict[str, str]:
     """Messdokument, Entscheidung, Codebuch und Prüfung; Vorlage und Allowlist lesen dieselben."""
-    from georep.report.render import REPOSITORY
+    from georep.report.render import CC0, REPOSITORY
 
     folder = settings.validation.root.name
     project = settings.pledges.validation
-    from georep.enrich.policy_areas import CC_BY_NC_SA
     from georep.report.themes import CAP_GERMANY, CAP_SITE
 
     return {
-        "license": CC_BY_NC_SA,
+        "cc0": CC0,
         "cap": CAP_SITE,
         "cap_germany": CAP_GERMANY,
         "measurement": f"{REPOSITORY}/blob/main/{MEASUREMENT}",

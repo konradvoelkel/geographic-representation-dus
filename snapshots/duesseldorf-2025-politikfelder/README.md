@@ -10,10 +10,18 @@ Der Ordner wird **nur gelesen** (`Layout.guard_writable`).
 
 ## Lizenz
 
-Anders als der Rest des Repositorys und der Seite (CC0 und GPL) steht diese Datei unter
-**CC BY-NC-SA 4.0** (https://creativecommons.org/licenses/by-nc-sa/4.0/): die Codes sind die des CAP, und der Klassifikator ist auf
-den menschlich kodierten Daten des German Policy Agendas Project trainiert (Frage 37, Konrad,
-2026-11-26: „unter NC-SA zeigen"). Zitat: Comparative Agendas Project, www.comparativeagendas.net; German Policy Agendas Project: Christian Breunig, Benjamin Guinaudeau und Tinette Schnatterer (2021), Policy agendas in Germany – database and descriptive insights, The Journal of Legislative Studies, doi 10.1080/13572334.2021.2010395.
+Wie der Rest der Ergebnisse steht diese Datei unter **CC0 1.0** (https://creativecommons.org/publicdomain/zero/1.0/): sie ist eine
+Zuordnung von Dokumenten zu Codes, also eine Zählung und Kennung mit den Codes des CAP als
+Spaltenwerten, und keine Übernahme eines Werks des CAP. So hat Konrad es am 2026-12-03 gewählt;
+das ersetzt seine Antwort auf Frage 37 („unter NC-SA zeigen", 2026-11-26). Das ist seine Wahl, keine
+Rechtsberatung: ein Restrisiko liegt beim Klassifikator, der auf den menschlich kodierten Daten des
+German Policy Agendas Project (CC BY-NC-SA 4.0) trainiert ist; nach Konrads Einschätzung braucht
+es für Zählungen und Kennungen mit Codes keine Übernahme dieser Lizenz.
+
+Unverändert unter den Bedingungen des CAP, **CC BY-NC-SA 4.0** (https://creativecommons.org/licenses/by-nc-sa/4.0/), stehen das Codebuch
+(`validierung/19-politikfelder/codebuch.toml`, eine Bearbeitung des CAP-Codebuchs) und die Zahlen
+des CAP selbst (die Vergleichswerte des Bundestags auf `themen.html`, die Trainingsdaten). Die
+Namensnennung des CAP bleibt auch ohne Lizenzpflicht. Zitat: Comparative Agendas Project, www.comparativeagendas.net; German Policy Agendas Project: Christian Breunig, Benjamin Guinaudeau und Tinette Schnatterer (2021), Policy agendas in Germany – database and descriptive insights, The Journal of Legislative Studies, doi 10.1080/13572334.2021.2010395.
 
 ## Modell
 

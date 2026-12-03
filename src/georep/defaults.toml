@@ -784,7 +784,7 @@ result = "erledigt"
 words = ["erledigt"]
 
 # --- Vorhaben 19: Politikfelder nach dem CAP (docs/plans/19-politikfelder.md, § 6 und § 10)
-[policy_areas]                 # ein Politikfeld (21 Hauptthemen des Comparative Agendas Project, dazu 99) je Dokument aus einem Paket: der Klassifikator (Weg 3b) läuft außerhalb des Pakets, weil er torch braucht. Ein Stadtprofil schaltet ein, wenn es ein Paket nennt. Die Codes stehen unter CC BY-NC-SA 4.0, getrennt vom Rest der Seite (Frage 37). Der Block steht nicht im Settings-Fingerprint, der Stamp des Schritts policy_areas trägt ihn
+[policy_areas]                 # ein Politikfeld (21 Hauptthemen des Comparative Agendas Project, dazu 99) je Dokument aus einem Paket: der Klassifikator (Weg 3b) läuft außerhalb des Pakets, weil er torch braucht. Ein Stadtprofil schaltet ein, wenn es ein Paket nennt. Unsere Zählungen mit den Codes als Spaltenwerten stehen unter CC0 (2026-12-03, ersetzt Frage 37); das Codebuch und die Zahlen des CAP bleiben unter dessen Bedingungen. Der Block steht nicht im Settings-Fingerprint, der Stamp des Schritts policy_areas trägt ihn
 enabled = false
 package = ""                   # Paket snapshots/<profil>-politikfelder (georep pack --policy-areas --from <datei>); bootstrap kopiert nach raw/politikfelder_paket.parquet. Ein Pfad
 chars = 1500                   # Rohtext in der Eingabe des Klassifikators: Titel und so viele Zeichen, Leerraum zusammengezogen (Messdokument § 8.8, wie schreibe_eingabe() des Messskripts); geändert ist es eine andere Eingabe als die gemessene

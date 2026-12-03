@@ -213,7 +213,7 @@ snapshots/duesseldorf-beschluesse/   raw/tagesordnungspunkte-<periode>.parquet: 
 snapshots/<stadt>-bedarf/  nur external/bedarf/: die Stadtauszüge der Bedarfsquellen (Unfälle, Zensus-Gitter,
                            Schulen, quellen.json) für Düsseldorf und Mönchengladbach (Vorhaben 22)
 snapshots/<profil>-politikfelder/   nur processed/politikfelder.parquet: die Vorhersage des Klassifikators
-                           je Korpus-ID, je Datensatz, CC BY-NC-SA 4.0 (Vorhaben 19)
+                           je Korpus-ID, je Datensatz, CC0 1.0 (Vorhaben 19, seit 2026-12-03)
 context/                   Fremddaten je Raumeinheit mit README (Quelle, Lizenz, Stand, SHA-256); wird nur gelesen
 validierung/<vorhaben>/    Fundament F4, je Vorhaben und Runde: codebuch.toml, stichprobe.csv und .json, labels.csv, README.md,
                            guete.json -- Schlüssel, Labels und Zahlen, kein Ratstext (docs/validierung.md)
@@ -744,9 +744,10 @@ Anteile an den Anfragen 1976 bis 2005) und *Wie die Felder entstehen*. Der Prüf
 `validierung/19-politikfelder/guete.json`; Intervall und die Prüfung an Bundestagstiteln stehen als
 `MEASURED`, und `read_check` bricht ab, wenn `guete.json` eine andere Kodierung beschreibt. Gemessen
 ist nur der Ordner der Stichprobe; dieselbe Stadt in einer anderen Periode heißt „nur in … geprüft“,
-eine andere Stadt „explorativ“. Die Seite und ihre beiden Tabellen stehen unter CC BY-NC-SA 4.0:
-der Vermerk steht oben und, über `Page.license`, im Fuß (`frame/page_footer.html.j2` nennt dann
-„Übrige Ergebnisse: CC0“); jede andere Seite behält ihren Fuß.
+eine andere Stadt „explorativ“. Die Seite, ihre beiden Tabellen und Downloads stehen mit den
+Codes als Spaltenwerten unter CC0 (2026-12-03, ersetzt Frage 37; `Page.license` und die Ausnahme im
+Fuß entfielen); der Vermerk oben auf der Seite und beim Vergleich sagt, dass die Vergleichswerte des
+CAP selbst und das Codebuch unter den Bedingungen des CAP (CC BY-NC-SA 4.0) bleiben.
 
 **Der Dialog-Haken** (Vorarbeit V2; `report/dialog.py`, `templates/frame/dialog.js.j2`): ein Beitrag
 hängt mit `Contribution.dialogs` je Dokument eine Zeile an den Dokumentdialog der Hauptseite

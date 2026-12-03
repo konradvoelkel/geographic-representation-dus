@@ -22,6 +22,7 @@ from georep.enrich.policy_areas import (
     INPUT_SCHEMA,
     NAMES,
     SOURCE,
+    TABLES,
     check_areas,
     classifier_input,
 )
@@ -261,7 +262,10 @@ def test_pack_freezes_the_prediction_with_a_complete_readme(tmp_path: Path) -> N
     assert dict(report.figures) == {"Dokumente": 6, "mit Politikfeld": 5, "ohne Rohtext": 1,
                                     "abgeschnitten": 3}  # fmt: skip
     readme = (target / "README.md").read_text(encoding="utf-8")
-    assert report.files[0].sha256 in readme and "CC BY-NC-SA 4.0" in readme
+    assert report.files[0].sha256 in readme and "**CC0 1.0**" in readme
+    # Entscheidung 2026-12-03: die Datei ist CC0; NC-SA gilt nur für das Codebuch und die Zahlen des CAP
+    assert "2026-12-03" in readme and "Codebuch" in readme and "CC BY-NC-SA 4.0" in readme
+    assert "ersetzt" in readme and "Restrisiko" in readme
     assert "80ca2a82" + "0" * 56 in readme and MODEL in readme
     assert "[…]" not in readme and "nachzutragen" not in readme  # kein Gerüst, fertig
     assert "Comparative Agendas Project" in readme and "Breunig" in readme
@@ -367,3 +371,12 @@ def test_bootstrap_takes_the_package_of_the_profile(tmp_path: Path) -> None:
     other = Layout(tmp_path / "data2", tmp_path / "cache2", reference)
     bootstrap(other, seed_corpus=False, needs_dictionary=False, policy_areas=package)
     assert pl.read_parquet(policy_area_files(other).package).equals(own)
+
+
+def test_our_tables_with_codes_are_described_as_cc0() -> None:
+    from georep.enrich.policy_areas import LICENSE_NOTE
+
+    assert "CC0 1.0" in LICENSE_NOTE and "NC-SA" not in LICENSE_NOTE
+    assert "Comparative Agendas Project" in LICENSE_NOTE  # die Namensnennung bleibt
+    for table in TABLES:
+        assert "Lizenz CC0 1.0" in table.description and "NC-SA" not in table.description

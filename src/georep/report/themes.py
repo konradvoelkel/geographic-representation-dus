@@ -18,9 +18,11 @@ Messdokument ``docs/plans/19-politikfelder.md``, § 7 mit § 10, im Muster von `
 und „nicht bestimmt". 22 Farben trennt niemand; die Seite zeigt darum je Feld eine Zeile mit einem
 Balken je Gremiengruppe (Länge statt Farbe), und die Zahl steht daneben.
 
-**Lizenz.** Die Codes und alles, was aus ihnen abgeleitet ist (die ganze Seite und ihre beiden
-Tabellen), stehen unter CC BY-NC-SA 4.0 (Frage 37), getrennt vom Rest der Seite (CC0): der Vermerk
-steht oben und im Fuß (``Page.license``).
+**Lizenz.** Unsere Zählungen und Zuordnungen mit den Codes als Spaltenwerten (die Seite, ihre
+Tabellen und Downloads) stehen unter CC0; Konrad, 2026-12-03, ersetzt Frage 37. Die Vergleichswerte
+des CAP selbst (Bundestag 1976 bis 2005) und das Codebuch bleiben unter den Bedingungen des CAP
+(CC BY-NC-SA 4.0), die Namensnennung des CAP bleibt überall: der Vermerk steht oben und beim
+Vergleich auf der Seite, der Fuß ist der gewöhnliche.
 
 Rein bis auf ``read_check`` und ``themes_data``, die Dateien lesen; kein Stadtwort im Code.
 """
@@ -132,9 +134,10 @@ PERIOD_CHECKS: dict[str, PeriodCheck] = {
 # Abschnitt 4: Große und Kleine Anfragen des Bundestags 1976–2005 (8. bis 15. Wahlperiode) je
 # Hauptthema, gezählt aus ``anfrage_1976-2005_website-release_2.5.csv`` des German Policy Agendas
 # Project (Spalte ``cap_topic``; 10 033 Anfragen, alle mit einem Hauptthema, keine 99; SHA-256
-# 98be16fc…, Abruf 2026-11-23, Messdokument § 2). Abgeleitete Zahlen aus CAP-Codes, darum wie die
-# Seite unter CC BY-NC-SA 4.0. Die Datei liegt nicht im Repo; die Zählung steht im Commit, der diese
-# Konstante einführt, und ein Test hält die Summe.
+# 98be16fc…, Abruf 2026-11-23, Messdokument § 2). Diese Zahlen sind die des CAP, abgeleitet aus
+# seinen Codes, und bleiben unter dessen Bedingungen (CC BY-NC-SA 4.0, Namensnennung). Die Datei
+# liegt nicht im Repo; die Zählung steht im Commit, der diese Konstante einführt, und ein Test hält
+# die Summe.
 BUNDESTAG_QUERIES: dict[str, int] = {
     "1": 339, "2": 978, "3": 418, "4": 292, "5": 344, "6": 183, "7": 845, "8": 424, "9": 376,
     "10": 800, "12": 492, "13": 253, "14": 178, "15": 382, "16": 1099, "17": 252, "18": 139,
@@ -546,10 +549,11 @@ def read_inputs(layout: Layout, settings: Settings) -> ThemesInputs:
 
 def repository_links(settings: Settings) -> dict[str, str]:
     """Messdokument, Codebuch, README der Prüfung; Vorlage und Allowlist lesen dieselben."""
-    from georep.report.render import REPOSITORY
+    from georep.report.render import CC0, REPOSITORY
 
     folder = settings.validation.root.name
     return {
+        "cc0": CC0,
         "measurement": f"{REPOSITORY}/blob/main/{MEASUREMENT}",
         "codebook": f"{REPOSITORY}/blob/main/{folder}/{VALIDATION_PROJECT}/codebuch.toml",
         "check": f"{REPOSITORY}/blob/main/{folder}/{VALIDATION_PROJECT}/README.md",
