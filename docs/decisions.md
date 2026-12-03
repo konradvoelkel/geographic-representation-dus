@@ -6609,7 +6609,7 @@ gemessen; Erfüllung (α 0,588) nicht auf der Seite; nur 9 von 30 Anträgen der 
 Größenordnung); Parteien ohne Programm fehlen; die Quoten sind zwischen Parteien nur mit Vorsicht zu vergleichen. 2014 und 2025, der
 Vergleich der Programme und eine Seite für Mönchengladbach sind nicht gebaut (§ 17, Punkt 9).
 
-## ?. Antragserfolg je Fraktion statt je Partei (R4, Vorhaben 28, 2026-12-03; Nummer vergibt der Supervisor)
+## 108. Antragserfolg je Fraktion statt je Partei (R4, Vorhaben 28, 2026-12-03)
 
 `docs/todo.md`, Punkt 42, aus Punkt 103. Seit die Parteien eines Fraktionsdokuments die Vereinigung aus Art, Titel und
 Briefkopf sind, trug ein Antrag der Ratsfraktion SPD/Volt die Parteien SPD und Volt, und R4 zählte ihn für beide: neue

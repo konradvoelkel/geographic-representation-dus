@@ -2,6 +2,18 @@
 
 Ein Eintrag je Version, die Änderungen aus Sicht eines Nutzers, neueste oben. Versionen sind Git-Tags.
 
+## 0.53.0 (2026-12-03), Rückstand: Fraktionen, Downloadtabelle, Probeabruf
+
+- **Geändert: Antragserfolg je Partei (R4, Vorhaben 28) zählt je Fraktion** (`docs/decisions.md`, Punkt 108, todo 42):
+  die Ratsfraktion SPD/Volt steht als eine Zeile (21 von 100), die Zeile Volt (4 von 9) entfällt. Haupttest,
+  R1 und R3 und alle Urteile bleiben.
+- **Downloadtabelle auf schmalen Schirmen**: die Prüfsumme bricht nicht mehr um (Zeilen 77 bis 142 statt 358 px); der
+  Linkblock nennt das Spaltenschema nicht mehr als Inhalt des Abschnitts (todo 39).
+- **`fetch papers --max-pages`** ist jetzt der Anfang des Abrufs: der Fortschritt bleibt stehen, und der nächste Lauf
+  setzt ohne `modified_since` fort, wie bei den Sitzungslisten (todo 8).
+- **Literatur**: Titel und Gutachter der Arbeit eingetragen; der Platzhalter für eine Kölner Untersuchung entfällt,
+  die Arbeit zitiert keine (Punkt 47). numpy 2.5.5 (A/B-Bau aller Seiten gleich).
+
 ## 0.52.0 (2026-12-03), Politikfelder in den anderen Perioden
 
 - **Geändert: `themen.html` für 2014–2020 und ab 2025** (`docs/decisions.md`, Punkt 100, Nachtrag, Frage 46): statt
