@@ -98,6 +98,37 @@ class MeasuredCheck:
 
 MEASURED = MeasuredCheck()
 
+
+@dataclass(frozen=True)
+class PeriodCheck:
+    """Die Prüfung von Weg 3b an einer anderen Periode derselben Stadt (Plan 19, § 11, Nachtrag 2026-12-02).
+
+    Je 100 Dokumente der Periode (``stichprobe-perioden.csv``), Gold ein einzelner Sonnet-Kodierer
+    (``labels-perioden-sonnet.csv``, Frage ``politikfeld``); keine Zweitkodierung, also kein α und
+    kein ``alpha_genuegt``. Das Intervall des Makro-F1 ist der gepaarte Bootstrap des Messskripts
+    (2 000 Ziehungen, Seed 20261123), das der Genauigkeit Wilson. Die Vorhersagen liegen nicht im
+    Repo; die Zahlen werden darum nicht nachgerechnet, ein Test prüft nur Umfang und Wilson-Grenzen.
+    Schwelle und Urteil waren vorab festgelegt (Punkt 100, Nachtrag 2026-12-03): Makro-F1 ≥ 0,70.
+    """
+
+    units: int
+    correct: int  # Genauigkeit mal Einheiten
+    accuracy_interval: tuple[float, float]  # Wilson 95 %
+    macro_f1: float
+    macro_f1_interval: tuple[float, float]  # Bootstrap 95 %
+    threshold: float = 0.70
+
+    @property
+    def accuracy(self) -> float:
+        return self.correct / self.units
+
+
+# Schlüssel ist ``settings.profile`` (der Ordnername der Periode).
+PERIOD_CHECKS: dict[str, PeriodCheck] = {
+    "2014-2020": PeriodCheck(100, 79, (0.70, 0.86), 0.667, (0.528, 0.808)),
+    "2025": PeriodCheck(100, 81, (0.72, 0.87), 0.564, (0.468, 0.742)),
+}
+
 # Abschnitt 4: Große und Kleine Anfragen des Bundestags 1976–2005 (8. bis 15. Wahlperiode) je
 # Hauptthema, gezählt aus ``anfrage_1976-2005_website-release_2.5.csv`` des German Policy Agendas
 # Project (Spalte ``cap_topic``; 10 033 Anfragen, alle mit einem Hauptthema, keine 99; SHA-256
@@ -132,6 +163,7 @@ class Check:
     measured_dataset: str  # „Stadt, Wahlperiode …" der Stichprobe
     weakest: tuple[tuple[str, float], ...]  # die zwei Felder mit dem kleinsten F1 (≥ 5 Gold)
     confusion: tuple[str, str, int, int]  # häufigste Verwechslung: Gold, vorhergesagt, Zahl, Gold
+    period_check: PeriodCheck | None = None  # nur bei status "periode" und gemessener Periode
 
     @property
     def same_model(self) -> bool:
@@ -206,6 +238,7 @@ def read_check(settings: Settings, measured: MeasuredCheck = MEASURED) -> Check:
             macro_f1=macro,
             status=status,
             measured_dataset=name,
+            period_check=PERIOD_CHECKS.get(settings.profile) if status == "periode" else None,
             weakest=tuple((SHORT_NAMES[code], f1) for f1, _, code in weakest),
             confusion=(
                 SHORT_NAMES[labels[top[1]]],

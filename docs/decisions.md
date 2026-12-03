@@ -6307,8 +6307,7 @@ unabhängiger Sonnet-Kodierer. Das vorab festgelegte Kriterium (Makro-F1 ≥ 0,7
 Konsens der lokalen Modelle sah es besser aus (0,759 und 0,898), das Maß war zu freundlich. **Entschieden:**
 Die Seite nennt die Prüfung weiter nur für 2020–2025; für die beiden anderen Perioden steht, dass sie an je
 100 Dokumenten gegen Sonnet geprüft wurden, die Genauigkeit rund 80 % beträgt und der Makro-F1 unter der
-Schwelle liegt; seltene Politikfelder werden dort nicht einzeln ausgewiesen. Die Änderung der Seite steht
-aus (`docs/todo.md`). Grenze: ein einzelner Kodierer, kein menschliches Gold.
+Schwelle liegt; seltene Politikfelder werden dort nicht einzeln ausgewiesen. Gebaut (Version folgt), mit einer Ausnahme: die Periodentabelle führt seltene Felder weiter einzeln auf (Downloads und Karten hängen an ihr), die Seite sagt das und rät zur Vorsicht. Grenze: ein einzelner Kodierer, kein menschliches Gold.
 
 ## 101. Vorhaben 20 bleibt vorerst, mit Frist (Rückbauregel, 2026-11-28)
 

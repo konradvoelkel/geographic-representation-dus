@@ -380,13 +380,21 @@ def _check_sentence(settings: Settings) -> str:
         "gemessen": "an diesem Datensatz",
         # Die Auswertung nennt weder eine andere Stadt (test_second_city.py) noch das Wahljahr einer
         # anderen Periode (test_period_pipeline.py); themen.html nennt den Datensatz der Prüfung.
-        "periode": "nur in einer anderen Periode derselben Stadt, für diese angenommen",
+        "periode": "nur in einer anderen Periode derselben Stadt gemessen",
         "explorativ": "nur an einem Datensatz einer anderen Stadt, für diesen explorativ",
     }[check.status]
+    own = ""
+    if check.period_check is not None:
+        pc = check.period_check
+        own = (
+            f" Für diese Periode: an {pc.units} Dokumenten gegen einen einzelnen Sonnet-Kodierer "
+            f"geprüft, Genauigkeit {percent_de(pc.accuracy, 0)}, Makro-F1 {format_de(pc.macro_f1, 3)}, "
+            f"unter der vorab festgelegten Schwelle von {format_de(pc.threshold, 2)}."
+        )
     return (
         f"{LICENSE_NOTE}; dasselbe gilt für politikfelder_anteile. Das Feld je Dokument sagt ein "
         f"Klassifikator voraus, {check.sentence}, {where}: Makro-F1 {format_de(check.macro_f1, 3)}, "
-        f"Genauigkeit {percent_de(check.accuracy, 1)}. Mehr auf themen.html."
+        f"Genauigkeit {percent_de(check.accuracy, 1)}.{own} Mehr auf themen.html."
     )
 
 

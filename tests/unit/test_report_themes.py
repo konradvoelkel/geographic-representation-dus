@@ -8,7 +8,9 @@ andere veröffentlichte Datei die Codes trägt (Frage 37: CC BY-NC-SA 4.0 nur do
 
 from __future__ import annotations
 
+import datetime as dt
 import json
+import math
 import re
 import shutil
 from dataclasses import replace
@@ -17,19 +19,25 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from georep.enrich.policy_areas import CODES, NO_AREA, TABLES
+from georep.enrich.policy_areas import CODES, NO_AREA, PAGE, TABLES
 from georep.errors import SchemaError
 from georep.layout import Layout
 from georep.report.model import ReportModel
+from georep.report.pages import page_frame, render_page
 from georep.report.render import CC0, Visuals, render_report
 from georep.report.themes import (
     BUNDESTAG_QUERIES,
+    BUNDESTAG_SOURCE,
     BUNDESTAG_TOTAL,
+    CAP_ATTRIBUTION,
+    LOW_CONFIDENCE,
     MEASURED,
     MIN_DOCUMENTS,
+    PERIOD_CHECKS,
     ThemesInputs,
     build_themes,
     read_check,
+    repository_links,
     share_rows,
 )
 from georep.settings import Settings, load_settings
@@ -70,6 +78,60 @@ def test_only_the_dataset_of_the_sample_is_measured(profile: str, status: str) -
     check = read_check(_settings(profile))
     assert check.status == status
     assert check.measured_dataset == "Düsseldorf, Wahlperiode 2020 bis 2025"
+
+
+def _wilson(correct: int, units: int) -> tuple[float, float]:
+    z = 1.959964
+    p = correct / units
+    centre = (p + z * z / (2 * units)) / (1 + z * z / units)
+    half = z * math.sqrt(p * (1 - p) / units + z * z / (4 * units * units)) / (1 + z * z / units)
+    return centre - half, centre + half
+
+
+@pytest.mark.parametrize("profile", ["2014-2020", "2025"])
+def test_the_period_checks_match_the_sonnet_sample(profile: str) -> None:
+    """Umfang und Wilson-Grenzen aus der Stichprobe im Repo; Makro-F1 braucht Vorhersagen (lokal)."""
+    folder = REPO / "validierung" / "19-politikfelder"
+    rows = (folder / "labels-perioden-sonnet.csv").read_text(encoding="utf-8").splitlines()[1:]
+    ids = [r.split(",")[0] for r in rows if r.split(",")[1:3] == [profile, "politikfeld"]]
+    check = PERIOD_CHECKS[profile]
+    assert len(ids) == len(set(ids)) == check.units == 100
+    low, high = _wilson(check.correct, check.units)
+    assert (round(low, 2), round(high, 2)) == check.accuracy_interval
+    assert check.macro_f1 < check.threshold == 0.70
+
+
+@pytest.mark.parametrize(
+    ("profile", "f1"), [("duesseldorf-2014", "0,667"), ("duesseldorf-2025", "0,564")]
+)
+def test_the_other_periods_say_what_was_measured(profile: str, f1: str) -> None:
+    settings = _settings(profile)
+    check = read_check(settings)
+    assert check.status == "periode" and check.period_check is not None
+    areas = _areas(["10"] * 3)
+    ids = areas.get_column("id").to_list()
+    bodies = pl.DataFrame({"id": ids, "gremium_art": ["rat"] * 3})
+    results = pl.DataFrame({"wahlkreis_id": [1], "paper_ids": [ids]})
+    model = build_themes(
+        ThemesInputs(areas, bodies, None, results, {1: "Nord"}), settings, check, {}
+    )
+    data = {
+        "themen": model,
+        "urls": repository_links(settings),
+        "min_documents": MIN_DOCUMENTS,
+        "low_confidence": LOW_CONFIDENCE,
+        "bundestag_source": BUNDESTAG_SOURCE,
+        "bundestag_total": BUNDESTAG_TOTAL,
+        "attribution": CAP_ATTRIBUTION,
+    }
+    frame = page_frame(settings, now=dt.datetime(2026, 12, 3, tzinfo=dt.UTC), commit=None)
+    html = render_page(frame, PAGE, data, frozenset(repository_links(settings).values()))
+    text = re.sub(r"<[^>]+>", "", html)
+    assert "angenommen, nicht gemessen" not in text
+    assert f"Makro-F1 {f1}" in text and "Sonnet-Kodierer" in text and "Wilson" in text
+    assert "unter der vorab festgelegten Schwelle von 0,70" in text
+    assert "kein menschliches Gold" in text and "Zweitkodierung mit Krippendorffs α" in text
+    assert "erfüllt" not in text
 
 
 @pytest.mark.parametrize(
