@@ -2,6 +2,15 @@
 
 Ein Eintrag je Version, die Änderungen aus Sicht eines Nutzers, neueste oben. Versionen sind Git-Tags.
 
+## 0.52.0 (2026-12-03), Politikfelder in den anderen Perioden
+
+- **Geändert: `themen.html` für 2014–2020 und ab 2025** (`docs/decisions.md`, Punkt 100, Nachtrag, Frage 46): statt
+  „angenommen, nicht gemessen“ steht die Prüfung an je 100 Dokumenten gegen einen unabhängigen Sonnet-Kodierer:
+  Genauigkeit 79 % (2014–2020) und 81 % (ab 2025), Makro-F1 0,667 und 0,564, also unter der vorab festgelegten
+  Schwelle von 0,70; ein einzelner Kodierer, keine Zweitkodierung mit α. Seltene Felder stehen einzeln da, mit dem
+  Hinweis, dass sie nicht verlässlich gemessen sind (das Zusammenfassen bleibt offen, `docs/todo.md`, Punkt 43).
+  Hauptperiode und Mönchengladbach unverändert (A/B-Bau: nur `themen.html` und `details.html` der beiden Perioden).
+
 ## 0.51.0 (2026-12-01), Wahlprogramme und Versprechen
 
 - **Neu: Seite `versprechen.html`** (`docs/decisions.md`, Punkte 105 und 107, Vorhaben 25), nur Hauptperiode: je Partei
