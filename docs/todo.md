@@ -170,13 +170,12 @@ Schnappschuss vom 2026-10-13. VPS und Domain kommen später, ein R2-Bucket nicht
 
 ## 23. Aufräumen auf dem Rechner
 
-Aufgenommen am 2026-11-26; ein Handgriff des Eigentümers, kein Agent löscht hier etwas.
-(a) Die alte venv `/media/konrad/xtraspace/venvs/geographic-representation-dus` (Python 3.12,
-pip-Pins der Arbeit) wird nicht mehr gebraucht (vorher in `FORK-NOTES.md`). (b) Die Datenwurzel
-`…/xtraspace/georep/data-vollabruf/` des Vollabrufs der Metadaten vom 2026-10-14; seine Befunde stehen
-in `docs/befunde-2026-10-14.md`. (c) Der lokale Branch `backup/04-vor-rebase` (2026-10-12) aus dem
-Ausbau. (d) Logs und `anlegen.sh` unter `…/xtraspace/georep/worktrees/`; die Worktrees selbst sind
-seit dem 2026-11-26 entfernt.
+Ein Handgriff des Eigentümers, kein Agent löscht hier etwas. Vorbereitet am 2026-12-04:
+`/media/konrad/xtraspace/georep/aufraeumen-2026-12-04.sh` (ohne Argument nur die Liste; `bash … a b` führt die
+Blöcke aus): a) die Datenwurzel `…/georep/data-vollabruf/` (Befunde in `docs/befunde-2026-10-14.md`) und Logs
+und `anlegen.sh` unter `…/georep/worktrees/` (23 MB), b) die Venvs fertiger Messungen, vor allem `cap-train`
+(7,2 GB), c) die A/B-Bäume `…/georep/ab` und `ab-themen-0312` (5,9 GB), d) eine Sicherung des Textstores
+(15 MB). Die alte venv `geographic-representation-dus` und der Branch `backup/04-vor-rebase` gibt es nicht mehr.
 
 ## 25. Tabelle 5, Spalte „ohne Ausreißer": die Zahlen beim Autor erfragen
 
