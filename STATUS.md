@@ -109,7 +109,7 @@ Entwurfsgrenzen in `docs/architecture.md`, Einwände gegen die Auswertungen in `
 - **16 Texte sind nicht mit pypdf 7.1.0 gelesen** (2026-11-18): 15 der Periode 2014 bis 2020 tragen
   `pypdf-6.20.0`, weil pypdf seit 6.21 ihre PDFs an einer Schutzgrenze abweist (`Reached maximum
   number of tokens per stream`); einer der Hauptperiode (`00403713.pdf`, AES-verschlüsselt) trägt
-  den Text der Arbeit, weil `cryptography` nicht im Lock steht (`docs/todo.md`, Punkt 20). Jeder
+  den Text der Arbeit, weil das Paket noch nicht neu gepackt ist (`cryptography` steht im Lock, `docs/todo.md`, Punkt 20). Jeder
   Lauf mit PDFs zählt sie als fehlerhaft und versucht sie erneut. Wer die Periode 2014 bis 2020
   ohne ihren alten Store aus den PDFs extrahiert, bekommt die 15 nicht.
 - **pypdf steht auf genau 7.1.0** (Punkt 66): es reproduziert 123 der 200 lokal vorhandenen Texte

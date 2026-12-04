@@ -138,14 +138,17 @@ gestrichene Einschränkungen, Verallgemeinerungen, eine Möglichkeit als Pflicht
 Betreff, Adressat einer Anfrage) an einer frischen Stichprobe, als eigenes Vorhaben; erst danach ein
 Stapellauf (5 bis 8 GPU-Stunden mit gemma4 für die Hauptperiode).
 
-## 20. `cryptography` ins Lock?
+## 20. Das AES-verschlüsselte PDF mit `cryptography` neu lesen und packen
 
-Aufgenommen am 2026-11-26 aus `STATUS.md` (seit dem 2026-11-18 offen, Punkt 68). Ein PDF der
-Hauptperiode, `00403713.pdf`, ist mit AES verschlüsselt; pypdf braucht dafür `cryptography`, das nicht
-im Lock steht, meldet `CorruptPdfError: cryptography>=3.1 is required for AES algorithm`, und der Store
-behält den Text der Arbeit. Jeder Lauf mit PDFs zählt es als fehlerhaft und versucht es erneut. Zu
-entscheiden: `cryptography` aufnehmen (eine Abhängigkeit mehr, danach das Textpaket neu packen) oder
-den einen Text der Arbeit so lassen.
+`cryptography` steht seit dem 2026-12-04 im Lock (50.0.2), `georep run texts` liest `00403713.pdf` jetzt
+(0 fehlerhaft). Offen ist das Neupacken: der gelesene Text deckt sich ab der Marke bis auf 11 Zeichen mit dem
+der Arbeit (187 461 gegen 187 472), das Paket `snapshots/duesseldorf-texte` trägt aber noch den Text der
+Arbeit, und das Paket `snapshots/duesseldorf-rohtexte` hat für das Dokument keinen Rohtext. Beide neu packen
+(`georep run texts raw_texts`, dann `georep pack --texts --force` und `--raw-texts --force`), danach
+`DOCUMENTS_WITH_RAW_TEXT` in `tests/golden/test_structure_numbers.py`, `without <= 1` in
+`test_cycles_numbers.py`, die Mengenprüfung in `tests/unit/test_data_packages.py` (19 091 + 1) und die Zahlen
+in den READMEs nachziehen, Struktur und Zyklen mit A/B-Bau messen (ein Dokument mehr mit Rohtext kann
+Seitenzahlen bewegen) und einen Punkt in `docs/decisions.md` anlegen. Je Paket rund 15 MB neu im Repo.
 
 ## 21. Abhängigkeitsrunde: crosshair
 

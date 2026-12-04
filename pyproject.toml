@@ -29,6 +29,10 @@ dependencies = [
     "jinja2>=3.1",
     "scikit-learn>=1.9",
     "pyshp>=3.1",
+    # AES-verschluesselte PDFs (00403713.pdf der Hauptperiode, docs/todo.md Punkt 20): ohne das
+    # Paket meldet pypdf CorruptPdfError. Das Lock steht auf 50.0.2, weil 51.0.1 beim Aufnehmen
+    # (2026-12-04) juenger als ein Tag war.
+    "cryptography>=50",
 ]
 
 [project.scripts]
